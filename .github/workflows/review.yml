@@ -74,11 +74,10 @@ jobs:
           agent: claude
           instructions: |
             Build and test with `npm ci && npm run check`. dist/index.js is
-            generated: review src/, and never report on the bundle's text.
+            generated from src/, so read src/ and leave the bundle's text alone.
 
-            Strangers will run these actions with their own secrets, on public
-            repositories. Ask what a fork, a passer-by's comment, or an
-            artifact from another run can reach.
+            Strangers run these actions on public repositories, with their own
+            secrets.
 
   publish:
     needs: review
