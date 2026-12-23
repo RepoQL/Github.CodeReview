@@ -63,7 +63,6 @@ jobs:
       id-token: write               # rql's keyless sign-in
     outputs:
       pr: ${{ steps.review.outputs.pr }}
-      head-sha: ${{ steps.review.outputs.head-sha }}
       artifact: ${{ steps.review.outputs.artifact }}
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -116,7 +115,6 @@ jobs:
       - uses: RepoQL/Github.CodeReview/publish@v1
         with:
           pr: ${{ needs.review.outputs.pr || github.event.pull_request.number || github.event.issue.number || inputs.pr }}
-          head-sha: ${{ needs.review.outputs.head-sha }}
           artifact: ${{ needs.review.outputs.artifact }}
           review-result: ${{ needs.review.result }}
 

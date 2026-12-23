@@ -16,7 +16,7 @@ import { adapterName, eventPayload, eventPull, repository, runUrl } from "./comm
 import { adapterFor } from "./review.js";
 
 /** One comment naming the step that failed, and the verdict status in error, so an earlier verdict on the same head does not stand. */
-async function sayNoReview(github: GitHub, pr: string, headSha: string, environ: NodeJS.ProcessEnv): Promise<void> {
+export async function sayNoReview(github: GitHub, pr: string, environ: NodeJS.ProcessEnv): Promise<void> {
   const repo = repository(environ).full;
   const url = runUrl(environ);
   let step = "";
@@ -33,13 +33,12 @@ async function sayNoReview(github: GitHub, pr: string, headSha: string, environ:
     body: `> [!CAUTION]\n> **No review was made.** ${reason} [Run](${url})`,
   });
   if (!comment.ok) core.warning("Could not comment that no review was made.");
-  let head = headSha;
-  if (!head) {
-    try {
-      head = ((await read(github, `repos/${repo}/pulls/${pr}`)) as { head: { sha: string } }).head.sha;
-    } catch {
-      head = "";
-    }
+  // The pull request's own head, from GitHub: a commit named by the review job could be another pull request's.
+  let head = "";
+  try {
+    head = ((await read(github, `repos/${repo}/pulls/${pr}`)) as { head: { sha: string } }).head.sha;
+  } catch {
+    core.warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
   }
   if (head) {
     const status = await github.request("POST", `repos/${repo}/statuses/${head}`, {
@@ -78,7 +77,7 @@ export async function publish(environ: NodeJS.ProcessEnv = process.env): Promise
   const github = githubFromEnvironment(environ, core.getInput("token"));
   const repo = repository(environ).full;
   if (result !== "success") {
-    await sayNoReview(github, pr, core.getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     return;
   }
   try {
@@ -92,7 +91,7 @@ export async function publish(environ: NodeJS.ProcessEnv = process.env): Promise
     const code = await publishPlan(github, repo, Number(pr), plan, { environ, emit: (line: string) => core.info(line) });
     if (code !== 0) throw new Error(`Publishing the review exited ${code}.`);
   } catch (error) {
-    await sayNoReview(github, pr, core.getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     throw error;
   }
 }

@@ -8,9 +8,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { eventPull } from "../src/actions/common.js";
-import { publishTo, reviewOf } from "../src/actions/publish.js";
+import { publishTo, reviewOf, sayNoReview } from "../src/actions/publish.js";
 import { agentEnvironment } from "../src/harness/adapter.js";
 import { createExternalAdapter } from "../src/harness/external.js";
+import { FakeGitHub } from "./fake-github.js";
 
 describe("what the change's code can say to the publisher", () => {
   it("an agent has none of the files and tokens that speak for the step, and keeps the rest", () => {
@@ -53,6 +54,14 @@ describe("what the change's code can say to the publisher", () => {
     expect(reviewOf("3", plan)).toBe(plan);
     expect(() => reviewOf("1", plan)).toThrow("The review is of pull request 3, not #1");
     expect(() => reviewOf("1", {})).toThrow("unknown, not #1");
+  });
+
+  it("when no review was made, says so on the pull request's own head and on no other commit", async () => {
+    const github = new FakeGitHub((call) => ({ data: call.path.endsWith("/pulls/3") ? { head: { sha: "a".repeat(40) } } : { jobs: [] } }));
+    // What the review job said of itself is in the environment, and is not looked at.
+    await sayNoReview(github, "3", { GITHUB_REPOSITORY: "o/r", "INPUT_HEAD-SHA": "b".repeat(40), INPUT_PR: "1" });
+    expect(github.calls.filter((call) => call.method === "POST").map((call) => call.path))
+      .toEqual(["repos/o/r/issues/3/comments", `repos/o/r/statuses/${"a".repeat(40)}`]);
   });
 
   it("knows which pull request each kind of event is about", () => {
