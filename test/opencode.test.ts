@@ -198,6 +198,7 @@ describe("opencode session", () => {
     const failed: Behavior = { code: 1, events: [line("error", OLD_ID, { error: { type: "x", message: "boom" } })] };
     const runner = new FakeOpencode([{ code: 0 }, failed, turn("ses_new")]);
     expect(await runSession(runner)).toBe(0);
+    expect(messages).toContain("::warning::opencode stopped: boom");
     expect(read(sight).session).toBe("lost");
     expect(read(path).session_id).toBe("ses_new");
   });

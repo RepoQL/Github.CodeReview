@@ -137,6 +137,26 @@ describe("prepare", () => {
     expect(await createClaudeAdapter({ spawn: new Runner().spawn, environ, emit, which }).prepare()).toBe(0);
   });
 
+  it("claude signs in without a key when the job names a federation rule", async () => {
+    const which = whichFor(new Set(["claude"]));
+    const token = `e30.${Buffer.from('{"sub":"repo:o/r:pull_request"}').toString("base64url")}.x`;
+    const prepare = (environ: NodeJS.ProcessEnv, mint = async () => token) =>
+      createClaudeAdapter({ spawn: new Runner().spawn, environ: { CLAUDE_CONFIG_DIR: home, ...environ }, emit, which, mint }).prepare();
+    const rule = { ANTHROPIC_FEDERATION_RULE_ID: "fdrl_1", ANTHROPIC_ORGANIZATION_ID: "org" };
+
+    expect(await prepare(rule)).toBe(0);
+    expect(messages.at(-1)).toBe("Claude Code signs in through workload identity federation, as repo:o/r:pull_request.");
+    expect(await prepare({ ...rule, ANTHROPIC_ORGANIZATION_ID: "" })).toBe(1);
+    expect(messages.at(-1)).toMatch(/^::error::.*ANTHROPIC_ORGANIZATION_ID is not set/);
+    expect(await prepare(rule, () => Promise.reject(new Error("Unable to get ACTIONS_ID_TOKEN_REQUEST_URL env variable")))).toBe(1);
+    expect(messages.at(-1)).toMatch(/^::error::.*`id-token: write`.*ACTIONS_ID_TOKEN_REQUEST_URL/);
+    // A token of the job's own needs nothing from GitHub, and a key is what Claude Code takes first.
+    const unasked = () => Promise.reject(new Error("GitHub was asked"));
+    expect(await prepare({ ...rule, ANTHROPIC_IDENTITY_TOKEN_FILE: "/t" }, unasked)).toBe(0);
+    expect(await prepare({ ...rule, ANTHROPIC_API_KEY: "k" }, unasked)).toBe(0);
+    expect(messages.at(-1)).toBe("::notice::ANTHROPIC_API_KEY is set, so Claude Code signs in with it and not through workload identity federation.");
+  });
+
   it("claude is installed when missing", async () => {
     const installed = new Set<string>();
     const runner = new Runner({}, installed);

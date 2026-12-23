@@ -1,6 +1,6 @@
 ---
 description: How to run the RepoQL code review agent on your own repository — the starter workflow, the actions it is built from, what to customise, and how to bring an agent other than Claude Code or Codex.
-tags: [code-review, review-agent, github-actions, composite-action, claude-code, codex, harness, adapter, repoql, starter]
+tags: [code-review, review-agent, github-actions, workload-identity-federation, oidc, composite-action, claude-code, codex, harness, adapter, repoql, starter]
 ---
 
 # RepoQL Code Review
@@ -12,7 +12,7 @@ The reviewer is **Claude Code**, **Codex**, or **opencode 2**. You can also brin
 ## Quick start
 
 1. Copy [`starter/review.yml`](starter/review.yml) to `.github/workflows/review.yml` in your repository.
-2. Add a secret for the agent: `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`) for Claude Code, `OPENAI_API_KEY` for Codex, or, for opencode, the key of the provider its model comes from (`OPENCODE_API_KEY` for OpenCode Zen).
+2. Add a secret for the agent: `ANTHROPIC_API_KEY` (or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`) for Claude Code, `OPENAI_API_KEY` for Codex, or, for opencode, the key of the provider its model comes from (`OPENCODE_API_KEY` for OpenCode Zen). Claude Code can also sign in [without a key](#claude-code-without-a-key).
 3. Sign rql in. Either install the RepoQL GitHub App on the repository, which signs rql in through the job's OIDC token, or add a `REPOQL_API_KEY` secret.
 4. Fill in the lines marked `CHANGE`. The most useful one is `instructions`: tell the reviewer how your repository builds and tests.
 
@@ -98,9 +98,38 @@ Most teams only change the first row.
 
 `publish` takes `approve: false` for an advisory reviewer. An approving verdict is then posted as a comment, so the reviewer never counts toward a merge, and the `review/verdict` status still says what it concluded.
 
-### Agents and their sandboxes
+### Agents: sandboxes and sign-in
+
+#### Claude Code
 
 Claude Code runs with `--permission-mode bypassPermissions`, because a headless turn denies every tool it would otherwise ask about. Claude Code refuses to bypass permissions when it runs as root, so run the job as a normal user, as hosted runners do.
+
+#### Claude Code without a key
+
+Claude Code can sign in as the job itself, through Anthropic's [workload identity federation](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions). There is no key to store, rotate or leak: GitHub says which repository the job belongs to, and Anthropic answers with access that ends by itself.
+
+1. Ask GitHub what it calls your repository. A newer one has numbers in its name, such as `repo:acme@1234/widgets@5678`, and a rule for `repo:acme/widgets` never matches it.
+
+   ```bash
+   gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix
+   ```
+
+2. In the Claude Console, open [Workload identity](https://platform.claude.com/keys/workload-identity), choose **Connect workload**, and pick **GitHub Actions**. The wizard makes the issuer, a service account and a rule. The rule decides who gets in:
+
+   | Field | Value |
+   |-------|-------|
+   | Subject | What the command printed, followed by `:*`. The star is needed because a push, a comment and a reply each end differently. Never put it earlier: `repo:OWNER/*` lets in every repository you have |
+   | Audience | `https://api.anthropic.com` |
+   | Token lifetime | The ten minutes the wizard fills in, which is the most a GitHub identity can be given. The action renews it for as long as the review runs |
+
+3. Add what the wizard shows you as repository **variables**, not secrets: `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID`. The starter passes them on, and its review job already has the `id-token: write` permission this needs.
+4. Remove the `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` secrets. Claude Code takes a key before anything else, and the log says so when it does.
+
+Anyone who can change a workflow in the repository can use this access, as they could use a secret. A run from a fork is given no identity, unless a private repository is set to send write tokens to forks.
+
+If Anthropic refuses, the job's log says which subject GitHub gave it, and the **History** tab of the same Console page says which part of the rule did not match.
+
+#### Codex
 
 Codex runs with its own default sandbox. On a hosted runner, which is discarded after the job, you can let it build and run tests freely:
 
@@ -113,13 +142,15 @@ agent-args: |
   approval_policy="never"
 ```
 
+#### opencode
+
 opencode needs version 2; the adapter installs `@opencode/cli` when it finds none or an older one. It runs with `--standalone`, a private server for each command, and `--auto`, which approves each permission request once. Name its model as `provider/model`, such as `anthropic/claude-sonnet-5-5`, and give the job that provider's key. opencode differs from the other two in three ways:
 
 - **It cannot be held to a schema.** When its final message is not a record, the adapter asks for one again in words, where the other two are held to the schema.
 - **It compacts a session itself** as the session grows, so the adapter does not ask it to.
 - **Its sessions live in its database, beside its sign-ins.** That database never leaves the runner. After each review the adapter keeps the session's own export, which is JSON text redaction can read whole. When opencode no longer holds the session, as on a fresh hosted runner, the next review imports it before continuing. A sign-in stored with `opencode auth login` on a self-hosted runner is used as it is.
 
-Every credential the shipped agents accept is listed once, in [`src/credentials.ts`](src/credentials.ts), and redaction scrubs all of them. It also scrubs any environment variable whose name ends in `API_KEY`, `_TOKEN`, `_SECRET`, `_SECRET_KEY`, `_ACCESS_KEY` or `_PASSWORD`, so a key the list does not name yet is still scrubbed. Name anything else in `redact`.
+Every credential the shipped agents accept is listed once, in [`src/credentials.ts`](src/credentials.ts), and redaction scrubs all of them. It also scrubs any environment variable whose name ends in `API_KEY`, `_TOKEN`, `_SECRET`, `_SECRET_KEY`, `_ACCESS_KEY` or `_PASSWORD`, so a key the list does not name yet is still scrubbed, and whatever Claude Code was given when it signed in without a key. Name anything else in `redact`.
 
 ## Bringing your own agent
 

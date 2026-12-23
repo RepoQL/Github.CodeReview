@@ -307,6 +307,58 @@ describe("claude session", () => {
     expect(readFileSync(events, "utf8").split("\n").filter((line) => line.includes('"init"'))).toHaveLength(2);
   });
 
+  it("says why Claude Code stopped, on one line", async () => {
+    previous();
+    const refused = { events: [init(OLD_ID), { ...result(undefined, "Invalid API key\n::set-env name=X::100%", true), subtype: "success" }], code: 1 };
+    expect(await runSession(new FakeClaude([refused, refused, refused]))).toBe(1);
+    const said = "::warning::Claude Code stopped: Invalid API key%0A::set-env name=X::100%25";
+    expect(messages.filter((message) => message.includes("stopped"))).toEqual([said, said, said]);
+  });
+
+  describe("signing in through workload identity federation", () => {
+    const TOKEN = "ANTHROPIC_IDENTITY_TOKEN_FILE";
+    let tokens: string[];
+    /** What each process finds in its token file as it starts. */
+    let found: string[];
+    const federated = (behaviors: Behavior[]) => {
+      const runner = new FakeClaude(behaviors);
+      const spawn = ((command: string, args: string[], options: SpawnOptions) => {
+        if (options.env?.[TOKEN]) found.push(readFileSync(options.env[TOKEN], "utf8"));
+        return runner.spawn(command, args, options);
+      }) as unknown as Spawn;
+      const claude = createClaudeAdapter({ spawn, environ, emit: (line) => messages.push(line), mint: async () => {
+        tokens.push(`token-${tokens.length + 1}`);
+        return tokens.at(-1)!;
+      } });
+      return { runner, claude };
+    };
+
+    beforeEach(() => {
+      tokens = [];
+      found = [];
+      Object.assign(environ, { ANTHROPIC_FEDERATION_RULE_ID: "fdrl_1", ANTHROPIC_ORGANIZATION_ID: "org", RUNNER_TEMP: directory });
+    });
+
+    it("gives every process a token no other has used", async () => {
+      previous();
+      const prose = { events: [init(OLD_ID), result(undefined, "Looks right to me.")] };
+      const { runner, claude } = federated([COMPACTED, prose, turn(OLD_ID)]);
+      expect(await adapterMain(claude, argumentsFor(), io())).toBe(0);
+      expect(runner.processes).toHaveLength(3);
+      expect(found).toEqual(["token-1", "token-2", "token-3"]);
+      expect(claude.secrets!()).toEqual(["token-1", "token-2", "token-3"]);
+      expect(existsSync(runner.processes[0]!.options.env![TOKEN]!)).toBe(false);
+    });
+
+    it("keeps to a key when the job has one", async () => {
+      environ.ANTHROPIC_API_KEY = "k";
+      const { runner, claude } = federated([turn("new-id")]);
+      expect(await adapterMain(claude, argumentsFor(), io())).toBe(0);
+      expect(runner.processes[0]!.options.env).not.toHaveProperty(TOKEN);
+      expect([tokens, claude.secrets!()]).toEqual([[], []]);
+    });
+  });
+
   it("fresh starts a new session without compaction", async () => {
     previous();
     const runner = new FakeClaude([turn("new-id")]);

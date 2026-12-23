@@ -304,7 +304,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     announce();
     // Everything that leaves the runner is scrubbed first: log masking covers the job log, not uploaded files, and
     // the reviewer held credentials while it wrote its proof.
-    const secrets = job.secretsOf({ ...environ, GH_TOKEN: token }, extra);
+    const secrets = [...job.secretsOf({ ...environ, GH_TOKEN: token }, extra), ...(adapter.secrets?.() ?? [])];
     if (store === "artifact" && directories.length) {
       try {
         const packed = join(temp, "session-out", "session.json.gz");
