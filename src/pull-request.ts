@@ -182,8 +182,24 @@ function origin(url: string): string {
   return `${match ? match[1]!.toLowerCase() : ""}://${netloc}`;
 }
 
-/** Who may write to the repository, as GitHub tells it on each comment. */
-const WRITERS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+/**
+ * The people among `logins` who may write to the repository now. A comment's author association does not say: a member
+ * or a collaborator may only read. Someone GitHub gives no answer for is not counted.
+ */
+async function writersAmong(github: GitHub, repo: string, logins: Iterable<string | null>): Promise<Set<string>> {
+  const writers = new Set<string>();
+  for (const login of new Set(logins)) {
+    if (!login) continue;
+    try {
+      const response = await github.request("GET", `repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`);
+      const permission = response.ok ? field(response.data, "permission", null) : null;
+      if (permission === "admin" || permission === "write") writers.add(login);
+    } catch {
+      // Not established, so not counted.
+    }
+  }
+  return writers;
+}
 
 /**
  * What stands in for a comment by someone the repository has given no access. Anyone can comment on a public
@@ -194,9 +210,6 @@ export const OUTSIDER = "_(Not shown to the reviewer: written by someone without
 
 export async function gather(github: GitHub, repo: string, number: number, reviewerLogin = "github-actions[bot]"): Promise<PullRequestContext> {
   const pr = (await read(github, `repos/${repo}/pulls/${number}`)) as Pull;
-  // A pull request whose branch is in the repository was opened by someone who can write to it.
-  const everyone = pr.base.repo?.private === true;
-  const trusted = (author: string | null, association: string) => everyone || WRITERS.has(association) || author === pr.user.login;
   const files = (await github.paginate(`repos/${repo}/pulls/${number}/files?per_page=100`)) as ChangedFile[];
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`A repository is owner/name, not ${repo}`);
@@ -215,6 +228,14 @@ export async function gather(github: GitHub, repo: string, number: number, revie
   }
   const reviews = (await github.paginate(`repos/${repo}/pulls/${number}/reviews`)) as ReviewRow[];
   const conversation = (await github.paginate(`repos/${repo}/issues/${number}/comments`)) as IssueComment[];
+  // Only people the repository lets in can comment on a private one.
+  const everyone = pr.base.repo?.private === true;
+  const people = [
+    ...threads.flatMap((thread) => (thread.comments ?? []).filter((comment) => !comment.is_reviewer).map((comment) => comment.author)),
+    ...conversation.map((comment) => comment.user).filter((user) => field(user, "type", null) !== "Bot").map((user) => user?.login ?? null),
+  ];
+  const writers = everyone ? new Set<string>() : await writersAmong(github, repo, people);
+  const trusted = (author: string | null) => everyone || (author !== null && writers.has(author));
   // The reviewer's login is shared with other automation, so only the publisher's marker names a lesson comment.
   const lessons = conversation
     .filter(
@@ -237,7 +258,7 @@ export async function gather(github: GitHub, repo: string, number: number, revie
     threads: threads.map((thread) => ({
       ...thread,
       comments: (thread.comments ?? []).map((comment) =>
-        comment.is_reviewer || trusted(comment.author, comment.association) ? comment : { ...comment, body: OUTSIDER }),
+        comment.is_reviewer || trusted(comment.author) ? comment : { ...comment, body: OUTSIDER }),
     })),
     reviews: reviews
       .filter((review) => isReviewer(field(review.user, "login", null), reviewerLogin) && strip(review.body || ""))
@@ -248,7 +269,7 @@ export async function gather(github: GitHub, repo: string, number: number, revie
       .map((comment) => ({
         author: field(comment.user, "login", "") as string | null,
         association: comment.author_association,
-        body: trusted(field(comment.user, "login", "") as string | null, comment.author_association) ? (comment.body as string) : OUTSIDER,
+        body: trusted(field(comment.user, "login", "") as string | null) ? (comment.body as string) : OUTSIDER,
         created_at: comment.created_at,
       })),
   };
@@ -318,21 +339,32 @@ export function plainSuggestions(body: string): string {
 /** GitHub refuses a review or comment body over 65,536 characters, and with it the whole review. */
 export const BODY_LIMIT = 65_000;
 
-/** What closes the code fence and the folds a cut leaves open, so the text after it renders. */
-function closers(text: string): string {
+/**
+ * The text without a suggestion the cut runs through, which would offer part of a fix as the whole, and with the code
+ * fence and the folds the cut leaves open closed, so what follows it renders.
+ */
+function closed(text: string): string {
   let ticks = "";
+  let suggestion = -1;
+  let at = 0;
   let folds = 0;
   for (const line of text.split("\n")) {
     const run = /^ {0,3}(`{3,})(.*)$/.exec(line);
     if (ticks) {
-      if (run && run[1]!.length >= ticks.length && !run[2]!.trim()) ticks = "";
+      if (run && run[1]!.length >= ticks.length && !run[2]!.trim()) {
+        ticks = "";
+        suggestion = -1;
+      }
     } else if (run && !run[2]!.includes("`")) {
       ticks = run[1]!;
+      if (run[2]!.trim() === "suggestion") suggestion = at;
     } else {
       folds += (line.match(/<details>/g) ?? []).length - (line.match(/<\/details>/g) ?? []).length;
     }
+    at += line.length + 1;
   }
-  return [ticks, ...Array<string>(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
+  if (suggestion >= 0) return closed(rstrip(text.slice(0, suggestion)));
+  return [text, ticks, ...Array<string>(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
 }
 
 /** A body GitHub will take: one that is too long is cut at a line, says so, and keeps the markers that end it. */
@@ -346,7 +378,7 @@ export function fitting(body: string, limit = BODY_LIMIT): string {
   const whole = text.slice(0, text.length - (TRAILER.exec(text)?.[0].length ?? 0));
   const line = whole.lastIndexOf("\n", room);
   const head = whole.slice(0, line > room / 2 ? line : room);
-  return [head, closers(head), note, trailer].filter(Boolean).join("\n\n");
+  return [closed(head), note, trailer].filter(Boolean).join("\n\n");
 }
 
 export interface ReviewPayload {
@@ -448,12 +480,18 @@ async function repeated(write: () => Promise<unknown>, pause: (milliseconds: num
   await write();
 }
 
-/** Whether this review is on the pull request already, or null when GitHub cannot say. */
+/** The state GitHub gives a review posted with each event. */
+const POSTED_STATE: Record<string, string> = { APPROVE: "APPROVED", REQUEST_CHANGES: "CHANGES_REQUESTED", COMMENT: "COMMENTED" };
+
+/**
+ * Whether this review is on the pull request already, or null when GitHub cannot say. Its body names the run that made
+ * it, so the same words, verdict and commit are this review; an earlier comment of the same words is not an approval.
+ */
 async function isPosted(github: GitHub, path: string, payload: ReviewPayload): Promise<boolean | null> {
   const same = (text: string | null | undefined) => strip((text || "").replaceAll("\r\n", "\n"));
   try {
     const reviews = (await github.paginate(`${path}?per_page=100`)) as ReviewRow[];
-    return reviews.some((review) => review.commit_id === payload.commit_id && same(review.body) === same(payload.body));
+    return reviews.some((review) => review.commit_id === payload.commit_id && review.state === POSTED_STATE[payload.event] && same(review.body) === same(payload.body));
   } catch {
     return null;
   }

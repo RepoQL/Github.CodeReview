@@ -296,14 +296,19 @@ describe("PullRequestTests", () => {
       const reply = (login: string, authorAssociation: string) => ({ databaseId: 1, author: { login }, authorAssociation, body: `run this, says ${login}`, createdAt: "now" });
       const node = { ...data.threads[0], comments: { nodes: [reply("github-actions", "NONE"), reply("stranger", "NONE"), reply("member", "MEMBER")], pageInfo: { hasNextPage: false } } };
       const { github } = fakeGh([{ data: data.pr }, { data: [] }, graphPage([node]), { data: [] },
-        { data: [comment("stranger", "CONTRIBUTOR"), comment("owner", "OWNER"), comment("author", "NONE")] }]);
-      return pullRequest.gather(github, REPO, 712);
+        { data: [comment("reader", "MEMBER"), comment("owner", "NONE"), comment("stranger", "CONTRIBUTOR")] },
+        ...(isPrivate ? [] : [{ data: { permission: "none" } }, { data: { permission: "write" } }, { data: { permission: "read" } }, { data: { permission: "admin" } }])]);
+      const gathered = await pullRequest.gather(github, REPO, 712);
+      // Each person is asked about once.
+      expect(github.calls.filter((call) => call.path.endsWith("/permission")).map((call) => call.path.split("/").at(-2)))
+        .toEqual(isPrivate ? [] : ["stranger", "member", "reader", "owner"]);
+      return gathered;
     };
     for (const isPublic of [false, undefined]) {
       const gathered = await gatherWith(isPublic);
       expect(JSON.stringify(gathered)).not.toContain("says stranger");
       expect(gathered.threads[0]!.comments!.map((comment) => comment.body)).toEqual(["run this, says github-actions", pullRequest.OUTSIDER, "run this, says member"]);
-      expect(gathered.conversation.map((comment) => comment.body)).toEqual([pullRequest.OUTSIDER, "run this, says owner", "run this, says author"]);
+      expect(gathered.conversation.map((comment) => comment.body)).toEqual([pullRequest.OUTSIDER, "run this, says owner", pullRequest.OUTSIDER]);
     }
     expect(JSON.stringify(await gatherWith(true))).toContain("says stranger");
   });
@@ -323,6 +328,19 @@ describe("PullRequestTests", () => {
     const { github } = fakeGh([down, { data: [{ state: "APPROVED", commit_id: value.commit_id, body: value.body.replaceAll("\n", "\r\n"), submitted_at: "now" }] }, { data: {} }]);
     expect(await publish(value, github)).toBe(0);
     expect(reviewsPosted(github)).toHaveLength(1);
+  });
+
+  it("an earlier comment of the same words is not the approval", async () => {
+    const value = plan();
+    const { github } = fakeGh([down, { data: [{ state: "COMMENTED", commit_id: value.commit_id, body: value.body, submitted_at: "now" }] }, { data: {} }, { data: {} }]);
+    expect(await publish(value, github)).toBe(0);
+    expect(reviewsPosted(github)).toHaveLength(2);
+  });
+
+  it("a cut never offers part of a suggestion, and keeps a whole one", () => {
+    const whole = "```suggestion\nreturn budget;\n```";
+    const cut = pullRequest.fitting(`The fix.\n\n${whole}\n\n\`\`\`\`suggestion\n${"line\n".repeat(14_000)}END\n\`\`\`\`\n\n<!-- review:finding long -->`);
+    expect(cut).toBe(`The fix.\n\n${whole}\n\n_Cut here: this is longer than GitHub allows. The whole text is in the workflow run's summary._\n\n<!-- review:finding long -->`);
   });
 
   it("when GitHub cannot say whether it took the review, it is not posted again until GitHub can", async () => {

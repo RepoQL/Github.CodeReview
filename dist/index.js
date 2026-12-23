@@ -6345,9 +6345,9 @@ var require_client_h1 = __commonJS({
         client3.emit("disconnect", client3[kUrl], [client3], err);
         client3[kResume]();
       });
-      let closed = false;
+      let closed2 = false;
       socket.on("close", () => {
-        closed = true;
+        closed2 = true;
       });
       return {
         version: "h1",
@@ -6359,7 +6359,7 @@ var require_client_h1 = __commonJS({
           resumeH1(client2);
         },
         destroy(err, callback) {
-          if (closed) {
+          if (closed2) {
             queueMicrotask(callback);
           } else {
             socket.destroy(err).on("close", callback);
@@ -6985,9 +6985,9 @@ var require_client_h2 = __commonJS({
         client2.emit("disconnect", client2[kUrl], [client2], err);
         client2[kResume]();
       });
-      let closed = false;
+      let closed2 = false;
       socket.on("close", () => {
-        closed = true;
+        closed2 = true;
       });
       return {
         version: "h2",
@@ -6999,7 +6999,7 @@ var require_client_h2 = __commonJS({
           resumeH2(client2);
         },
         destroy(err, callback) {
-          if (closed) {
+          if (closed2) {
             queueMicrotask(callback);
           } else {
             socket.destroy(err).on("close", callback);
@@ -33249,9 +33249,9 @@ var require_end_of_stream = __commonJS({
       const onerror = (err) => {
         callback.call(stream5, err);
       };
-      let closed = isClosed(stream5);
+      let closed2 = isClosed(stream5);
       const onclose = () => {
-        closed = true;
+        closed2 = true;
         const errored = isWritableErrored(stream5) || isReadableErrored(stream5);
         if (errored && typeof errored !== "boolean") {
           return callback.call(stream5, errored);
@@ -33265,7 +33265,7 @@ var require_end_of_stream = __commonJS({
         callback.call(stream5);
       };
       const onclosed = () => {
-        closed = true;
+        closed2 = true;
         const errored = isWritableErrored(stream5) || isReadableErrored(stream5);
         if (errored && typeof errored !== "boolean") {
           return callback.call(stream5, errored);
@@ -33298,7 +33298,7 @@ var require_end_of_stream = __commonJS({
         stream5.on("error", onerror);
       }
       stream5.on("close", onclose);
-      if (closed) {
+      if (closed2) {
         process5.nextTick(onclose);
       } else if (wState !== null && wState !== void 0 && wState.errorEmitted || rState !== null && rState !== void 0 && rState.errorEmitted) {
         if (!willEmitClose) {
@@ -33325,7 +33325,7 @@ var require_end_of_stream = __commonJS({
         stream5.removeListener("error", onerror);
         stream5.removeListener("close", onclose);
       };
-      if (options.signal && !closed) {
+      if (options.signal && !closed2) {
         const abort = () => {
           const endCallback = callback;
           cleanup();
@@ -109144,12 +109144,22 @@ function origin(url3) {
   const netloc = rest.startsWith("//") ? /^\/\/([^/?#]*)/.exec(rest)[1] : "";
   return `${match3 ? match3[1].toLowerCase() : ""}://${netloc}`;
 }
-var WRITERS = /* @__PURE__ */ new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+async function writersAmong(github, repo, logins) {
+  const writers = /* @__PURE__ */ new Set();
+  for (const login of new Set(logins)) {
+    if (!login) continue;
+    try {
+      const response = await github.request("GET", `repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`);
+      const permission = response.ok ? field(response.data, "permission", null) : null;
+      if (permission === "admin" || permission === "write") writers.add(login);
+    } catch {
+    }
+  }
+  return writers;
+}
 var OUTSIDER = "_(Not shown to the reviewer: written by someone without write access to this public repository.)_";
 async function gather2(github, repo, number, reviewerLogin = "github-actions[bot]") {
   const pr = await read(github, `repos/${repo}/pulls/${number}`);
-  const everyone = pr.base.repo?.private === true;
-  const trusted = (author, association) => everyone || WRITERS.has(association) || author === pr.user.login;
   const files = await github.paginate(`repos/${repo}/pulls/${number}/files?per_page=100`);
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`A repository is owner/name, not ${repo}`);
@@ -109168,6 +109178,13 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
   }
   const reviews = await github.paginate(`repos/${repo}/pulls/${number}/reviews`);
   const conversation = await github.paginate(`repos/${repo}/issues/${number}/comments`);
+  const everyone = pr.base.repo?.private === true;
+  const people = [
+    ...threads.flatMap((thread) => (thread.comments ?? []).filter((comment) => !comment.is_reviewer).map((comment) => comment.author)),
+    ...conversation.map((comment) => comment.user).filter((user) => field(user, "type", null) !== "Bot").map((user) => user?.login ?? null)
+  ];
+  const writers = everyone ? /* @__PURE__ */ new Set() : await writersAmong(github, repo, people);
+  const trusted = (author) => everyone || author !== null && writers.has(author);
   const lessons = conversation.filter(
     (comment) => isReviewer(field(comment.user, "login", null), reviewerLogin) && trailingMarkers(field(comment, "body", null)).some(([kind]) => kind === "lesson")
   ).map((comment) => comment.body);
@@ -109184,14 +109201,14 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
     shown: Object.fromEntries(files.map((file) => [file.filename, shownLines(field(file, "patch", null))])),
     threads: threads.map((thread) => ({
       ...thread,
-      comments: (thread.comments ?? []).map((comment) => comment.is_reviewer || trusted(comment.author, comment.association) ? comment : { ...comment, body: OUTSIDER })
+      comments: (thread.comments ?? []).map((comment) => comment.is_reviewer || trusted(comment.author) ? comment : { ...comment, body: OUTSIDER })
     })),
     reviews: reviews.filter((review2) => isReviewer(field(review2.user, "login", null), reviewerLogin) && strip(review2.body || "")).map((review2) => ({ state: review2.state, head: review2.commit_id, body: review2.body, submitted_at: review2.submitted_at })),
     lessons,
     conversation: conversation.filter((comment) => !isReviewer(field(comment.user, "login", null), reviewerLogin) && field(comment.user, "type", null) !== "Bot").map((comment) => ({
       author: field(comment.user, "login", ""),
       association: comment.author_association,
-      body: trusted(field(comment.user, "login", ""), comment.author_association) ? comment.body : OUTSIDER,
+      body: trusted(field(comment.user, "login", "")) ? comment.body : OUTSIDER,
       created_at: comment.created_at
     }))
   };
@@ -109251,20 +109268,28 @@ function plainSuggestions(body3) {
   return body3.replace(SUGGESTION_FENCE, "$1");
 }
 var BODY_LIMIT = 65e3;
-function closers(text2) {
+function closed(text2) {
   let ticks = "";
+  let suggestion = -1;
+  let at = 0;
   let folds = 0;
   for (const line of text2.split("\n")) {
     const run5 = /^ {0,3}(`{3,})(.*)$/.exec(line);
     if (ticks) {
-      if (run5 && run5[1].length >= ticks.length && !run5[2].trim()) ticks = "";
+      if (run5 && run5[1].length >= ticks.length && !run5[2].trim()) {
+        ticks = "";
+        suggestion = -1;
+      }
     } else if (run5 && !run5[2].includes("`")) {
       ticks = run5[1];
+      if (run5[2].trim() === "suggestion") suggestion = at;
     } else {
       folds += (line.match(/<details>/g) ?? []).length - (line.match(/<\/details>/g) ?? []).length;
     }
+    at += line.length + 1;
   }
-  return [ticks, ...Array(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
+  if (suggestion >= 0) return closed(rstrip(text2.slice(0, suggestion)));
+  return [text2, ticks, ...Array(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
 }
 function fitting(body3, limit = BODY_LIMIT) {
   if (body3.length <= limit) return body3;
@@ -109275,7 +109300,7 @@ function fitting(body3, limit = BODY_LIMIT) {
   const whole = text2.slice(0, text2.length - (TRAILER.exec(text2)?.[0].length ?? 0));
   const line = whole.lastIndexOf("\n", room);
   const head = whole.slice(0, line > room / 2 ? line : room);
-  return [head, closers(head), note, trailer].filter(Boolean).join("\n\n");
+  return [closed(head), note, trailer].filter(Boolean).join("\n\n");
 }
 function moveComments(payload, repo, serverUrl) {
   const context5 = { repo, server_url: serverUrl, head_sha: payload.commit_id };
@@ -109357,11 +109382,12 @@ async function repeated(write, pause) {
   }
   await write();
 }
+var POSTED_STATE = { APPROVE: "APPROVED", REQUEST_CHANGES: "CHANGES_REQUESTED", COMMENT: "COMMENTED" };
 async function isPosted(github, path16, payload) {
   const same = (text2) => strip((text2 || "").replaceAll("\r\n", "\n"));
   try {
     const reviews = await github.paginate(`${path16}?per_page=100`);
-    return reviews.some((review2) => review2.commit_id === payload.commit_id && same(review2.body) === same(payload.body));
+    return reviews.some((review2) => review2.commit_id === payload.commit_id && review2.state === POSTED_STATE[payload.event] && same(review2.body) === same(payload.body));
   } catch {
     return null;
   }
@@ -113695,26 +113721,26 @@ var Pattern = class _Pattern {
         return "";
       } else if (c === "[" && i + 1 < segment.length) {
         let set = "";
-        let closed = -1;
+        let closed2 = -1;
         for (let i2 = i + 1; i2 < segment.length; i2++) {
           const c2 = segment[i2];
           if (c2 === "\\" && !IS_WINDOWS6 && i2 + 1 < segment.length) {
             set += segment[++i2];
             continue;
           } else if (c2 === "]") {
-            closed = i2;
+            closed2 = i2;
             break;
           } else {
             set += c2;
           }
         }
-        if (closed >= 0) {
+        if (closed2 >= 0) {
           if (set.length > 1) {
             return "";
           }
           if (set) {
             literal += set;
-            i = closed;
+            i = closed2;
             continue;
           }
         }
