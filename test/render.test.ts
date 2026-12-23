@@ -174,7 +174,7 @@ describe("RenderTests", () => {
     const result = plan({ decisions: [decision({ line: 99, options: [] })] });
     expect(result.comments).toEqual([]);
     expect(result.body).toContain("/src/A.cs#L99\n\n");
-    expect(result.body).toContain("Reply on this pull request with your answer.\n\n<!-- review:decision limit -->");
+    expect(result.body).toContain("Answer on this pull request, then comment `/review`.\n\n<!-- review:decision limit -->");
     expect(result.body).not.toContain("| Answer |");
   });
 

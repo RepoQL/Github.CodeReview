@@ -5,7 +5,9 @@ tags: ["skill", "code-review", "review", "proof", "verdict", "finding", "decisio
 
 # Does it work?
 
-You have told your colleague whether you should have this change. Leave what you wrote for them as it is. It stands unless something you find here changes your mind, and then the record says so. If your answer would hold the change, it is a finding like any other, and it does not need a line of code to sit on.
+You have told your colleague whether you should have this change. Leave what you wrote for them as it is. It stands unless something you find here changes your mind, and then the record says so.
+
+Whether to have it is theirs to settle. It is not yours, and it is not the author's, who would rebuild the change on your word alone. If you would have something else, or only part of this, put that to them as a decision, with what each choice leads to. If you would have it, then you would have it. What you would still like to see measured or tried is in your answer, and it holds nothing.
 
 Now the code is in question too. Your colleague may hear you out and merge the change anyway, so look at it as hard as if you had told them yes.
 

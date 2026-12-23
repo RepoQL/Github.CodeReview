@@ -377,7 +377,7 @@ function findingBody(item: Finding, context: Place, inline: boolean, acceptable:
   );
 }
 
-function decisionBody(item: Decision, context: Place, inline: boolean): string {
+function decisionBody(item: Decision, context: Place, inline: boolean, command: string): string {
   let options = "";
   if (item.options.length) {
     options = [
@@ -392,7 +392,7 @@ function decisionBody(item: Decision, context: Place, inline: boolean): string {
     location,
     item.context,
     options,
-    inline ? "Reply in this thread with your answer." : "Reply on this pull request with your answer.",
+    inline ? "Reply in this thread with your answer." : `Answer on this pull request, then comment \`${command}\`.`,
     `<!-- review:decision ${item.id} -->`,
   );
 }
@@ -495,7 +495,7 @@ interface Routed {
   rowCount: number;
 }
 
-function routeItems(record: ReviewRecord, context: Context): Routed {
+function routeItems(record: ReviewRecord, context: Context, command: string): Routed {
   const comments: InlineComment[] = [];
   const replies: Reply[] = [];
   const sections: string[] = [];
@@ -536,7 +536,7 @@ function routeItems(record: ReviewRecord, context: Context): Routed {
         const inline = Boolean(item.path) && item.line !== null && shown.has(item.line);
         let body: string;
         if (kind === "decision") {
-          body = decisionBody(item as Decision, context, inline);
+          body = decisionBody(item as Decision, context, inline, command);
         } else {
           // GitHub takes a range only inside one hunk, and a suggestion replaces
           // exactly the commented lines: a range the diff does not show whole
@@ -657,7 +657,7 @@ export function render(record: unknown, context: Context, sight: Sight, raw = ""
       details("What this review stands on", sightText),
     );
   } else {
-    const routed = routeItems(record, context);
+    const routed = routeItems(record, context, sight.command || "/review");
     ({ comments, replies } = routed);
     const { sections, closures, trailer, table, rowCount } = routed;
     const basis = basisTable(record);

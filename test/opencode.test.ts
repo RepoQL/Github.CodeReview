@@ -210,10 +210,10 @@ describe("opencode session", () => {
     expect(read(sight)).toEqual({ session: "fresh", last_head: "old-head", repoql_calls: 0 });
   });
 
-  it("keeps an answer that is not a record as text, and does not advance the head on an error", async () => {
+  it("a turn that ended in an error fails, whatever it said first and whatever opencode exits with", async () => {
     writeFileSync(record, "stale");
     const runner = new FakeOpencode([{ code: 0, events: [text("ses_new", "I could not finish."), line("error", "ses_new", { error: {} })] }]);
-    expect(await runSession(runner)).toBe(0);
+    expect(await runSession(runner)).toBe(1);
     expect(readFileSync(record, "utf8")).toBe("I could not finish.");
     expect(read(path)).toEqual({ session_id: "ses_new", head: null });
   });

@@ -68,7 +68,7 @@ Do not write any of these yourself. They would appear twice.
 | `rests_on` | The URIs of the concepts or documents the finding rests on. Only those it rests on |
 | `reply` | What you say in the finding's thread this time. See "Reviewing again" |
 
-**Anchoring.** A finding is published as a thread on the lines it names, and a thread can only sit on a line the diff shows: a changed line, or the context around one. Anchor each finding to the changed line that causes it. When the defect shows in code the change did not touch, anchor to the changed line that leads there and link the other place in `body`. A finding can also be about the change as a whole, or about something that is not in it. Set `path` and `line` to `null` for those, and the finding is published in the review's body, where a maintainer reads it first. `start_line` is `null` for a single line.
+**Anchoring.** A finding is published as a thread on the lines it names, and a thread can only sit on a line the diff shows: a changed line, or the context around one. Anchor each finding to the changed line that causes it. When the defect shows in code the change did not touch, anchor to the changed line that leads there and link the other place in `body`. A fault can also lie in the change as a whole, or in something that is missing from it. Set `path` and `line` to `null` for those, and the finding is published in the review's body, where a maintainer reads it first. `start_line` is `null` for a single line.
 
 **Suggestions.** The author accepts a suggestion with one click, and it replaces exactly the anchored lines. Give one only when accepting it finishes the fix. Write the lines as they will read in the file, each with its indentation, the first line included. A fix that reaches other lines or other files is described in `body`.
 
@@ -77,7 +77,7 @@ Do not write any of these yourself. They would appear twice.
 | Field | What goes in |
 |-------|--------------|
 | `id`, `state` | A short name. `open` or `answered` |
-| `path`, `line` | The changed line the question concerns, by the same rule as a finding |
+| `path`, `line` | The changed line the question concerns, by the same rule as a finding. A reply there starts the next review, so a question about the whole change sits on the line where it begins, when there is one |
 | `question` | One question a person can answer in a word or a sentence |
 | `context` | A few sentences on what depends on the answer |
 | `options` | Each defensible answer, and what it leads to |

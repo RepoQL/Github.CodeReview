@@ -28,4 +28,5 @@ An agent that knows it will fill in a form starts filling it in. A refactor that
 - `test/kata.test.ts` holds the first prompt to this by its words.
 - The cost is a final message that is sometimes not a record, so the adapters ask the same session once more, held to the schema.
 - A strong answer can end the search early. `does-it-work.md` therefore asks for the code to be examined as hard as if the answer had been yes.
-- The evidence is one model and a handful of changes. Replay before trusting it for another.
+- The judgment is worth hearing and not worth obeying. On eleven changes it had not been tuned on, a blind judge found that it would cut or replace part of 4 in 10 that were later dropped, and 2 in 12 that lasted. When it could block, it held nearly everything, often until something had been measured. So a wish for something else is put to a person as a decision, and only a fault blocks.
+- The evidence is one model and a dozen changes, without RepoQL or GitHub. Replay before trusting it for another.

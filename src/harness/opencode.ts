@@ -208,8 +208,9 @@ async function execReview(
     } finally {
       closeSync(events);
     }
-    const code = await exited(child);
-    const completed = code === 0 && !failed && text !== "";
+    // opencode can report an error and still exit 0. What it said before the error is no review.
+    const code = (await exited(child)) || (failed ? 1 : 0);
+    const completed = code === 0 && text !== "";
     if (text) writeFileSync(args.record, text, "utf8");
     if (completed && current !== null) {
       (current as SessionRecord).head = args.head;
