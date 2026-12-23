@@ -268,6 +268,19 @@ describe("opencode session", () => {
     expect(runner.processes[1]!.text).toBe(RECORD_AGAIN + answerInstruction(schema));
   });
 
+  it("a review that was cut short is not asked for a record, and a retry that was cut short is not taken", async () => {
+    const cut = (...said: Event[]) => ({ events: [line("step_start", "ses_new"), ...said, line("error", "ses_new")] });
+    const interrupted = new FakeOpencode([cut(text("ses_new", "I could not finish.")), kept, turn("ses_new")]);
+    await runSession(interrupted);
+    expect(readFileSync(record, "utf8")).toBe("I could not finish.");
+    expect(interrupted.processes.filter((child) => child.command[1] === "run")).toHaveLength(1);
+
+    rmSync(path, { force: true });
+    const vague = { events: [line("step_start", "ses_new"), text("ses_new", "Looks fine."), line("step_finish", "ses_new")] };
+    await runSession(new FakeOpencode([vague, cut(text("ses_new", JSON.stringify(RECORD))), kept]));
+    expect(readFileSync(record, "utf8")).toBe("Looks fine.");
+  });
+
   it("reads a record inside a code fence, and nothing that is not an object", () => {
     expect(recordFrom('```json\n{"verdict": "approve"}\n```')).toEqual({ verdict: "approve" });
     expect(recordFrom('  {"verdict": "approve"}\n')).toEqual({ verdict: "approve" });

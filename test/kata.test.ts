@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { openingQuestion } from "../src/job.js";
+import { validRecord } from "../src/render.js";
 
 const ROOT = join(import.meta.dirname, "..");
 const text = (...path: string[]) => readFileSync(join(ROOT, ...path), "utf8");
@@ -23,4 +24,10 @@ it("each page leads to the next and no further", () => {
   expect(links(text("kata", "SKILL.md"))).toEqual(["does-it-work.md"]);
   expect(new Set(links(text("kata", "does-it-work.md")))).toEqual(new Set(["record.md"]));
   for (const page of ["does-it-work.md", "record.md"]) expect(existsSync(join(ROOT, "kata", page))).toBe(true);
+});
+
+it("the example record is one the publisher takes", () => {
+  const examples = [...text("kata", "record.md").matchAll(/```json\n([\s\S]*?)\n```/g)].map((match) => JSON.parse(match[1]!) as unknown);
+  expect(examples).toHaveLength(1);
+  expect(validRecord(examples[0])).toBe(true);
 });

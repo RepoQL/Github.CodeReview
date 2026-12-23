@@ -230,14 +230,17 @@ function said(path: string): string {
  * by seeing a verdict and a list of findings sets out to fill them in, and does not stop to ask whether the change
  * should exist. So nothing holds its final message to the shape, and when it does not fit, `again` asks the same
  * session for it once more, held to the schema where the agent can be. What cannot be mended is left as it was said.
+ *
+ * Only a turn that completed is asked again, and only an answer that completed is taken: a review that was cut short
+ * would otherwise be made into a verdict it never reached.
  */
 export async function withRecord(path: string, turn: Turn, again: () => Promise<Turn>): Promise<Turn> {
   const [code, completed, calls] = turn;
-  if (code !== 0) return turn;
+  if (code !== 0 || !completed) return turn;
   const first = said(path);
   if (keepRecord(path, first)) return turn;
-  const [retried, , more] = await again();
-  if (retried !== 0 || !keepRecord(path, said(path))) writeFileSync(path, first, "utf8");
+  const [retried, finished, more] = await again();
+  if (retried !== 0 || !finished || !keepRecord(path, said(path))) writeFileSync(path, first, "utf8");
   return [code, completed, calls + more];
 }
 

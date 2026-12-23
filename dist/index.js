@@ -109725,11 +109725,11 @@ function said(path16) {
 }
 async function withRecord(path16, turn, again) {
   const [code, completed, calls] = turn;
-  if (code !== 0) return turn;
+  if (code !== 0 || !completed) return turn;
   const first = said(path16);
   if (keepRecord(path16, first)) return turn;
-  const [retried2, , more] = await again();
-  if (retried2 !== 0 || !keepRecord(path16, said(path16))) writeFileSync4(path16, first, "utf8");
+  const [retried2, finished, more] = await again();
+  if (retried2 !== 0 || !finished || !keepRecord(path16, said(path16))) writeFileSync4(path16, first, "utf8");
   return [code, completed, calls + more];
 }
 function keepRecord(path16, text2) {

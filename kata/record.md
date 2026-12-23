@@ -123,6 +123,7 @@ This one turned on a single fault. Another review might hold no line of code at 
 {
   "verdict": "request_changes",
   "headline": "A refused read names a budget that is refused again.",
+  "answer": "Yes. A caller that is refused has no other way to learn what would work, and naming the budget is less to live with than a second call that prices one.",
   "basis": [
     { "belief": "An agent that is refused cannot recover by doing what the refusal says.", "how": "demonstrated", "detail": "a read at the advertised 113 tokens is refused and names 174" },
     { "belief": "Naming a budget is worth its cost, because the caller has no other way to learn one.", "how": "reasoned", "detail": "the two callers retry with whatever number the refusal gives them, and neither can price a document itself" }
