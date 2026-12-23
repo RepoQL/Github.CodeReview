@@ -60,4 +60,29 @@ describe("the GitHub client", () => {
     expect(await read(github, "repos/O/R/pulls/1")).toEqual({ number: 1 });
     await expect(read(github, "repos/O/R/pulls/2")).rejects.toThrow(/404: Not Found/);
   });
+
+  it("tries a read again when GitHub cannot answer, and never repeats a write or a refusal", async () => {
+    const answers = [502, 0, 200];
+    const seen: string[] = [];
+    const waits: number[] = [];
+    const fetcher = (async (_: unknown, init?: RequestInit) => {
+      seen.push(init?.method ?? "GET");
+      const status = answers.shift() ?? 502;
+      if (!status) throw new TypeError("fetch failed");
+      return new Response("[]", { status });
+    }) as typeof fetch;
+    const github = createGitHub({ token: "", fetch: fetcher, pause: async (ms) => waits.push(ms) });
+    expect(await github.paginate("repos/O/R/pulls/1/files")).toEqual([]);
+    expect(waits).toEqual([2_000, 10_000]);
+    answers.push(502, 200);
+    expect((await github.request("POST", "graphql", { query: "\nquery($n: Int!) { x }" })).status).toBe(200);
+    seen.length = 0;
+    answers.push(502);
+    expect((await github.request("POST", "repos/O/R/pulls/1/reviews", {})).status).toBe(502);
+    answers.push(502);
+    expect((await github.request("POST", "graphql", { query: "mutation($id: ID!) { x }" })).status).toBe(502);
+    answers.push(404);
+    expect((await github.request("GET", "repos/O/R/missing")).status).toBe(404);
+    expect(seen).toEqual(["POST", "POST", "GET"]);
+  });
 });

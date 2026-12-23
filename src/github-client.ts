@@ -1,5 +1,7 @@
 /** The GitHub REST and GraphQL API over fetch, with the one shape every module and test fake shares. */
 
+export const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 export interface GitHubResponse {
   status: number;
   ok: boolean;
@@ -26,6 +28,14 @@ export class GitHubError extends Error {
   }
 }
 
+/** A status that says GitHub could not answer now, and not that it refused: the same request may succeed in a moment. */
+export function isTransient(response: GitHubResponse): boolean {
+  return response.status >= 500 || response.status === 429 || (response.status === 403 && /rate limit/i.test(response.text));
+}
+
+/** How long to wait before each further attempt at a request GitHub could not answer. */
+export const RETRY_PAUSES_MS = [2_000, 10_000, 30_000];
+
 /** A GET, or a POST when body is given; throws on a non-2xx status or on GraphQL errors. */
 export async function read(github: GitHub, path: string, body?: unknown): Promise<unknown> {
   const method = body === undefined ? "GET" : "POST";
@@ -46,9 +56,11 @@ export interface ClientOptions {
   /** GITHUB_GRAPHQL_URL on Actions; `<apiUrl>/graphql` elsewhere. The path `graphql` goes here. */
   graphqlUrl?: string;
   fetch?: typeof fetch;
+  /** Waits between attempts at a read; a test gives one that does not. */
+  pause?: (milliseconds: number) => Promise<unknown>;
 }
 
-export function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch }: ClientOptions): GitHub {
+export function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch, pause = sleep }: ClientOptions): GitHub {
   const base = apiUrl.replace(/\/+$/, "");
   const url = (path: string) => {
     if (/^https?:\/\//.test(path)) return path;
@@ -83,15 +95,32 @@ export function createGitHub({ token, apiUrl = "https://api.github.com", graphql
     return { response: { status: reply.status, ok: reply.ok, data, text }, next };
   }
 
+  /** Reading twice changes nothing, so a read is tried again here. A write is the caller's to repeat. */
+  async function sendRead(method: string, target: string, body?: unknown): ReturnType<typeof send> {
+    for (const wait of RETRY_PAUSES_MS) {
+      try {
+        const sent = await send(method, target, body);
+        if (!isTransient(sent.response)) return sent;
+      } catch {
+        // The request could not be made, or its answer was cut off.
+      }
+      await pause(wait);
+    }
+    return send(method, target, body);
+  }
+
+  const isRead = (method: string, path: string, body: unknown) =>
+    method === "GET" || (path === "graphql" && /^\s*(?:query\b|\{)/.test(String((body as { query?: unknown } | undefined)?.query ?? "")));
+
   return {
     async request(method, path, body) {
-      return (await send(method, path, body)).response;
+      return (await (isRead(method, path, body) ? sendRead : send)(method, path, body)).response;
     },
     async paginate(path, key) {
       const rows: unknown[] = [];
       let target: string | null = path;
       while (target) {
-        const { response, next }: { response: GitHubResponse; next: string | null } = await send("GET", target);
+        const { response, next }: { response: GitHubResponse; next: string | null } = await sendRead("GET", target);
         if (!response.ok) throw new GitHubError("GET", target, response);
         const page = key ? (response.data as Record<string, unknown> | null)?.[key] : response.data;
         if (!Array.isArray(page)) throw new Error(`GET ${target} did not return an array${key ? ` under ${key}` : ""}`);

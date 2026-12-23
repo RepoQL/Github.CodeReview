@@ -2,7 +2,7 @@
   "pr": {
     "title": "Respect the budget", "body": "Keep reads inside the requested budget.",
     "html_url": "https://github.com/acme/widgets/pull/712", "user": {"login": "octocat"},
-    "base": {"ref": "main", "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    "base": {"repo": {"private": true}, "ref": "main", "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
     "head": {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
   },
   "files": [

@@ -20518,24 +20518,24 @@ var require_reflection_type_check = __commonJS({
         return true;
       }
       field(arg, field2, allowExcessProperties, depth) {
-        let repeated = field2.repeat;
+        let repeated2 = field2.repeat;
         switch (field2.kind) {
           case "scalar":
             if (arg === void 0)
               return field2.opt;
-            if (repeated)
+            if (repeated2)
               return this.scalars(arg, field2.T, depth, field2.L);
             return this.scalar(arg, field2.T, field2.L);
           case "enum":
             if (arg === void 0)
               return field2.opt;
-            if (repeated)
+            if (repeated2)
               return this.scalars(arg, reflection_info_1.ScalarType.INT32, depth);
             return this.scalar(arg, reflection_info_1.ScalarType.INT32);
           case "message":
             if (arg === void 0)
               return true;
-            if (repeated)
+            if (repeated2)
               return this.messages(arg, field2.T(), allowExcessProperties, depth);
             return this.message(arg, field2.T(), allowExcessProperties, depth);
           case "map":
@@ -21259,7 +21259,7 @@ var require_reflection_binary_reader = __commonJS({
               (u === true ? binary_format_contract_1.UnknownFieldHandler.onRead : u)(this.info.typeName, message2, fieldNo, wireType, d);
             continue;
           }
-          let target = message2, repeated = field2.repeat, localName = field2.localName;
+          let target = message2, repeated2 = field2.repeat, localName = field2.localName;
           if (field2.oneof) {
             target = target[field2.oneof];
             if (target.oneofKind !== localName)
@@ -21272,7 +21272,7 @@ var require_reflection_binary_reader = __commonJS({
             case "enum":
               let T = field2.kind == "enum" ? reflection_info_1.ScalarType.INT32 : field2.T;
               let L = field2.kind == "scalar" ? field2.L : void 0;
-              if (repeated) {
+              if (repeated2) {
                 let arr = target[localName];
                 if (wireType == binary_format_contract_1.WireType.LengthDelimited && T != reflection_info_1.ScalarType.STRING && T != reflection_info_1.ScalarType.BYTES) {
                   let e = reader.uint32() + reader.pos;
@@ -21284,7 +21284,7 @@ var require_reflection_binary_reader = __commonJS({
                 target[localName] = this.scalar(reader, T, L);
               break;
             case "message":
-              if (repeated) {
+              if (repeated2) {
                 let arr = target[localName];
                 let msg = field2.T().internalBinaryRead(reader, reader.uint32(), options);
                 arr.push(msg);
@@ -21415,7 +21415,7 @@ var require_reflection_binary_writer = __commonJS({
       write(message2, writer, options) {
         this.prepare();
         for (const field2 of this.fields) {
-          let value, emitDefault, repeated = field2.repeat, localName = field2.localName;
+          let value, emitDefault, repeated2 = field2.repeat, localName = field2.localName;
           if (field2.oneof) {
             const group2 = message2[field2.oneof];
             if (group2.oneofKind !== localName)
@@ -21430,9 +21430,9 @@ var require_reflection_binary_writer = __commonJS({
             case "scalar":
             case "enum":
               let T = field2.kind == "enum" ? reflection_info_1.ScalarType.INT32 : field2.T;
-              if (repeated) {
+              if (repeated2) {
                 assert_1.assert(Array.isArray(value));
-                if (repeated == reflection_info_1.RepeatType.PACKED)
+                if (repeated2 == reflection_info_1.RepeatType.PACKED)
                   this.packed(writer, T, field2.no, value);
                 else
                   for (const item of value)
@@ -21443,7 +21443,7 @@ var require_reflection_binary_writer = __commonJS({
                 this.scalar(writer, T, field2.no, value, emitDefault || field2.opt);
               break;
             case "message":
-              if (repeated) {
+              if (repeated2) {
                 assert_1.assert(Array.isArray(value));
                 for (const item of value)
                   this.message(writer, options, field2.T(), field2.no, item);
@@ -39587,7 +39587,7 @@ var require_ast = __commonJS({
             this.#uflag
           ];
         }
-        const repeated = this.type === "*" || this.type === "+";
+        const repeated2 = this.type === "*" || this.type === "+";
         const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
         let body3 = this.#partsToRegExp(dot);
         if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
@@ -39598,7 +39598,7 @@ var require_ast = __commonJS({
           me.#hasMagic = void 0;
           return [s, (0, unescape_js_1.unescape)(this.toString()), false, false];
         }
-        let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot2 ? "" : this.#partsToRegExp(true);
+        let bodyDotAllowed = !repeated2 || allowDot || dot || !startNoDot2 ? "" : this.#partsToRegExp(true);
         if (bodyDotAllowed === body3) {
           bodyDotAllowed = "";
         }
@@ -108220,6 +108220,7 @@ If the error persists, please check whether Actions and API requests are operati
 var client = new DefaultArtifactClient();
 
 // src/github-client.ts
+var sleep = (milliseconds) => new Promise((resolve7) => setTimeout(resolve7, milliseconds));
 var GitHubError = class extends Error {
   constructor(method, path16, response) {
     super(`${method} ${path16} returned ${response.status}: ${response.text.slice(0, 2e3)}`);
@@ -108228,6 +108229,10 @@ var GitHubError = class extends Error {
     this.response = response;
   }
 };
+function isTransient(response) {
+  return response.status >= 500 || response.status === 429 || response.status === 403 && /rate limit/i.test(response.text);
+}
+var RETRY_PAUSES_MS = [2e3, 1e4, 3e4];
 async function read(github, path16, body3) {
   const method = body3 === void 0 ? "GET" : "POST";
   const response = await github.request(method, path16, body3);
@@ -108239,7 +108244,7 @@ async function read(github, path16, body3) {
   }
   return response.data;
 }
-function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch }) {
+function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch, pause = sleep }) {
   const base = apiUrl.replace(/\/+$/, "");
   const url3 = (path16) => {
     if (/^https?:\/\//.test(path16)) return path16;
@@ -108272,15 +108277,27 @@ function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fe
     const next = /<([^>]+)>;\s*rel="next"/.exec(link)?.[1] ?? null;
     return { response: { status: reply2.status, ok: reply2.ok, data, text: text2 }, next };
   }
+  async function sendRead(method, target, body3) {
+    for (const wait of RETRY_PAUSES_MS) {
+      try {
+        const sent = await send2(method, target, body3);
+        if (!isTransient(sent.response)) return sent;
+      } catch {
+      }
+      await pause(wait);
+    }
+    return send2(method, target, body3);
+  }
+  const isRead = (method, path16, body3) => method === "GET" || path16 === "graphql" && /^\s*(?:query\b|\{)/.test(String(body3?.query ?? ""));
   return {
     async request(method, path16, body3) {
-      return (await send2(method, path16, body3)).response;
+      return (await (isRead(method, path16, body3) ? sendRead : send2)(method, path16, body3)).response;
     },
     async paginate(path16, key) {
       const rows = [];
       let target = path16;
       while (target) {
-        const { response, next } = await send2("GET", target);
+        const { response, next } = await sendRead("GET", target);
         if (!response.ok) throw new GitHubError("GET", target, response);
         const page = key ? response.data?.[key] : response.data;
         if (!Array.isArray(page)) throw new Error(`GET ${target} did not return an array${key ? ` under ${key}` : ""}`);
@@ -108301,7 +108318,7 @@ function githubFromEnvironment(environ = process.env, token) {
 // src/job.ts
 import { lstatSync as lstatSync2, mkdirSync, readdirSync, readFileSync as readFileSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename as basename5, dirname as dirname3, isAbsolute, join as join4, relative as relative2, sep as sep4 } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync, zstdDecompressSync } from "node:zlib";
 
 // src/credentials.ts
 var CLAUDE = ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"];
@@ -109005,13 +109022,15 @@ function snapshot2(paths, into, secrets) {
 function secretsOf(environ, extra = "") {
   return [...credentialValues(environ), ...extra.split(/\r?\n/)].map((secret) => secret.trim());
 }
-function packState(out, directories, secrets, root = "/") {
+function packState(out, directories, secrets, root = "/", holds = () => true) {
   let hits = 0;
-  const files = directories.flatMap(filesUnder).map((file) => {
-    const scrubbed = scrub(readFileSync3(file), secrets);
+  const files = directories.flatMap(filesUnder).filter(holds).map((file) => {
+    const compressed = file.endsWith(".zst");
+    const bytes = readFileSync3(file);
+    const scrubbed = scrub(compressed ? zstdDecompressSync(bytes) : bytes, secrets);
     hits += scrubbed.hits;
     return {
-      path: relative2(root, file).split(sep4).join("/"),
+      path: relative2(root, compressed ? file.slice(0, -".zst".length) : file).split(sep4).join("/"),
       mode: lstatSync2(file).mode & 511,
       content: scrubbed.bytes.toString("base64")
     };
@@ -109125,8 +109144,12 @@ function origin(url3) {
   const netloc = rest.startsWith("//") ? /^\/\/([^/?#]*)/.exec(rest)[1] : "";
   return `${match3 ? match3[1].toLowerCase() : ""}://${netloc}`;
 }
+var WRITERS = /* @__PURE__ */ new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+var OUTSIDER = "_(Not shown to the reviewer: written by someone without write access to this public repository.)_";
 async function gather2(github, repo, number, reviewerLogin = "github-actions[bot]") {
   const pr = await read(github, `repos/${repo}/pulls/${number}`);
+  const everyone = pr.base.repo?.private === true;
+  const trusted = (author, association) => everyone || WRITERS.has(association) || author === pr.user.login;
   const files = await github.paginate(`repos/${repo}/pulls/${number}/files?per_page=100`);
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`A repository is owner/name, not ${repo}`);
@@ -109159,13 +109182,16 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
     base_sha: pr.base.sha,
     head_sha: pr.head.sha,
     shown: Object.fromEntries(files.map((file) => [file.filename, shownLines(field(file, "patch", null))])),
-    threads,
+    threads: threads.map((thread) => ({
+      ...thread,
+      comments: (thread.comments ?? []).map((comment) => comment.is_reviewer || trusted(comment.author, comment.association) ? comment : { ...comment, body: OUTSIDER })
+    })),
     reviews: reviews.filter((review2) => isReviewer(field(review2.user, "login", null), reviewerLogin) && strip(review2.body || "")).map((review2) => ({ state: review2.state, head: review2.commit_id, body: review2.body, submitted_at: review2.submitted_at })),
     lessons,
     conversation: conversation.filter((comment) => !isReviewer(field(comment.user, "login", null), reviewerLogin) && field(comment.user, "type", null) !== "Bot").map((comment) => ({
       author: field(comment.user, "login", ""),
       association: comment.author_association,
-      body: comment.body,
+      body: trusted(field(comment.user, "login", ""), comment.author_association) ? comment.body : OUTSIDER,
       created_at: comment.created_at
     }))
   };
@@ -109224,6 +109250,33 @@ var SUGGESTION_FENCE = new RegExp(`(?<=^|\\n)(\`{3,})suggestion[${WHITESPACE.rep
 function plainSuggestions(body3) {
   return body3.replace(SUGGESTION_FENCE, "$1");
 }
+var BODY_LIMIT = 65e3;
+function closers(text2) {
+  let ticks = "";
+  let folds = 0;
+  for (const line of text2.split("\n")) {
+    const run5 = /^ {0,3}(`{3,})(.*)$/.exec(line);
+    if (ticks) {
+      if (run5 && run5[1].length >= ticks.length && !run5[2].trim()) ticks = "";
+    } else if (run5 && !run5[2].includes("`")) {
+      ticks = run5[1];
+    } else {
+      folds += (line.match(/<details>/g) ?? []).length - (line.match(/<\/details>/g) ?? []).length;
+    }
+  }
+  return [ticks, ...Array(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
+}
+function fitting(body3, limit = BODY_LIMIT) {
+  if (body3.length <= limit) return body3;
+  const text2 = rstrip(body3) + "\n";
+  const trailer = strip(TRAILER.exec(text2)?.[0] ?? "");
+  const note = "_Cut here: this is longer than GitHub allows. The whole text is in the workflow run's summary._";
+  const room = Math.max(0, limit - trailer.length - note.length - 500);
+  const whole = text2.slice(0, text2.length - (TRAILER.exec(text2)?.[0].length ?? 0));
+  const line = whole.lastIndexOf("\n", room);
+  const head = whole.slice(0, line > room / 2 ? line : room);
+  return [head, closers(head), note, trailer].filter(Boolean).join("\n\n");
+}
 function moveComments(payload, repo, serverUrl) {
   const context5 = { repo, server_url: serverUrl, head_sha: payload.commit_id };
   const sections = payload.comments.map((comment) => "---\n\n" + placeLabel(comment, context5) + "\n\n" + plainSuggestions(comment.body));
@@ -109267,13 +109320,24 @@ function dumps(value, ensureAscii = true) {
 function message(error2) {
   return error2 instanceof Error ? error2.message : String(error2);
 }
+var SendError = class extends Error {
+  constructor(text2, transient) {
+    super(text2);
+    this.transient = transient;
+  }
+};
 async function send(github, method, path16, payload, dryRun, emit) {
   if (dryRun) {
     emit(dumps({ method, path: path16, payload }, false));
     return true;
   }
-  const response = await github.request(method, path16, payload);
-  if (!response.ok) throw new Error(response.text);
+  let response;
+  try {
+    response = await github.request(method, path16, payload);
+  } catch (error2) {
+    throw new SendError(message(error2), true);
+  }
+  if (!response.ok) throw new SendError(response.text || `GitHub answered ${response.status}`, isTransient(response));
   if (path16 === "graphql" && strip(response.text)) {
     const data = JSON.parse(response.text);
     const errors = field(data, "errors", null);
@@ -109281,16 +109345,68 @@ async function send(github, method, path16, payload, dryRun, emit) {
   }
   return true;
 }
-async function publish(github, repo, number, plan, { dryRun = false, environ = process.env, emit = console.log } = {}) {
+async function repeated(write, pause) {
+  for (const wait of RETRY_PAUSES_MS) {
+    try {
+      await write();
+      return;
+    } catch (error2) {
+      if (!(error2 instanceof SendError && error2.transient)) throw error2;
+    }
+    await pause(wait);
+  }
+  await write();
+}
+async function isPosted(github, path16, payload) {
+  const same = (text2) => strip((text2 || "").replaceAll("\r\n", "\n"));
+  try {
+    const reviews = await github.paginate(`${path16}?per_page=100`);
+    return reviews.some((review2) => review2.commit_id === payload.commit_id && same(review2.body) === same(payload.body));
+  } catch {
+    return null;
+  }
+}
+async function postReview(github, path16, payload, dryRun, emit, pause) {
+  let unanswered = null;
+  for (const wait of [0, ...RETRY_PAUSES_MS]) {
+    if (unanswered) {
+      emit(`::warning::GitHub did not answer when the review was posted; trying again. ${unanswered.message.slice(0, 200)}`);
+      await pause(wait);
+      const posted = await isPosted(github, path16, payload);
+      if (posted) return;
+      if (posted === null) continue;
+    }
+    try {
+      await send(github, "POST", path16, payload, dryRun, emit);
+      return;
+    } catch (error2) {
+      if (!(error2 instanceof SendError && error2.transient)) throw error2;
+      unanswered = error2;
+    }
+  }
+  if (await isPosted(github, path16, payload)) return;
+  throw unanswered;
+}
+async function publish(github, repo, number, plan, { dryRun = false, environ = process.env, emit = console.log, pause = sleep } = {}) {
   const payload = { commit_id: plan.commit_id, event: plan.event, body: plan.body, comments: plan.comments };
+  const fitted = () => ({
+    ...payload,
+    body: fitting(payload.body),
+    comments: payload.comments.map((comment) => ({ ...comment, body: fitting(comment.body) }))
+  });
   const path16 = `repos/${repo}/pulls/${number}/reviews`;
   let approvalFallback = false;
   let inlineFallback = false;
   while (true) {
     try {
-      await send(github, "POST", path16, payload, dryRun, emit);
+      await postReview(github, path16, fitted(), dryRun, emit, pause);
       break;
     } catch (error2) {
+      if (error2 instanceof SendError && error2.transient) {
+        emit(message(error2));
+        emit("::error::The review could not be submitted: GitHub did not answer.");
+        return 1;
+      }
       if (payload.event === "APPROVE" && !approvalFallback) {
         approvalFallback = true;
         payload.event = "COMMENT";
@@ -109307,7 +109423,7 @@ async function publish(github, repo, number, plan, { dryRun = false, environ = p
   }
   if (plan.lessons) {
     try {
-      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: plan.lessons }, dryRun, emit);
+      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: fitting(plan.lessons) }, dryRun, emit);
     } catch (error2) {
       emit(`::warning::Could not publish the proposed concepts: ${message(error2)}`);
     }
@@ -109316,18 +109432,18 @@ async function publish(github, repo, number, plan, { dryRun = false, environ = p
   for (const reply2 of plan.replies) {
     try {
       if (reply2.body) {
-        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply2.root_comment_id}/replies`, { body: reply2.body }, dryRun, emit);
+        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply2.root_comment_id}/replies`, { body: fitting(reply2.body) }, dryRun, emit);
         repliesSent += 1;
       }
       if (reply2.resolve || reply2.unresolve) {
-        await send(github, "POST", "graphql", threadMutation(reply2), dryRun, emit);
+        await repeated(() => send(github, "POST", "graphql", threadMutation(reply2), dryRun, emit), pause);
       }
     } catch (error2) {
       emit(`::warning::Could not finish reply in thread ${reply2.thread_node_id}: ${message(error2)}`);
     }
   }
   try {
-    await send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit);
+    await repeated(() => send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit), pause);
   } catch (error2) {
     emit(`::warning::Could not publish review status: ${message(error2)}`);
   }
@@ -109403,7 +109519,6 @@ function run(command, args, options = {}) {
     if (options.input !== void 0) child2.stdin?.end(options.input);
   });
 }
-var sleep = (milliseconds) => new Promise((resolve7) => setTimeout(resolve7, milliseconds));
 async function retried(attempts, work, failed, pause = sleep) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -109539,6 +109654,20 @@ function sessionRecordPath(home, repo, pr) {
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`The repository ${repo} is not owner/name`);
   return join5(home, "review-sessions", repo.slice(0, slash), repo.slice(slash + 1), `${pr}.json`);
+}
+function sessionFiles(record) {
+  let id = null;
+  try {
+    id = readSession(record).session_id;
+  } catch {
+  }
+  const beside = record.replace(/\.json$/, ".");
+  return (file) => file.startsWith(beside) || id !== null && file.split(/[\\/]/).some((part) => namesSession(part, id));
+}
+function namesSession(name, id) {
+  const at = name.indexOf(id);
+  if (at < 0) return false;
+  return !/[A-Za-z0-9]/.test(name[at - 1] ?? "") && !/[A-Za-z0-9_-]/.test(name[at + id.length] ?? "");
 }
 function unlinkMissingOk(path16) {
   try {
@@ -110003,6 +110132,7 @@ function createClaudeAdapter(deps = {}) {
     name: "claude",
     prepare: () => prepare(rt),
     stateDirs: () => stateDirs(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
     run: (args) => run2({ ...args, agentArgs: wiredArgs(args) }, rt),
     archive: (repo, pr) => archive(repo, pr, rt)
   };
@@ -110307,6 +110437,7 @@ function createCodexAdapter(deps = {}) {
     name: "codex",
     prepare: () => prepare2(rt),
     stateDirs: () => stateDirs2(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath2(repo, pr, rt.environ)),
     run: (args) => run3({ ...args, agentArgs: wiredArgs2(args) }, rt),
     archive: (repo, pr) => archive2(repo, pr, rt)
   };
@@ -110656,6 +110787,7 @@ function createOpencodeAdapter(deps = {}) {
     name: "opencode",
     prepare: () => prepare3(rt),
     stateDirs: () => stateDirs3(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath3(repo, pr, rt.environ)),
     run: (args) => run4({ ...args, agentArgs: wiredArgs3(args) }, rt),
     archive: (repo, pr) => archive3(repo, pr, rt)
   };
@@ -110832,12 +110964,16 @@ function adapterFor(agent, workspace) {
   if (!existsSync9(path16)) throw new Error(`The agent input is '${agent}'. Use claude, codex, opencode, or the path of an adapter script in the checkout.`);
   return createExternalAdapter(path16, { cwd: workspace });
 }
+function newestSession(listed) {
+  const own = listed.filter(({ expired, workflow_run: from }) => !expired && from?.id !== void 0 && from.repository_id !== void 0 && from.head_repository_id === from.repository_id);
+  const newest = own.sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
+  return newest ? { id: newest.id, runId: newest.workflow_run.id } : null;
+}
 async function restoreSession2(github, token, name, directories, temp) {
   const repo = repository();
   const listed = await github.paginate(`repos/${repo.full}/actions/artifacts?name=${encodeURIComponent(name)}&per_page=100`, "artifacts");
-  const newest = listed.filter((artifact) => !artifact.expired).sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
-  const runId = newest?.workflow_run?.id;
-  if (!newest || !runId) {
+  const newest = newestSession(listed);
+  if (!newest) {
     info("No earlier session for this pull request; the reviewer starts a new one.");
     return;
   }
@@ -110845,7 +110981,7 @@ async function restoreSession2(github, token, name, directories, temp) {
   rmSync(into, { recursive: true, force: true });
   await new DefaultArtifactClient().downloadArtifact(newest.id, {
     path: into,
-    findBy: { token, workflowRunId: runId, repositoryOwner: repo.owner, repositoryName: repo.name }
+    findBy: { token, workflowRunId: newest.runId, repositoryOwner: repo.owner, repositoryName: repo.name }
   });
   info(`Restored ${unpackState(join9(into, "session.json.gz"), directories)} session file(s) from artifact ${newest.id}.`);
 }
@@ -111052,7 +111188,7 @@ async function review(environ = process.env) {
     if (store === "artifact" && directories.length) {
       try {
         const packed = join9(temp, "session-out", "session.json.gz");
-        const hits2 = packState(packed, directories, secrets);
+        const hits2 = packState(packed, directories, secrets, "/", adapter.holds?.(repo, Number(pr)));
         if (hits2) warning(`Redacted ${hits2} credential occurrence(s) from the reviewer's session.`);
         await upload(`review-session-${name}-${pr}`, [packed], join9(temp, "session-out"), Number(getInput("session-retention-days") || "30"));
       } catch (error2) {
@@ -112428,7 +112564,7 @@ var AST = class {
         this.#uflag
       ];
     }
-    const repeated = this.type === "*" || this.type === "+";
+    const repeated2 = this.type === "*" || this.type === "+";
     const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
     let body3 = this.#partsToRegExp(dot);
     if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
@@ -112439,7 +112575,7 @@ var AST = class {
       me.#hasMagic = void 0;
       return [s, unescape(this.toString()), false, false];
     }
-    let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot ? "" : this.#partsToRegExp(true);
+    let bodyDotAllowed = !repeated2 || allowDot || dot || !startNoDot ? "" : this.#partsToRegExp(true);
     if (bodyDotAllowed === body3) {
       bodyDotAllowed = "";
     }

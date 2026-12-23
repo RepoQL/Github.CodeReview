@@ -141,7 +141,9 @@ jobs:
 
   archive:
     # A closed pull request needs its reviewer no longer.
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: >
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     concurrency:

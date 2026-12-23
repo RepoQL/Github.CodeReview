@@ -38,6 +38,11 @@ export interface Adapter {
   prepare(): Promise<number>;
   /** The directories a runner must keep between reviews for a session to continue. */
   stateDirs(): string[] | Promise<string[]>;
+  /**
+   * Which files in those directories are this pull request's session. They also hold every other session of the
+   * machine's user, and what is kept as an artifact leaves the machine. Absent, every file in them is the session's.
+   */
+  holds?(repo: string, pr: number): (file: string) => boolean;
   run(args: RunArgs): Promise<number>;
   archive(repo: string, pr: number): Promise<number>;
 }
@@ -163,6 +168,28 @@ export function sessionRecordPath(home: string, repo: string, pr: number): strin
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`The repository ${repo} is not owner/name`);
   return join(home, "review-sessions", repo.slice(0, slash), repo.slice(slash + 1), `${pr}.json`);
+}
+
+/**
+ * Tells one pull request's session from the rest of an agent's home: its record, what is kept beside the record under
+ * the same number, and the transcripts named by its session id.
+ */
+export function sessionFiles(record: string): (file: string) => boolean {
+  let id: string | null = null;
+  try {
+    id = readSession(record).session_id;
+  } catch {
+    // Without a readable record no transcript can be called this session's.
+  }
+  const beside = record.replace(/\.json$/, ".");
+  return (file) => file.startsWith(beside) || (id !== null && file.split(/[\\/]/).some((part) => namesSession(part, id)));
+}
+
+/** Whether a file or directory name carries the id whole, and not as a part of a longer one. */
+function namesSession(name: string, id: string): boolean {
+  const at = name.indexOf(id);
+  if (at < 0) return false;
+  return !/[A-Za-z0-9]/.test(name[at - 1] ?? "") && !/[A-Za-z0-9_-]/.test(name[at + id.length] ?? "");
 }
 
 export function unlinkMissingOk(path: string): void {
