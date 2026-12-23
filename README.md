@@ -108,16 +108,22 @@ Claude Code runs with `--permission-mode bypassPermissions`, because a headless 
 
 Claude Code can sign in as the job itself, through Anthropic's [workload identity federation](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions). There is no key to store, rotate or leak: GitHub says which repository the job belongs to, and Anthropic answers with access that ends by itself.
 
-1. In the Claude Console, open [Workload identity](https://platform.claude.com/keys/workload-identity), choose **Connect workload**, and pick **GitHub Actions**. The wizard makes the issuer, a service account and a rule. The rule decides who gets in:
+1. Ask GitHub what it calls your repository. A newer one has numbers in its name, such as `repo:acme@1234/widgets@5678`, and a rule for `repo:acme/widgets` never matches it.
+
+   ```bash
+   gh api repos/OWNER/REPO/actions/oidc/customization/sub --jq .sub_claim_prefix
+   ```
+
+2. In the Claude Console, open [Workload identity](https://platform.claude.com/keys/workload-identity), choose **Connect workload**, and pick **GitHub Actions**. The wizard makes the issuer, a service account and a rule. The rule decides who gets in:
 
    | Field | Value |
    |-------|-------|
-   | Subject | `repo:OWNER/REPO:*`, in the exact case GitHub shows. The star is needed because a push, a comment and a reply each have a subject of their own. Never shorten it to `repo:OWNER/*`, which lets in every repository you have |
+   | Subject | What the command printed, followed by `:*`. The star is needed because a push, a comment and a reply each end differently. Never put it earlier: `repo:OWNER/*` lets in every repository you have |
    | Audience | `https://api.anthropic.com` |
    | Token lifetime | The ten minutes the wizard fills in, which is the most a GitHub identity can be given. The action renews it for as long as the review runs |
 
-2. Add what the wizard shows you as repository **variables**, not secrets: `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID`. The starter passes them on, and its review job already has the `id-token: write` permission this needs.
-3. Remove `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` from the job. Claude Code takes a key before anything else, and the log says so when it does.
+3. Add what the wizard shows you as repository **variables**, not secrets: `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID`. The starter passes them on, and its review job already has the `id-token: write` permission this needs.
+4. Remove the `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` secrets. Claude Code takes a key before anything else, and the log says so when it does.
 
 Anyone who can change a workflow in the repository can use this access, as they could use a secret. A run from a fork is given no identity, unless a private repository is set to send write tokens to forks.
 
