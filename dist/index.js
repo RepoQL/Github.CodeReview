@@ -111141,11 +111141,13 @@ async function sayNoReview(github, pr, environ) {
 > **No review was made.** ${reason} [Run](${url3})`
   });
   if (!comment.ok) warning("Could not comment that no review was made.");
-  let head = "";
-  try {
-    head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
-  } catch {
-    warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
+  let head = eventPayload(environ).pull_request?.head?.sha ?? "";
+  if (!head) {
+    try {
+      head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
+    } catch {
+      warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
+    }
   }
   if (head) {
     const status = await github.request("POST", `repos/${repo}/statuses/${head}`, {
