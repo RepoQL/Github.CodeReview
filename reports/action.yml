@@ -1,0 +1,54 @@
+name: RepoQL review — reports
+description: >
+  Bring a change's coverage and SARIF reports to the reviewer. Takes them from
+  a workflow's artifact for the same commit, waiting for it up to a limit, or
+  from files an earlier step in this job wrote, and imports them into the rql
+  the setup action serves. A report that cannot be had never stops the review:
+  it goes on without it and says so. Run it between setup and review.
+
+inputs:
+  coverage:
+    description: >
+      Coverage reports to import (Cobertura, LCOV, JaCoCo, OpenCover), as glob
+      patterns, one per line. Inside the artifact, or the checkout when no
+      workflow is named.
+    default: ''
+  sarif:
+    description: SARIF reports to import, as glob patterns, one per line.
+    default: ''
+  clear-only:
+    description: >
+      Set true to import nothing, and only clear the reports earlier reviews
+      left in a kept index. For a repository that has stopped producing them.
+    default: 'false'
+  workflow:
+    description: >
+      The workflow's file name, such as ci.yml, whose run on this commit holds
+      the artifact. Empty reads files in this job instead.
+    default: ''
+  artifact:
+    description: The artifact holding the reports. Goes with workflow.
+    default: ''
+  wait-minutes:
+    description: How long to wait for the artifact before the review goes on without it.
+    default: '20'
+  changed-files-only:
+    description: >
+      Import coverage only for the files this change touches, so a whole
+      repository's report stays quick to import. Applies to Cobertura and LCOV;
+      other formats are imported whole. Set false to import everything.
+    default: 'true'
+  suite:
+    description: The coverage suite's name. Several coverage files take this name with a number.
+    default: ci
+  token:
+    description: A token with actions read.
+    default: ${{ github.token }}
+
+outputs:
+  imported:
+    description: How many reports were imported.
+
+runs:
+  using: node24
+  main: main.js

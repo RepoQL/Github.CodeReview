@@ -24,6 +24,10 @@ export function prompts(templates: string, out: string, given: Record<string, st
   const values = { ...given };
   const instructions = (values.instructions ?? "").trim();
   values.instructions = instructions ? `\n${instructions}\n` : "";
+  const reports = (values.reports ?? "").trim();
+  values.reports = reports ? `\n${reports}\n` : "";
+  const host = (values.host ?? "").trim();
+  values.host = host ? `${host}\n\n` : "";
   values.environment = fill(readFileSync(join(templates, "environment.md"), "utf8"), values).trimEnd();
   mkdirSync(out, { recursive: true });
   for (const name of ["first.md", "again.md"]) {
@@ -67,6 +71,46 @@ export function gate(sessionSight: string): { ok: boolean; impaired: string | nu
   return { ok: false, impaired: null };
 }
 
+/** How much of the reviewer's account of a failed host start the review carries. */
+const DIAGNOSIS_LIMIT = 1500;
+
+/**
+ * What the reviewer is told first when rql did not start for the checkout: what failed, where the logs are, and that it
+ * should diagnose and repair the host before it reviews, then write what it found and did to `report`.
+ */
+export function hostFailedPrompt(failed: string, logs: string[], workspace: string, report: string): string {
+  return [
+    `rql did not start for this review. The setup step reported: ${failed}`,
+    `The host's output is in ${logs.join(" and ")}.`,
+    "",
+    "Before you review, find out why from those logs and the rql CLI, and repair it if you can. For example, remove an",
+    "import whose directory is gone with `rql import remove <uri>`, then start the host for this checkout in the",
+    `background with \`rql serve --path ${workspace}\` and wait until \`rql host status\` answers there. While no host`,
+    "serves this checkout, the rule against stopping or restarting it does not apply. If you cannot repair it, review",
+    "with plain file reads: this review is published without a RepoQL call, and says so.",
+    "",
+    `Then write to ${report} a few sentences: why rql did not start, what you did, and whether it served your review.`,
+    "The published review carries them.",
+  ].join("\n");
+}
+
+/** The impaired line of a review whose host did not start: what failed, then the reviewer's own account, if it gave one. */
+export function hostFailedImpaired(failed: string, diagnosis: string): string {
+  const account = diagnosis.replace(/\s+/g, " ").trim();
+  const told = account.length > DIAGNOSIS_LIMIT ? `${account.slice(0, DIAGNOSIS_LIMIT)}…` : account;
+  return `**rql did not start for this review**, so the reviewer began without RepoQL: ${failed}` +
+    (told ? `\n\nThe reviewer's account: ${told}` : "\n\nThe reviewer gave no account of why.");
+}
+
+/** The reviewer's account of a failed host start, or an empty string when it wrote none. */
+export function readDiagnosis(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+}
+
 export interface Sight {
   session: string;
   rql: string;
@@ -74,11 +118,20 @@ export interface Sight {
   run_url: string;
   command: string;
   impaired: string[];
+  reports: string[];
 }
 
-export function sight(sessionSight: string, rql: string, model: string, runUrl: string, command: string, impaired: string[]): Sight {
+export function sight(
+  sessionSight: string,
+  rql: string,
+  model: string,
+  runUrl: string,
+  command: string,
+  impaired: string[],
+  reports: string[] = [],
+): Sight {
   const session = readSessionSight(sessionSight)?.session ?? "new";
-  return { session, rql, model, run_url: runUrl, command, impaired: impaired.filter((text) => text) };
+  return { session, rql, model, run_url: runUrl, command, impaired: impaired.filter((text) => text), reports };
 }
 
 /** Whether a thread's first comment is a decision the reviewer opened, read only from its trailing markers. */

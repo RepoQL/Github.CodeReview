@@ -72,12 +72,24 @@ jobs:
       OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
       REPOQL_API_KEY: ${{ secrets.REPOQL_API_KEY }}
     steps:
-      - uses: RepoQL/Github.Samples/review-agent/setup@v1
+      - uses: RepoQL/Github.CodeReview/setup@v1
         with:
           fresh: ${{ inputs.fresh || 'false' }}
       # CHANGE: set up whatever the reviewer needs to build and test the
       # change, as your CI does (a toolchain, dependencies), here.
-      - uses: RepoQL/Github.Samples/review-agent/review@v1
+      #
+      # CHANGE: to review with coverage and scanner findings, uncomment this.
+      # It takes reports from your CI's artifact on the same commit, waiting
+      # for it up to a limit. Without a workflow and artifact, it reads files an
+      # earlier step in this job wrote. The review goes on without reports that
+      # never arrive, and says so.
+      # - uses: RepoQL/Github.CodeReview/reports@v1
+      #   with:
+      #     workflow: ci.yml
+      #     artifact: test-reports
+      #     coverage: '**/coverage.cobertura.xml'
+      #     sarif: '**/*.sarif'
+      - uses: RepoQL/Github.CodeReview/review@v1
         id: review
         with:
           agent: ${{ env.REVIEW_AGENT }}
@@ -101,7 +113,7 @@ jobs:
       issues: write
       actions: read
     steps:
-      - uses: RepoQL/Github.Samples/review-agent/publish@v1
+      - uses: RepoQL/Github.CodeReview/publish@v1
         with:
           pr: ${{ needs.review.outputs.pr || github.event.pull_request.number || github.event.issue.number || inputs.pr }}
           head-sha: ${{ needs.review.outputs.head-sha }}
@@ -123,7 +135,7 @@ jobs:
       pull-requests: read
       actions: write
     steps:
-      - uses: RepoQL/Github.Samples/review-agent/reply@v1
+      - uses: RepoQL/Github.CodeReview/reply@v1
         with:
           workflow: review.yml      # CHANGE: if you renamed this file
 
@@ -138,6 +150,6 @@ jobs:
     permissions:
       actions: write                # deletes the session's artifacts
     steps:
-      - uses: RepoQL/Github.Samples/review-agent/archive@v1
+      - uses: RepoQL/Github.CodeReview/archive@v1
         with:
           agent: ${{ env.REVIEW_AGENT }}

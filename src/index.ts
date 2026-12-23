@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import * as core from "@actions/core";
 
 import { archive, publish, reply } from "./actions/publish.js";
+import { reportsAction } from "./actions/reports.js";
 import { review } from "./actions/review.js";
 import { setup, setupPost } from "./actions/setup.js";
 import { githubFromEnvironment } from "./github-client.js";
@@ -25,6 +26,7 @@ import { main as renderMain } from "./render.js";
 const ACTIONS: Record<string, () => Promise<void>> = {
   setup: () => setup(),
   "setup-post": () => setupPost(),
+  reports: () => reportsAction(),
   review: () => review(),
   publish: () => publish(),
   reply: () => reply(),
@@ -39,6 +41,17 @@ export async function runAction(name: string): Promise<void> {
   } catch (error) {
     core.setFailed(error instanceof Error ? error.message : String(error));
   }
+}
+
+/**
+ * Run the action, then end the process, for an action that can give up on a request. The artifact client cannot cancel
+ * an upload it has reported as stalled, and Node would otherwise stay alive until that request ended.
+ */
+export async function runActionToExit(name: string): Promise<never> {
+  await runAction(name);
+  // What the action said last must reach the runner before the process goes.
+  await Promise.all([process.stdout, process.stderr].map((stream) => new Promise((resolve) => stream.write("", resolve))));
+  process.exit(process.exitCode ?? 0);
 }
 
 const USAGE = `usage: review-agent <command> [arguments]

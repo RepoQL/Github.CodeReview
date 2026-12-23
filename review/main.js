@@ -1,3 +1,4 @@
-import { runAction } from "../dist/index.js";
+import { runActionToExit } from "../dist/index.js";
 
-await runAction("review");
+// The review uploads artifacts, and an upload that stalled leaves a request that cannot be cancelled.
+await runActionToExit("review");

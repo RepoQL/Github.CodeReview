@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { withoutApproval } from "../src/actions/publish.js";
 import { servedCount } from "../src/actions/review.js";
-import { watchedPid } from "../src/actions/setup.js";
+import { waitForHost, watchedPid } from "../src/actions/setup.js";
 import { repoqlCalls } from "../src/job.js";
 
 describe("the options a workflow sets", () => {
@@ -14,6 +14,23 @@ describe("the options a workflow sets", () => {
     expect(watchedPid("[rql watch] run: 42\n[rql watch] pid: 9122\nHost starting\n")).toBe(9122);
     expect(watchedPid("Host starting\n")).toBe(0);
     expect(watchedPid("note [rql watch] pid: 5")).toBe(0);
+  });
+
+  it("waits for a slow host for as long as the deadline allows, and stops early when it exits", async () => {
+    let clock = 0;
+    const now = () => clock;
+    const pause = async (milliseconds: number) => {
+      clock += milliseconds;
+    };
+    // A new observer on a busy runner first answered after more than 70 s.
+    const answersAt = (ms: number) => async () => clock >= ms;
+    expect(await waitForHost(answersAt(80_000), () => false, 300_000, 2000, now, pause)).toBe("ready");
+    clock = 0;
+    expect(await waitForHost(answersAt(Infinity), () => false, 300_000, 2000, now, pause)).toBe("timeout");
+    expect(clock).toBe(300_000);
+    clock = 0;
+    expect(await waitForHost(answersAt(Infinity), () => clock >= 10_000, 300_000, 2000, now, pause)).toBe("exited");
+    expect(clock).toBe(10_000);
   });
 
   it("reads the served-request count from rql query's JSON lines, never from the rendered footer", () => {

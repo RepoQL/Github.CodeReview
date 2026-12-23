@@ -1,4 +1,4 @@
-How to review is written in the review kata. Read both files in full before
+{{host}}How to review is written in the review kata. Read both files in full before
 anything else, and follow them:
   {{kata}}/SKILL.md
   {{kata}}/record.md
@@ -10,9 +10,10 @@ Use the repoql MCP tools (explore, read, query, explain, and the rest) to
 understand the change in the context of the whole codebase: callers,
 contracts, concepts, history. Begin there, before any plain file read: read
 each changed file through repoql with `=> concepts` to learn the rules that
-bear on it, and with `=> references` to find what depends on it. Plain file
-reads are the fallback. A review that makes no successful repoql call is not
-published. The repository's own agent instructions (CLAUDE.md, AGENTS.md, or a
+bear on it, and with `=> callers` to find what depends on it, the code a
+change can break. `=> references` is the other direction: what the file itself
+relies on. Plain file reads are the fallback. Unless rql did not start for this review, a review that
+makes no successful repoql call is not published. The repository's own agent instructions (CLAUDE.md, AGENTS.md, or a
 README) give its build and test commands.
 
 Import whatever bears on the change and read it with the same tools: the
@@ -30,4 +31,4 @@ gh is authenticated for this repository, read-only. Use it to read CI results
 and related pull requests when they bear on the change. Do not post to the
 pull request: your final message is the review record, and the workflow
 publishes it.
-{{instructions}}
+{{reports}}{{instructions}}

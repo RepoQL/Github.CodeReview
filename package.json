@@ -1,5 +1,5 @@
 {
-  "name": "repoql-review-agent",
+  "name": "repoql-code-review",
   "private": true,
   "description": "The RepoQL code review agent: GitHub Actions, harness adapters, renderer and publisher.",
   "type": "module",

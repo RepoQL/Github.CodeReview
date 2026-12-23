@@ -97,6 +97,33 @@ export function watchedPid(log: string): number {
 }
 
 /**
+ * How long a new observer may take to answer. It answers `host status` only once its database has opened every read
+ * connection, and on a fresh workspace that took 54 s on a quiet review runner and more than 70 s on a busy one.
+ */
+const OBSERVER_START_MS = 5 * 60_000;
+
+/** How a wait ended: the probe answered, the process exited, or the deadline passed first. */
+export type WaitOutcome = "ready" | "exited" | "timeout";
+
+/** Probe until it answers, the process it waits on exits, or timeoutMs passes. */
+export async function waitForHost(
+  probe: () => Promise<boolean>,
+  exited: () => boolean,
+  timeoutMs: number,
+  intervalMs: number,
+  now: () => number = Date.now,
+  pause: (milliseconds: number) => Promise<unknown> = sleep,
+): Promise<WaitOutcome> {
+  const deadline = now() + timeoutMs;
+  for (;;) {
+    if (await probe()) return "ready";
+    if (exited()) return "exited";
+    if (now() >= deadline) return "timeout";
+    await pause(intervalMs);
+  }
+}
+
+/**
  * Start an observer host on a workspace of its own, then launch the checkout's host under `rql watch` from there, so
  * the checkout's host exports every span, metric and log line into the observer. A host cannot collect its own
  * telemetry: its collector accepts only a registered run, and a run can only be registered once the host is up.
@@ -109,18 +136,22 @@ async function launchObserved(rql: string, observerRql: string, workspace: strin
   // Started explicitly: `rql watch` refuses with "No host is running" rather than launching one, and an explicit
   // serve never idles out under a quiet review.
   const host = launch(observerRql, ["serve", "--path", observer], observer, observerLog, env);
-  let ready = false;
-  for (let attempt = 0; attempt < 30 && !ready; attempt++) {
-    ready = (await run(observerRql, ["host", "status"], { cwd: observer })).code === 0;
-    if (!ready) {
-      if (host.exited()) break;
-      await sleep(2000);
-    }
-  }
-  if (!ready) {
+  const started = Date.now();
+  const outcome = await waitForHost(
+    async () => (await run(observerRql, ["host", "status"], { cwd: observer })).code === 0,
+    host.exited,
+    OBSERVER_START_MS,
+    2000,
+  );
+  if (outcome !== "ready") {
     core.info(readFileSync(observerLog, "utf8"));
-    throw new Error("The observer host did not start. Its log is above.");
+    throw new HostDidNotStart(
+      outcome === "exited"
+        ? "The observer host exited before it answered. Its log is above."
+        : `The observer host did not answer within ${OBSERVER_START_MS / 60_000} minutes. Its log is above.`,
+    );
   }
+  core.info(`The observer host answered after ${Math.round((Date.now() - started) / 1000)} s.`);
   core.saveState("observer", observer);
   core.saveState("observer-rql", observerRql);
   core.exportVariable("REVIEW_OBSERVER", observer);
@@ -137,7 +168,7 @@ async function launchObserved(rql: string, observerRql: string, workspace: strin
   }
   if (!pid) {
     core.info(readFileSync(log, "utf8"));
-    throw new Error("rql watch exited before it reported the host it started. Its log is above.");
+    throw new HostDidNotStart("rql watch exited before it reported the host it started. Its log is above.");
   }
   return { pid, watchPid: watched.child.pid ?? 0, exited: watched.exited, log };
 }
@@ -147,6 +178,13 @@ function launchPlain(rql: string, workspace: string, temp: string, env: NodeJS.P
   const host = launch(rql, ["serve", "--path", workspace], workspace, log, env);
   return { pid: host.child.pid ?? 0, exited: host.exited, log };
 }
+
+/**
+ * rql did not start: the host this step launched, or the observer it is launched under, exited or never answered, and
+ * no other host answers for the checkout. Only this is reviewed around. A host that is up and unusable (not signed in,
+ * never searchable) fails the job, and so does a host this step did not launch.
+ */
+export class HostDidNotStart extends Error {}
 
 async function serve(launched: Launched, rql: string, workspace: string, timeoutMinutes: number): Promise<void> {
   const { pid } = launched;
@@ -162,9 +200,15 @@ async function serve(launched: Launched, rql: string, workspace: string, timeout
     if (servingPid(status) === String(pid)) break;
     if (launched.exited()) {
       core.info(readFileSync(launched.log, "utf8"));
-      throw new Error("The host exited before it answered for the checkout. Its log is above.");
+      const other = servingPid(status);
+      if (other) throw new Error(`The host this step launched (pid ${pid}) exited, and pid ${other} answers for the checkout. Stop the other host on the runner, then run the review again.`);
+      throw new HostDidNotStart("The host exited before it answered for the checkout. Its log is above.");
     }
     await sleep(2000);
+  }
+  if (!servingPid(status)) {
+    core.info(status);
+    throw new HostDidNotStart(`The host this step launched (pid ${pid}) did not answer for the checkout within 3 minutes.`);
   }
   if (servingPid(status) !== String(pid)) {
     core.info(status);
@@ -286,10 +330,22 @@ export async function setup(environ: NodeJS.ProcessEnv = process.env): Promise<v
   // The host clones the repositories the reviewer imports, and reads its credential from its own environment.
   const env = { ...process.env, GH_TOKEN: token };
   await core.group("Serve the checkout", async () => {
-    const launched = observe
-      ? await launchObserved(rql, installed, workspace, temp, env)
-      : launchPlain(rql, workspace, temp, env);
-    await serve(launched, rql, workspace, timeout);
+    try {
+      const launched = observe
+        ? await launchObserved(rql, installed, workspace, temp, env)
+        : launchPlain(rql, workspace, temp, env);
+      await serve(launched, rql, workspace, timeout);
+    } catch (error) {
+      if (!(error instanceof HostDidNotStart)) throw error;
+      // A review without RepoQL, that says so and asks the reviewer why, is worth more than no review at all.
+      // The reviewer is given the logs' paths, so a message that points at the job log above drops that pointer.
+      const failed = error.message.replace(/\s*Its log is above\.$/, "");
+      const logs = ["rql-host.log", "rql-observer.log"].map((name) => join(temp, name)).filter((path) => existsSync(path));
+      core.warning(`rql did not start, so the review runs without it and the reviewer is asked why: ${failed}`);
+      core.exportVariable("REVIEW_HOST_FAILED", failed);
+      core.exportVariable("REVIEW_HOST_LOGS", logs.join("\n"));
+      core.saveState("host-failed", "true");
+    }
   });
 }
 
@@ -326,6 +382,12 @@ export async function setupPost(): Promise<void> {
   if (pid > 0 && !(await stopped(pid, 60))) {
     core.warning("The rql host did not stop within a minute; its index is not cached.");
     whole = false;
+  }
+  // After a failed start the reviewer may have started a host for the checkout. The review action names it by pid
+  // only when no host answered before the reviewer ran, so this job never stops a host it cannot call its own.
+  const reviewerHost = Number(process.env.REVIEW_REVIEWER_HOST_PID || "0");
+  if (core.getState("host-failed") === "true" && reviewerHost > 0 && !(await stopped(reviewerHost, 60))) {
+    core.warning(`The rql host the reviewer started (pid ${reviewerHost}) did not stop within a minute.`);
   }
   const observer = core.getState("observer");
   if (observer) await run(core.getState("observer-rql") || "rql", ["host", "stop"], { cwd: observer });

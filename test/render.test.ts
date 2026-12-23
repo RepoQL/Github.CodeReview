@@ -381,9 +381,9 @@ describe("RenderTests", () => {
   });
 
   it("the second opinion names the command the workflow answers", () => {
-    expect(plan().body).toContain("comment `/codex-review fresh` for a second opinion");
-    sight.command = "/review";
     expect(plan().body).toContain("comment `/review fresh` for a second opinion");
+    sight.command = "/codex-review";
+    expect(plan().body).toContain("comment `/codex-review fresh` for a second opinion");
   });
 
   it("unusable records", () => {

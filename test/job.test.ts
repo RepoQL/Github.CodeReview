@@ -42,6 +42,51 @@ describe("the review action's own steps", () => {
     expect(first).not.toContain("{last_head}");
   });
 
+  it("tells the reviewer first that rql did not start, where its log is, and where to write what it found", () => {
+    const out = join(directory, "prompts");
+    const host = job.hostFailedPrompt("The host exited before it answered for the checkout.",
+      ["/t/review/rql-host.log"], "/w/pr", "/t/review/host-diagnosis.md");
+    job.prompts(join(PACK, "prompts"), out, {
+      pr: "7", repo: "O/R", title: "T", base_ref: "main", head_sha: "abc", kata: "/k", brief: "/b.md", scratch: "/s", host,
+    });
+    for (const name of ["first.md", "again.md"]) {
+      const text = readFileSync(join(out, name), "utf8");
+      expect(text).not.toContain("{{");
+      expect(text.indexOf("rql did not start")).toBeLessThan(text.indexOf("How to review"));
+      expect(text).toContain("/t/review/rql-host.log");
+      expect(text).toContain("rql serve --path /w/pr");
+      expect(text).not.toMatch(/(^|\. )A review that makes no successful repoql call is not\s+published/m);
+      expect(text).toContain("/t/review/host-diagnosis.md");
+    }
+  });
+
+  it("says nothing of the host when it started", () => {
+    const out = join(directory, "prompts");
+    job.prompts(join(PACK, "prompts"), out, { kata: "/k" });
+    const first = readFileSync(join(out, "first.md"), "utf8");
+    expect(first).not.toContain("The setup step reported");
+    expect(first).toContain("\n\nHow to review is written in the review kata.");
+  });
+
+  it("marks a review whose host did not start, with the reviewer's account or its absence", () => {
+    const failed = "The host exited before it answered for the checkout. Its log is above.";
+    const told = job.hostFailedImpaired(failed, "A stale import of /tmp/x ended the host.\n\nI removed it and restarted rql.\n");
+    expect(told).toContain("**rql did not start for this review**");
+    expect(told).toContain(failed);
+    expect(told).toContain("The reviewer's account: A stale import of /tmp/x ended the host. I removed it and restarted rql.");
+    expect(job.hostFailedImpaired(failed, "  ")).toContain("The reviewer gave no account of why.");
+    const long = job.hostFailedImpaired(failed, "x".repeat(5000));
+    expect(long.length).toBeLessThan(1700);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("reads the reviewer's account, or nothing when it wrote none", () => {
+    const path = join(directory, "host-diagnosis.md");
+    expect(job.readDiagnosis(path)).toBe("");
+    writeFileSync(path, "Removed the stale import.");
+    expect(job.readDiagnosis(path)).toBe("Removed the stale import.");
+  });
+
   it("ends the environment cleanly without instructions", () => {
     const out = join(directory, "prompts");
     job.prompts(join(PACK, "prompts"), out, { kata: "/k" });
@@ -66,7 +111,7 @@ describe("the review action's own steps", () => {
 
   it("carries the session and only real impairments in the sight", () => {
     expect(job.sight(writeSight({ session: "lost" }), "1.2.3", "opus", "https://run", "/review", ["", "No RepoQL."])).toEqual({
-      session: "lost", rql: "1.2.3", model: "opus", run_url: "https://run", command: "/review", impaired: ["No RepoQL."],
+      session: "lost", rql: "1.2.3", model: "opus", run_url: "https://run", command: "/review", impaired: ["No RepoQL."], reports: [],
     });
     expect(job.sight(join(directory, "missing.json"), "r", "m", "u", "/review", []).session).toBe("new");
   });

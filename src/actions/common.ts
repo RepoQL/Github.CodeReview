@@ -37,6 +37,27 @@ export function run(command: string, args: string[], options: RunOptions = {}): 
 
 export const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+/**
+ * Do the work, again after each failure, up to a number of attempts; the last failure is the one thrown. `failed` hears
+ * of each failure that is followed by another attempt.
+ */
+export async function retried<T>(
+  attempts: number,
+  work: () => Promise<T>,
+  failed: (attempt: number, error: unknown) => void,
+  pause: (milliseconds: number) => Promise<unknown> = sleep,
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await work();
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      failed(attempt, error);
+      await pause(attempt * 5000);
+    }
+  }
+}
+
 /** The pid on `Host: ... · pid N ...`, which a host reports about itself. */
 export function servingPid(status: string): string {
   return /^Host:.* pid (\d+)/m.exec(status)?.[1] ?? "";

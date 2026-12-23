@@ -1,9 +1,9 @@
 ---
-description: How to run the RepoQL code review agent on your own repository — the starter workflow, the five actions it is built from, what to customise, and how to bring an agent other than Claude Code or Codex.
+description: How to run the RepoQL code review agent on your own repository — the starter workflow, the actions it is built from, what to customise, and how to bring an agent other than Claude Code or Codex.
 tags: [code-review, review-agent, github-actions, composite-action, claude-code, codex, harness, adapter, repoql, starter]
 ---
 
-# RepoQL Review Agent
+# RepoQL Code Review
 
 An agent reviews every push to a pull request, using RepoQL to understand the change against the whole codebase. It posts one GitHub review per push. A defect becomes a thread at the line with its proof, and a fix becomes a suggestion. A question only a person can answer becomes a decision thread, and a reply in that thread starts the next review. A re-review continues the same agent session, so the reviewer remembers what it raised and checks each finding again rather than starting over.
 
@@ -47,10 +47,11 @@ The reviewer never writes to the pull request. Its job's token is read-only. It 
 
 | Action | What it does |
 |--------|--------------|
-| `setup` | Resolves the pull request and refuses one from a fork. Checks out the head with full history, installs rql, serves the checkout, and waits until semantic search is ready. Restores the RepoQL index from the Actions cache. |
-| `review` | Installs and signs in the agent, restores its session from the last review of the pull request, and gathers the pull request's threads. Runs one turn under the review kata, then fails the review if the agent made no successful RepoQL call. Renders the record into a plan, redacts credentials, and uploads the plan. |
+| `setup` | Resolves the pull request and refuses one from a fork. Checks out the head with full history, installs rql, serves the checkout, and waits until semantic search is ready. If rql does not start, the job goes on: the review asks the reviewer to find out why and repair it, and says that it began without RepoQL. Restores the RepoQL index from the Actions cache. |
+| `review` | Installs and signs in the agent, restores its session from the last review of the pull request, and gathers the pull request's threads. Runs one turn under the review kata, then fails the review if the agent made no successful RepoQL call, unless rql did not start for it. Renders the record into a plan, redacts credentials, and uploads the plan. An upload that fails is tried again, and a finished review that still cannot be uploaded fails the step. |
 | `publish` | Posts the plan as one review, replies in earlier threads whose state changed, and sets the `review/verdict` commit status. When the review job failed, it comments that no review was made. |
 | `reply` | Starts a review when a person replies in a thread the reviewer opened as a decision. |
+| `reports` | Optional, between `setup` and `review`. Imports coverage and SARIF reports for the commit under review. |
 | `archive` | Deletes a closed pull request's session from the runner and its session artifacts. |
 
 ## Customising
@@ -154,16 +155,64 @@ It must:
 
 The shipped adapters answer the same commands through the bundle, so `node dist/index.js claude run ...` is what a review runs. Copy the fake-process pattern in [`test/claude.test.ts`](test/claude.test.ts) to test a new adapter without starting the agent.
 
-## Working on the pack
+## Working on this repository
 
-The pack is TypeScript, bundled by esbuild into one file, [`dist/index.js`](dist/index.js). Every action runs that bundle as it is committed, with no install, so a change to `src/` must be rebuilt and the bundle committed with it.
+The actions are TypeScript, bundled by esbuild into one file, [`dist/index.js`](dist/index.js). Every action runs that bundle as it is committed, with no install, so a change to `src/` must be rebuilt and the bundle committed with it.
 
 ```bash
 npm ci
 npm run check
 ```
 
-`npm run check` typechecks, runs the tests, rebuilds the bundle, and fails when the committed bundle differs from what the sources build. The `review-agent` workflow runs the same check on every pull request that touches the pack.
+`npm run check` typechecks, runs the tests, rebuilds the bundle, and fails when the committed bundle differs from what the sources build. The `check` workflow runs the same check on every pull request, and the `review` workflow reviews each pull request with the actions it proposes.
+
+This repository is the only source of the actions. RepoQL's own repositories use the released tag, as yours does.
+
+## Coverage and scanner findings
+
+Give the reviewer your coverage and SARIF reports, and it can check whether the changed lines ever ran, and weigh what a scanner found. Add the `reports` action between `setup` and `review`. There are two ways to source reports.
+
+**From your CI's artifact on the same commit.** This costs no extra test run. CI usually starts at the same moment as the review, so the action waits for the artifact, up to `wait-minutes`. A failed run can still hold its reports, as long as your upload step has `if: always()`.
+
+```yaml
+- uses: RepoQL/Github.CodeReview/reports@v1
+  with:
+    workflow: ci.yml
+    artifact: test-reports
+    coverage: '**/coverage.cobertura.xml'
+    sarif: '**/*.sarif'
+```
+
+**From files a step in this job wrote.** This suits tests that run quickly. Leave out `workflow` and `artifact`, and the patterns are read from the checkout.
+
+```yaml
+- run: npm test -- --coverage
+- uses: RepoQL/Github.CodeReview/reports@v1
+  with:
+    coverage: coverage/lcov.info
+```
+
+| Input | Default | Meaning |
+|-------|---------|---------|
+| `coverage` | none | Coverage reports as glob patterns, one per line: Cobertura, LCOV, JaCoCo or OpenCover |
+| `sarif` | none | SARIF reports as glob patterns, one per line |
+| `clear-only` | `false` | Import nothing, and only clear the reports earlier reviews left in a kept index |
+| `workflow`, `artifact` | none | The workflow file and artifact to read, on this commit. Leave both out to read this job's files |
+| `wait-minutes` | `20` | How long to wait for the artifact |
+| `changed-files-only` | `true` | Import coverage only for the files the change touches. Applies to Cobertura and LCOV; other formats are imported whole |
+| `suite` | `ci` | The coverage suite's name |
+
+A report never stops a review. If one is late, missing or unreadable, the review goes on, tells the reviewer to list it as not checked, and says so at the end of the review.
+
+The action clears any report an earlier review left in a kept index before it does anything else, so only this commit's reports are in the index. The one exception is a review that rql did not start for: the action runs no rql, so it clears nothing, and it tells the reviewer to ignore coverage and lint in an index it recovers. It clears every coverage suite and scanner in the index, so bring reports through this action rather than importing them in an earlier step.
+
+Only reports for the commit under review are read, because a report's line numbers describe one version of a file. A report from an older commit would point at the wrong lines. On a pull request, CI usually tests the change merged with its base, so a file that also changed on the base can be a few lines off.
+
+With `changed-files-only`, coverage answers for the changed files alone. A large report can be too much for rql to import whole, and a review reads the lines it changes. A file with no coverage data is unknown to the reviewer, not uncovered.
+
+## Versions
+
+`v1` moves to each compatible release, and every release also has a tag of its own, such as `v1.1.0`, that never moves. To choose for yourself when the reviewer changes, use that tag or a commit SHA in each `uses:` line, and use the same one in all of them: the actions of one review hand files to each other.
 
 ## Limits
 
@@ -172,3 +221,7 @@ npm run check
 - **The RepoQL index lives in the Actions cache,** which holds 10 GB per repository and is scoped to the ref a run started on. A review started by a comment or a reply runs on the default branch, so it can only restore an index saved there, and may index cold.
 - **A session artifact is readable by anyone who can read the repository's runs.** It is scrubbed of the agent, rql and GitHub credentials and of anything in `redact`, but it holds the code and output the reviewer saw.
 - **Importing a private repository fails,** because the job's token reads only this repository and public ones. The reviewer lists what it could not check.
+
+## License
+
+[MIT](LICENSE).

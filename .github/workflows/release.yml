@@ -1,0 +1,48 @@
+name: release
+
+# Publishing a release named vX.Y.Z moves its major tag, vX, to it. Workflows
+# name the major tag, so this is the step that reaches the people who use it.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  major-tag:
+    name: Move the major tag
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - name: Move the tag
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::A release is tagged vX.Y.Z, not $TAG; no major tag was moved."
+            exit 1
+          fi
+          major="v${BASH_REMATCH[1]}"
+          newest=$(git tag --list "$major.*.*" --sort=-v:refname | head -1)
+          if [ "$newest" != "$TAG" ]; then
+            echo "::notice::$newest is newer than $TAG, so $major stays where it is."
+            exit 0
+          fi
+          git tag --force "$major" "$TAG^{commit}"
+          git push --force origin "refs/tags/$major"

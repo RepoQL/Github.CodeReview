@@ -133,6 +133,7 @@ export interface Sight {
   run_url: string;
   command?: string;
   impaired?: string[];
+  reports?: string[];
 }
 
 export interface InlineComment {
@@ -611,11 +612,13 @@ const SESSION_WORDS: Record<string, string> = {
 function sightLine(context: Context, sight: Sight, stated: string | null, effective: string): string {
   if (!Object.hasOwn(SESSION_WORDS, sight.session)) throw new Error(`Unknown session: ${sight.session}`);
   const words = SESSION_WORDS[sight.session];
-  const command = Object.hasOwn(sight, "command") ? sight.command : "/codex-review";
+  const command = Object.hasOwn(sight, "command") ? sight.command : "/review";
   let text =
     `<sub>Reviewed \`${context.head_sha.slice(0, 9)}\` · session ${words} · rql ${sight.rql} · ` +
     `${sight.model} · [run](${sight.run_url}) · comment \`${command} fresh\` ` +
     "for a second opinion";
+  const reports = (sight.reports ?? []).filter(present);
+  if (reports.length) text += ` · reports: ${reports.join("; ")}`;
   if (stated !== null && stated !== effective) {
     text += ` · verdict stated as ${stated}, published as ${effective}`;
   }

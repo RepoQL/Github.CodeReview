@@ -1,9 +1,9 @@
 /**
  * Checks the published review against what the north star promises a reader.
  *
- * Each case names the declaration in docs/north-star/code-review-agent.md it holds
- * the renderer to. The cases come from that document and from the verdict table in
- * docs/design/code-review-agent.md, never from the renderer's own behaviour.
+ * Each case names the declaration in docs/north-star.md it holds the
+ * renderer to. The cases come from that document, never from the renderer's own
+ * behaviour.
  */
 
 import { beforeEach, describe, expect, it } from "vitest";
