@@ -10,7 +10,6 @@ import { pathToFileURL } from "node:url";
 import * as core from "@actions/core";
 
 import { archive, publish, reply } from "./actions/publish.js";
-import { reportsAction } from "./actions/reports.js";
 import { review } from "./actions/review.js";
 import { setup, setupPost } from "./actions/setup.js";
 import { githubFromEnvironment } from "./github-client.js";
@@ -26,7 +25,6 @@ import { main as renderMain } from "./render.js";
 const ACTIONS: Record<string, () => Promise<void>> = {
   setup: () => setup(),
   "setup-post": () => setupPost(),
-  reports: () => reportsAction(),
   review: () => review(),
   publish: () => publish(),
   reply: () => reply(),

@@ -111,7 +111,7 @@ describe("the review action's own steps", () => {
 
   it("carries the session and only real impairments in the sight", () => {
     expect(job.sight(writeSight({ session: "lost" }), "1.2.3", "opus", "https://run", "/review", ["", "No RepoQL."])).toEqual({
-      session: "lost", rql: "1.2.3", model: "opus", run_url: "https://run", command: "/review", impaired: ["No RepoQL."], reports: [],
+      session: "lost", rql: "1.2.3", model: "opus", run_url: "https://run", command: "/review", impaired: ["No RepoQL."],
     });
     expect(job.sight(join(directory, "missing.json"), "r", "m", "u", "/review", []).session).toBe("new");
   });

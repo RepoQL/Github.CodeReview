@@ -33,7 +33,7 @@ Passing tests show that the code does what its tests expect. They do not show th
 
 Never pass Works on the tests alone when that run was open to you. A failing test is enough to fail it. If you could not make the run, a pass is reasoned and not demonstrated, and the run you did not make is listed as not checked.
 
-A change rarely stops at the edge of its repository. When it calls a dependency, read the dependency and not your memory of it. When another repository consumes what it changes, read the consumer. Import whatever bears on the change, `import("github://owner/repo")` for a repository, `sarif://` or `coverage://` for a report, and read across the boundary with the same tools. An import costs a minute, and a wrong guess about someone else's code costs a merge.
+A change rarely stops at the edge of its repository. When it calls a dependency, read the dependency and not your memory of it. When another repository consumes what it changes, read the consumer. Import whatever bears on the change, `import("github://owner/repo")` for a repository, and read across the boundary with the same tools. An import costs a minute, and a wrong guess about someone else's code costs a merge.
 
 **Delivers.** What is this change for, and where is that written? Start from its description and follow it to the plan, design, or north star it names. If the plan lists done criteria, exercise each. With no plan, the description is the intent, and its factual claims are part of what a maintainer signs off on.
 

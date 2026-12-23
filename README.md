@@ -51,7 +51,6 @@ The reviewer never writes to the pull request. Its job's token is read-only. It 
 | `review` | Installs and signs in the agent, restores its session from the last review of the pull request, and gathers the pull request's threads. Runs one turn under the review kata, then fails the review if the agent made no successful RepoQL call, unless rql did not start for it. Renders the record into a plan, redacts credentials, and uploads the plan. An upload that fails is tried again, and a finished review that still cannot be uploaded fails the step. |
 | `publish` | Posts the plan as one review, replies in earlier threads whose state changed, and sets the `review/verdict` commit status. When the review job failed, it comments that no review was made. |
 | `reply` | Starts a review when a person replies in a thread the reviewer opened as a decision. |
-| `reports` | Optional, between `setup` and `review`. Imports coverage and SARIF reports for the commit under review. |
 | `archive` | Deletes a closed pull request's session from the runner and its session artifacts. |
 
 ## Customising
@@ -167,48 +166,6 @@ npm run check
 `npm run check` typechecks, runs the tests, rebuilds the bundle, and fails when the committed bundle differs from what the sources build. The `check` workflow runs the same check on every pull request, and the `review` workflow reviews each pull request with the actions it proposes.
 
 This repository is the only source of the actions. RepoQL's own repositories use the released tag, as yours does.
-
-## Coverage and scanner findings
-
-Give the reviewer your coverage and SARIF reports, and it can check whether the changed lines ever ran, and weigh what a scanner found. Add the `reports` action between `setup` and `review`. There are two ways to source reports.
-
-**From your CI's artifact on the same commit.** This costs no extra test run. CI usually starts at the same moment as the review, so the action waits for the artifact, up to `wait-minutes`. A failed run can still hold its reports, as long as your upload step has `if: always()`.
-
-```yaml
-- uses: RepoQL/Github.CodeReview/reports@v1
-  with:
-    workflow: ci.yml
-    artifact: test-reports
-    coverage: '**/coverage.cobertura.xml'
-    sarif: '**/*.sarif'
-```
-
-**From files a step in this job wrote.** This suits tests that run quickly. Leave out `workflow` and `artifact`, and the patterns are read from the checkout.
-
-```yaml
-- run: npm test -- --coverage
-- uses: RepoQL/Github.CodeReview/reports@v1
-  with:
-    coverage: coverage/lcov.info
-```
-
-| Input | Default | Meaning |
-|-------|---------|---------|
-| `coverage` | none | Coverage reports as glob patterns, one per line: Cobertura, LCOV, JaCoCo or OpenCover |
-| `sarif` | none | SARIF reports as glob patterns, one per line |
-| `clear-only` | `false` | Import nothing, and only clear the reports earlier reviews left in a kept index |
-| `workflow`, `artifact` | none | The workflow file and artifact to read, on this commit. Leave both out to read this job's files |
-| `wait-minutes` | `20` | How long to wait for the artifact |
-| `changed-files-only` | `true` | Import coverage only for the files the change touches. Applies to Cobertura and LCOV; other formats are imported whole |
-| `suite` | `ci` | The coverage suite's name |
-
-A report never stops a review. If one is late, missing or unreadable, the review goes on, tells the reviewer to list it as not checked, and says so at the end of the review.
-
-The action clears any report an earlier review left in a kept index before it does anything else, so only this commit's reports are in the index. The one exception is a review that rql did not start for: the action runs no rql, so it clears nothing, and it tells the reviewer to ignore coverage and lint in an index it recovers. It clears every coverage suite and scanner in the index, so bring reports through this action rather than importing them in an earlier step.
-
-Only reports for the commit under review are read, because a report's line numbers describe one version of a file. A report from an older commit would point at the wrong lines. On a pull request, CI usually tests the change merged with its base, so a file that also changed on the base can be a few lines off.
-
-With `changed-files-only`, coverage answers for the changed files alone. A large report can be too much for rql to import whole, and a review reads the lines it changes. A file with no coverage data is unknown to the reviewer, not uncovered.
 
 ## Versions
 

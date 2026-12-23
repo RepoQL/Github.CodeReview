@@ -19,7 +19,6 @@ import { createOpencodeAdapter } from "../harness/opencode.js";
 import * as job from "../job.js";
 import { brief, gather } from "../pull-request.js";
 import { markdown, render } from "../render.js";
-import { type Reports, reportsPrompt, reportsSight } from "../reports.js";
 import { adapterName, hostStatus, repository, retried, run, runUrl, servingPid, sleep } from "./common.js";
 
 /** The pack's own directory, which holds record.schema.json: the bundle runs from dist/, the sources from src/. */
@@ -123,16 +122,6 @@ async function servedSince(before: number, observer: string, rql: string): Promi
   return served;
 }
 
-/** What the reports action left, if it ran. */
-function readReports(path: string | undefined): Reports | null {
-  if (!path) return null;
-  try {
-    return JSON.parse(readFileSync(path, "utf8")) as Reports;
-  } catch {
-    return null;
-  }
-}
-
 /** How many times an upload is tried before it is given up. */
 const UPLOAD_ATTEMPTS = 3;
 
@@ -187,7 +176,6 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     if (!existsSync(file)) throw new Error(`${file} is missing.`);
   }
 
-  const reports = readReports(environ.REVIEW_REPORTS);
   const adapter = adapterFor(agent, workspace);
   const directories = await adapter.stateDirs();
   const github = githubFromEnvironment(environ, token);
@@ -224,10 +212,9 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
       host: hostFailed ? job.hostFailedPrompt(hostFailed, hostLogs.length ? hostLogs : ["no log"], workspace, diagnosis) : "",
       pr, repo, title: pull.title ?? "", base_ref: environ.REVIEW_BASE_REF ?? "", head_sha: environ.REVIEW_HEAD_SHA ?? "",
       kata, brief: join(folder, "pull-request.md"), scratch: join(temp, "scratch"), instructions: core.getInput("instructions"),
-      reports: reportsPrompt(reports),
     });
 
-    // What the host served before the reviewer started: the setup and reports actions talk to it too, and the gate
+    // What the host served before the reviewer started: the setup action talks to it too, and the gate
     // below must count only the reviewer. Their last spans are given a moment to leave the host.
     // After a failed start no host may answer for the checkout yet, but the one setup launched, answering late: any
     // other is another job's, and its index is not this head's. A host that answers once the reviewer is done is the
@@ -296,7 +283,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     }
 
     const sight = job.sight(join(folder, "session.json"), environ.REVIEW_RQL_VERSION ?? "unknown", model || agent,
-      runUrl(environ), environ.REVIEW_COMMAND || "/review", impaired, reportsSight(reports));
+      runUrl(environ), environ.REVIEW_COMMAND || "/review", impaired);
     writeFileSync(join(folder, "sight.json"), `${JSON.stringify(sight)}\n`);
     const raw = existsSync(join(folder, "record.json")) ? readFileSync(join(folder, "record.json"), "utf8") : "";
     let record: unknown = null;
