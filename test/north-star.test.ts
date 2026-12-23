@@ -33,11 +33,11 @@ function sight(session = "continued", impaired: string[] = []): Sight {
   return { session, rql: "built from this PR", model: "model-x", run_url: REPO_URL + "/actions/runs/1/attempts/1", impaired: [...impaired] };
 }
 
-function basis(results: Json): Json[] {
-  return ["works", "delivers", "root", "spirit", "simple"].map((asked) => ({
-    asked, result: results[asked] ?? "pass", how: "demonstrated", detail: asked + " detail",
-  }));
-}
+const ANSWER = "Yes, though I would keep only the part that names the budget.";
+const BASIS = [
+  { belief: "Every advertised budget is one that works", how: "demonstrated", detail: "a sweep over 144 file shapes" },
+  { belief: "The budget is corrected where it is computed", how: "reasoned", detail: "every caller reads that value" },
+];
 
 interface RecordOptions {
   verdict?: string;
@@ -47,21 +47,20 @@ interface RecordOptions {
   lessons?: Json[];
   not_checked?: string[];
   spidey_sense?: string[];
-  [result: string]: unknown;
 }
 
 function record({
-  verdict = "approve", headline = "", findings = [], decisions = [], lessons = [], not_checked = [], spidey_sense = [], ...results
+  verdict = "approve", headline = "", findings = [], decisions = [], lessons = [], not_checked = [], spidey_sense = [],
 }: RecordOptions = {}): Json {
   return {
-    verdict, headline, basis: basis(results), not_checked: [...not_checked], spidey_sense: [...spidey_sense],
+    verdict, headline, answer: ANSWER, basis: BASIS, not_checked: [...not_checked], spidey_sense: [...spidey_sense],
     findings: [...findings], decisions: [...decisions], lessons: [...lessons],
   };
 }
 
 function finding(over: Json = {}): Json {
   return {
-    id: "floor-names-refused-budget", state: "open", blocks: true, asked: "works",
+    id: "floor-names-refused-budget", state: "open", blocks: true,
     how: "demonstrated", path: "src/Floor.cs", start_line: 41, line: 43,
     point: "A refused read names a budget that is refused again.",
     body: "The cheapest rendering can itself be a refusal.",
@@ -121,12 +120,10 @@ describe("AnApprovalIsOneQuietLine", () => {
   it("what the verdict rests on is one click beneath it", () => {
     const plan = render(record({ not_checked: ["the multi-hour indexing benchmark"] }), context(), sight());
     const fold = /<details><summary>LGTM :shipit:<\/summary>([\s\S]*?)<\/details>/.exec(plan.body)![1]!;
-    expect(fold).toContain("| ✅ | Works | demonstrated | works detail |");
-    expect(fold).toContain("| ✅ | Delivers its intent | demonstrated | delivers detail |");
-    expect(fold).toContain("| ✅ | Fixes the cause, not the symptom | demonstrated | root detail |");
-    expect(fold).toContain("| ✅ | In the spirit of the repository | demonstrated | spirit detail |");
-    expect(fold).toContain("| ✅ | No more than it needs | demonstrated | simple detail |");
-    expect(fold).toContain("| ⚪ | Not checked | | the multi-hour indexing benchmark |");
+    expect(fold).toContain(ANSWER);
+    expect(fold).toContain("| Every advertised budget is one that works | demonstrated | a sweep over 144 file shapes |");
+    expect(fold).toContain("| The budget is corrected where it is computed | reasoned | every caller reads that value |");
+    expect(fold).toContain("| ⚪ Not checked | | the multi-hour indexing benchmark |");
   });
 
   /** A maintainer should be able to read what did not sit right with the reviewer, apart from what it established. */
@@ -134,7 +131,7 @@ describe("AnApprovalIsOneQuietLine", () => {
     const unease = "The retry count and the timeout were chosen in different places.";
     const plan = render(record({ not_checked: ["the benchmark"], spidey_sense: [unease] }), context(), sight());
     expect(visibleOutsideFolds(plan.body)).toBe("LGTM :shipit:");
-    expect(plan.body).toContain("| ⚪ | Not checked | | the benchmark |\n| 🕷️ | Spidey sense | | " + unease + " |");
+    expect(plan.body).toContain("| ⚪ Not checked | | the benchmark |\n| 🕷️ Spidey sense | | " + unease + " |");
     expect(plan.event).toBe("APPROVE");
     expect(render(record(), context(), sight()).body).not.toContain("Spidey sense");
   });
@@ -154,7 +151,7 @@ describe("AFindingIsReadInSecondsAndActedOnInOneStep", () => {
 
   beforeEach(() => {
     plan = render(
-      record({ verdict: "request_changes", headline: "A refused read names a budget that is refused again.", findings: [finding()], works: "fail" }),
+      record({ verdict: "request_changes", headline: "A refused read names a budget that is refused again.", findings: [finding()] }),
       context(),
       sight(),
     );
@@ -176,7 +173,7 @@ describe("AFindingIsReadInSecondsAndActedOnInOneStep", () => {
   /** Accepting a suggestion replaces exactly the commented lines, so a range the diff shows only in part offers none. */
   it("a fix is never offered on lines other than the ones it replaces", () => {
     const gap = context({ "src/Floor.cs": [40, 41, 43, 44] });
-    const partial = render(record({ verdict: "request_changes", headline: "x", findings: [finding()], works: "fail" }), gap, sight());
+    const partial = render(record({ verdict: "request_changes", headline: "x", findings: [finding()] }), gap, sight());
     const only = partial.comments[0]!;
     expect(only.line).toBe(43);
     expect(only).not.toHaveProperty("start_line");
@@ -202,7 +199,7 @@ describe("AFindingIsReadInSecondsAndActedOnInOneStep", () => {
 
   it("a finding the diff cannot hold is still published with its code one step away", () => {
     const outside = render(
-      record({ verdict: "request_changes", headline: "x", findings: [finding({ line: 90, start_line: null })], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [finding({ line: 90, start_line: null })] }),
       context(),
       sight(),
     );
@@ -215,7 +212,7 @@ describe("AFindingIsReadInSecondsAndActedOnInOneStep", () => {
   /** A maintainer should be able to see what the reviewer demonstrated and what it only reasoned. */
   it("a reasoned finding does not call its reasoning proof", () => {
     const reasoned = render(
-      record({ verdict: "request_changes", headline: "x", findings: [finding({ how: "reasoned" })], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [finding({ how: "reasoned" })] }),
       context(),
       sight(),
     );
@@ -256,7 +253,7 @@ describe("EachAlertHasOneMeaning", () => {
   it("WARNING blocks, IMPORTANT asks a person, NOTE waits on nothing", () => {
     const note = finding({ id: "a-note", blocks: false, line: 44, start_line: null, suggestion: null });
     const plan = render(
-      record({ verdict: "request_changes", headline: "x", findings: [finding(), note], decisions: [decision()], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [finding(), note], decisions: [decision()] }),
       context(),
       sight(),
     );
@@ -268,7 +265,7 @@ describe("EachAlertHasOneMeaning", () => {
     const note = finding({ id: "a-note", blocks: false, line: 44, start_line: null, point: "A note." });
     const fixed = finding({ id: "was-fixed", state: "fixed", point: "Fixed thing." });
     const plan = render(
-      record({ verdict: "request_changes", headline: "x", findings: [note, fixed, finding()], decisions: [decision()], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [note, fixed, finding()], decisions: [decision()] }),
       context(undefined, [thread("finding", "was-fixed")]),
       sight(),
     );
@@ -391,7 +388,7 @@ describe("TheReviewerRemembers", () => {
 
   it("an open finding is not repeated while nobody has answered", () => {
     const plan = render(
-      record({ verdict: "request_changes", headline: "x", findings: [finding({ reply: "Still there." })], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [finding({ reply: "Still there." })] }),
       context(undefined, [thread("finding", finding().id as string)]),
       sight(),
     );
@@ -400,7 +397,7 @@ describe("TheReviewerRemembers", () => {
 
   it("the reviewer answers an author who replied", () => {
     const plan = render(
-      record({ verdict: "request_changes", headline: "x", findings: [finding({ reply: "The fold keeps both behaviours." })], works: "fail" }),
+      record({ verdict: "request_changes", headline: "x", findings: [finding({ reply: "The fold keeps both behaviours." })] }),
       context(undefined, [thread("finding", finding().id as string, { lastIsReviewer: false })]),
       sight(),
     );

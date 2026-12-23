@@ -21,10 +21,10 @@ import { brief, gather } from "../pull-request.js";
 import { markdown, render } from "../render.js";
 import { adapterName, hostStatus, repository, retried, run, runUrl, servingPid, sleep } from "./common.js";
 
-/** The pack's own directory, which holds record.schema.json: the bundle runs from dist/, the sources from src/. */
+/** The pack's own directory, which holds the kata: the bundle runs from dist/, the sources from src/. */
 export const PACK = (() => {
   let directory = import.meta.dirname;
-  while (!existsSync(join(directory, "record.schema.json")) && dirname(directory) !== directory) directory = dirname(directory);
+  while (!existsSync(join(directory, "kata", "SKILL.md")) && dirname(directory) !== directory) directory = dirname(directory);
   return directory;
 })();
 
@@ -176,7 +176,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
 
   const kata = realpathSync(core.getInput("kata") ? resolve(workspace, core.getInput("kata")) : join(PACK, "kata"));
   const templates = core.getInput("prompts") ? resolve(workspace, core.getInput("prompts")) : join(PACK, "prompts");
-  for (const file of [join(kata, "SKILL.md"), join(kata, "record.md"), ...["first.md", "again.md", "environment.md"].map((f) => join(templates, f))]) {
+  for (const file of [...["SKILL.md", "does-it-work.md", "record.md"].map((f) => join(kata, f)), ...["first.md", "again.md", "environment.md"].map((f) => join(templates, f))]) {
     if (!existsSync(file)) throw new Error(`${file} is missing.`);
   }
 
@@ -215,7 +215,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     job.prompts(templates, folder, {
       host: hostFailed ? job.hostFailedPrompt(hostFailed, hostLogs.length ? hostLogs : ["no log"], workspace, diagnosis) : "",
       pr, repo, title: pull.title ?? "", base_ref: environ.REVIEW_BASE_REF ?? "", head_sha: environ.REVIEW_HEAD_SHA ?? "",
-      kata, brief: join(folder, "pull-request.md"), scratch: join(temp, "scratch"), instructions: core.getInput("instructions"),
+      kata, question: job.openingQuestion(kata), brief: join(folder, "pull-request.md"), answer: join(folder, "answer.md"), scratch: join(temp, "scratch"), instructions: core.getInput("instructions"),
     });
 
     // What the host served before the reviewer started: the setup action talks to it too, and the gate
@@ -237,7 +237,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     const agentArgs = core.getInput("agent-args").split(/\r?\n/).filter((line) => line.trim());
     const code = await adapter.run({
       repo, pr: Number(pr), head: environ.REVIEW_HEAD_SHA ?? "",
-      first: join(folder, "first.md"), again: join(folder, "again.md"), schema: join(PACK, "record.schema.json"),
+      first: join(folder, "first.md"), again: join(folder, "again.md"), schema: join(PACK, "kata", "record.schema.json"),
       record: join(folder, "record.json"), events: join(folder, "events.jsonl"), sight: join(folder, "session.json"),
       // `none` keeps no session, so one left on a persistent runner is not continued either.
       fresh: environ.REVIEW_FRESH === "true" || store === "none",

@@ -33,12 +33,15 @@ export async function sayNoReview(github: GitHub, pr: string, environ: NodeJS.Pr
     body: `> [!CAUTION]\n> **No review was made.** ${reason} [Run](${url})`,
   });
   if (!comment.ok) core.warning("Could not comment that no review was made.");
-  // The pull request's own head, from GitHub: a commit named by the review job could be another pull request's.
-  let head = "";
-  try {
-    head = ((await read(github, `repos/${repo}/pulls/${pr}`)) as { head: { sha: string } }).head.sha;
-  } catch {
-    core.warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
+  // The head this run was started for, or the pull request's own from GitHub when the event names none. A commit named
+  // by the review job could be another pull request's, and the current head could be a later push's.
+  let head: string = eventPayload(environ).pull_request?.head?.sha ?? "";
+  if (!head) {
+    try {
+      head = ((await read(github, `repos/${repo}/pulls/${pr}`)) as { head: { sha: string } }).head.sha;
+    } catch {
+      core.warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
+    }
   }
   if (head) {
     const status = await github.request("POST", `repos/${repo}/statuses/${head}`, {

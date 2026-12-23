@@ -27,7 +27,7 @@ function record(changes: Json = {}): Json {
 
 function finding(changes: Json = {}): Json {
   return {
-    id: "budget", state: "open", blocks: true, asked: "works", how: "demonstrated", path: "src/A.cs", start_line: null, line: 43,
+    id: "budget", state: "open", blocks: true, how: "demonstrated", path: "src/A.cs", start_line: null, line: 43,
     point: "The budget is exceeded.", body: "The caller cannot bound the read.", suggestion: "return budget;",
     proof: "Run the budget test.", rests_on: [], reply: null, ...changes,
   };

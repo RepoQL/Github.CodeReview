@@ -26,19 +26,21 @@ describe("the review action's own steps", () => {
   it("fills every placeholder of the shipped prompts but the adapter's", () => {
     const out = join(directory, "prompts");
     job.prompts(join(PACK, "prompts"), out, {
-      pr: "7", repo: "O/R", title: 'Fix "it"', base_ref: "main", head_sha: "abc", kata: "/k",
+      pr: "7", repo: "O/R", title: 'Fix "it"', base_ref: "main", head_sha: "abc", kata: "/k", question: "Should we?", answer: "/a.md",
       brief: "/b.md", scratch: "/s", instructions: "Run make test.",
     });
     const first = readFileSync(join(out, "first.md"), "utf8");
     const again = readFileSync(join(out, "again.md"), "utf8");
-    expect(first.startsWith('You are the reviewer of pull request #7 in O/R: "Fix "it"".')).toBe(true);
+    expect(first.startsWith('This is pull request #7 in O/R: "Fix "it"".')).toBe(true);
     for (const text of [first, again]) {
       expect(text).not.toContain("{{");
-      expect(text).toContain("/k/SKILL.md");
       expect(text).toContain("/b.md");
       expect(text).toContain("Run make test.");
     }
-    expect(again).toContain("The last review you completed was of {last_head}.");
+    expect(first).toContain("Should we?");
+    expect(first).toContain("/a.md");
+    expect(again).toContain("/k/does-it-work.md");
+    expect(again).toContain("You last looked at {last_head}.");
     expect(first).not.toContain("{last_head}");
   });
 
@@ -47,12 +49,12 @@ describe("the review action's own steps", () => {
     const host = job.hostFailedPrompt("The host exited before it answered for the checkout.",
       ["/t/review/rql-host.log"], "/w/pr", "/t/review/host-diagnosis.md");
     job.prompts(join(PACK, "prompts"), out, {
-      pr: "7", repo: "O/R", title: "T", base_ref: "main", head_sha: "abc", kata: "/k", brief: "/b.md", scratch: "/s", host,
+      pr: "7", repo: "O/R", title: "T", base_ref: "main", head_sha: "abc", kata: "/k", question: "Should we?", answer: "/a.md", brief: "/b.md", scratch: "/s", host,
     });
     for (const name of ["first.md", "again.md"]) {
       const text = readFileSync(join(out, name), "utf8");
       expect(text).not.toContain("{{");
-      expect(text.indexOf("rql did not start")).toBeLessThan(text.indexOf("How to review"));
+      expect(text.indexOf("rql did not start")).toBeLessThan(text.indexOf("The pull request's description"));
       expect(text).toContain("/t/review/rql-host.log");
       expect(text).toContain("rql serve --path /w/pr");
       expect(text).not.toMatch(/(^|\. )A review that makes no successful repoql call is not\s+published/m);
@@ -65,7 +67,7 @@ describe("the review action's own steps", () => {
     job.prompts(join(PACK, "prompts"), out, { kata: "/k" });
     const first = readFileSync(join(out, "first.md"), "utf8");
     expect(first).not.toContain("The setup step reported");
-    expect(first).toContain("\n\nHow to review is written in the review kata.");
+    expect(first).toContain("\n\nThe pull request's description and everything said on it");
   });
 
   it("marks a review whose host did not start, with the reviewer's account or its absence", () => {
@@ -90,7 +92,7 @@ describe("the review action's own steps", () => {
   it("ends the environment cleanly without instructions", () => {
     const out = join(directory, "prompts");
     job.prompts(join(PACK, "prompts"), out, { kata: "/k" });
-    expect(readFileSync(join(out, "first.md"), "utf8").endsWith("publishes it.\n")).toBe(true);
+    expect(readFileSync(join(out, "first.md"), "utf8").endsWith("reaches it.\n")).toBe(true);
   });
 
   it("needs a repoql call for a first review", () => {

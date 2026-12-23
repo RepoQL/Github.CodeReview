@@ -64,6 +64,19 @@ describe("what the change's code can say to the publisher", () => {
       .toEqual(["repos/o/r/issues/3/comments", `repos/o/r/statuses/${"a".repeat(40)}`]);
   });
 
+  it("marks the head the run was started for, not one pushed since", async () => {
+    const temp = mkdtempSync(join(tmpdir(), "head-"));
+    try {
+      const path = join(temp, "event.json");
+      writeFileSync(path, JSON.stringify({ pull_request: { number: 3, head: { sha: "c".repeat(40) } } }));
+      const github = new FakeGitHub(() => ({ data: { jobs: [], head: { sha: "a".repeat(40) } } }));
+      await sayNoReview(github, "3", { GITHUB_REPOSITORY: "o/r", GITHUB_EVENT_PATH: path });
+      expect(github.calls.at(-1)!.path).toBe(`repos/o/r/statuses/${"c".repeat(40)}`);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
   it("knows which pull request each kind of event is about", () => {
     const temp = mkdtempSync(join(tmpdir(), "event-"));
     try {

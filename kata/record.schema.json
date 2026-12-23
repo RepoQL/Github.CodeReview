@@ -5,6 +5,7 @@
   "required": [
     "verdict",
     "headline",
+    "answer",
     "basis",
     "not_checked",
     "spidey_sense",
@@ -27,36 +28,25 @@
       "type": "string",
       "description": "One sentence a maintainer reads first. For request_changes, the most important finding. For needs_decision, the question. For undetermined, what stopped you. For approve, an empty string."
     },
+    "answer": {
+      "type": "string",
+      "description": "What you told your colleague."
+    },
     "basis": {
       "type": "array",
-      "description": "Exactly five rows, one per question, each established against the head under review.",
+      "description": "What you came to believe about this change that the verdict depends on, each with how you know it of the head under review. There is no set list: different changes turn on different things.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "asked",
-          "result",
+          "belief",
           "how",
           "detail"
         ],
         "properties": {
-          "asked": {
+          "belief": {
             "type": "string",
-            "enum": [
-              "works",
-              "delivers",
-              "root",
-              "spirit",
-              "simple"
-            ]
-          },
-          "result": {
-            "type": "string",
-            "enum": [
-              "pass",
-              "fail",
-              "unknown"
-            ]
+            "description": "One sentence a maintainer could disagree with."
           },
           "how": {
             "type": "string",
@@ -68,7 +58,7 @@
           },
           "detail": {
             "type": "string",
-            "description": "One line: what was run or read, and what it showed."
+            "description": "What you ran, read or weighed, and what it showed."
           }
         }
       }
@@ -97,7 +87,6 @@
           "id",
           "state",
           "blocks",
-          "asked",
           "how",
           "path",
           "start_line",
@@ -126,17 +115,6 @@
           "blocks": {
             "type": "boolean",
             "description": "true: the author must act before merge. false: an observation nothing waits on."
-          },
-          "asked": {
-            "type": "string",
-            "enum": [
-              "works",
-              "delivers",
-              "root",
-              "spirit",
-              "simple"
-            ],
-            "description": "The one question this finding fails."
           },
           "how": {
             "type": "string",

@@ -5,8 +5,8 @@
  * `state-dirs` commands, writes the record the harness returned, and writes the sight file the gate and the renderer
  * read.
  *
- * opencode differs from the other harnesses in four ways this file absorbs. It has no structured output, so the
- * prompt carries the schema and the record is the final text. It compacts a session itself as the session grows, so
+ * opencode differs from the other harnesses in four ways this file absorbs. It has no structured output, so a
+ * record asked for again is asked for in words. It compacts a session itself as the session grows, so
  * no compaction is asked for. `--session <id>` creates a session that does not exist, so a lost session is found by
  * exporting it first. And it keeps sessions in its database beside its sign-ins, so what a runner keeps between
  * reviews is the session's own export, which is text redaction can read, and never the database.
@@ -22,6 +22,8 @@ import {
   type RunArgs,
   type Runtime,
   type SessionRecord,
+  type Turn,
+  RECORD_AGAIN,
   collect,
   errorText,
   exited,
@@ -38,6 +40,7 @@ import {
   started,
   unlinkMissingOk,
   waitExit,
+  withRecord,
   writeJson,
 } from "./adapter.js";
 import { OPENCODE } from "../credentials.js";
@@ -89,22 +92,6 @@ export function answerInstruction(schema: string): string {
     "\n\nWhen you have finished, your final message is the review record and nothing else: one JSON object that " +
     `matches the JSON Schema in ${schema}. Write no other text and no code fence around it.\n`
   );
-}
-
-/** The record in a final text: the JSON object itself, or one inside a code fence. */
-export function recordFrom(text: string): Record<string, unknown> | null {
-  const trimmed = text.trim();
-  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(trimmed)?.[1];
-  for (const candidate of [trimmed, fenced]) {
-    if (candidate === undefined) continue;
-    try {
-      const value: unknown = JSON.parse(candidate);
-      if (isObject(value)) return value;
-    } catch {
-      continue;
-    }
-  }
-  return null;
 }
 
 function eventOf(line: string): Record<string, unknown> | undefined {
@@ -177,7 +164,8 @@ async function execReview(
   previous: SessionRecord | null,
   resume: boolean,
   rt: Runtime,
-): Promise<[number, boolean, number]> {
+  held = false,
+): Promise<Turn> {
   const command = ["run", "--standalone", "--format", "json", "--auto"];
   if (resume) command.push("--session", previous!.session_id);
   command.push(...args.agentArgs);
@@ -193,8 +181,7 @@ async function execReview(
   let failed = false;
   let calls = 0;
   let text = "";
-  // The message is read from standard input, with the schema it must answer in.
-  feedPrompt(child, prompt + answerInstruction(args.schema));
+  feedPrompt(child, held ? prompt + answerInstruction(args.schema) : prompt);
   try {
     const events = openSync(args.events, "a");
     try {
@@ -221,14 +208,10 @@ async function execReview(
     } finally {
       closeSync(events);
     }
-    const code = await exited(child);
-    const completed = code === 0 && !failed && text !== "";
-    if (text) {
-      const record = recordFrom(text);
-      // Not the record's shape: the renderer publishes it as undetermined.
-      if (record) writeJson(args.record, record);
-      else writeFileSync(args.record, text, "utf8");
-    }
+    // opencode can report an error and still exit 0. What it said before the error is no review.
+    const code = (await exited(child)) || (failed ? 1 : 0);
+    const completed = code === 0 && text !== "";
+    if (text) writeFileSync(args.record, text, "utf8");
     if (completed && current !== null) {
       (current as SessionRecord).head = args.head;
       writeJson(path, current);
@@ -246,6 +229,12 @@ async function execReview(
     }
     for (const stream of [child.stdin, child.stdout]) stream?.destroy();
   }
+}
+
+/** Review, and ask the same session for the record when its final message was not one. */
+async function reviewTurn(args: RunArgs, prompt: string, path: string, previous: SessionRecord | null, resume: boolean, rt: Runtime): Promise<Turn> {
+  const turn = await execReview(args, prompt, path, previous, resume, rt);
+  return withRecord(args.record, turn, () => execReview(args, RECORD_AGAIN, path, readSession(path), true, rt, true));
 }
 
 export async function run(args: RunArgs, rt: Runtime): Promise<number> {
@@ -281,14 +270,14 @@ export async function run(args: RunArgs, rt: Runtime): Promise<number> {
         previous = { ...previous!, session_id: held };
         const prompt = readFileSync(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code: number, completed: boolean;
-        [code, completed, calls] = await execReview(args, prompt, path, previous, true, rt);
+        [code, completed, calls] = await reviewTurn(args, prompt, path, previous, true, rt);
         if (code === 0 || completed) return code;
         session = "lost";
       }
     }
     const prompt = readFileSync(args.first, "utf8");
     let code: number;
-    [code, , calls] = await execReview(args, prompt, path, previous, false, rt);
+    [code, , calls] = await reviewTurn(args, prompt, path, previous, false, rt);
     return code;
   } catch (error) {
     if (!isOsError(error)) throw error;

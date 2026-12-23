@@ -21,7 +21,7 @@ function record(changes: Json = {}): Json {
 
 function finding(changes: Json = {}): Json {
   return {
-    id: "budget", state: "open", blocks: true, asked: "works", how: "demonstrated", path: "src/A.cs", start_line: null, line: 43,
+    id: "budget", state: "open", blocks: true, how: "demonstrated", path: "src/A.cs", start_line: null, line: 43,
     point: "The budget is exceeded.", body: "The caller cannot bound the read.", suggestion: "return budget;",
     proof: "Run the budget test.", rests_on: [], reply: null, ...changes,
   };
@@ -144,8 +144,6 @@ describe("RenderTests", () => {
   it("leads, multiline quote and optional blocks", () => {
     const cases: [Json, string][] = [
       [{}, "Point"],
-      [{ asked: "simple" }, "**Do you really need this?** Point"],
-      [{ asked: "root" }, "Point"],
       [{ point: "**Already bold.**" }, "**Already bold.**"],
       [{ blocks: false }, "Point"],
     ];
@@ -176,7 +174,7 @@ describe("RenderTests", () => {
     const result = plan({ decisions: [decision({ line: 99, options: [] })] });
     expect(result.comments).toEqual([]);
     expect(result.body).toContain("/src/A.cs#L99\n\n");
-    expect(result.body).toContain("Reply on this pull request with your answer.\n\n<!-- review:decision limit -->");
+    expect(result.body).toContain("Answer on this pull request, then comment `/review`.\n\n<!-- review:decision limit -->");
     expect(result.body).not.toContain("| Answer |");
   });
 
@@ -316,18 +314,25 @@ describe("RenderTests", () => {
     );
   });
 
-  it("basis fixed order, escaping, missing rows and not checked", () => {
+  it("basis in the reviewer's own order, escaping, and not checked", () => {
     const basis = [
-      { asked: "simple", result: "unknown", how: "unchecked", detail: " z|x\nnext " },
-      { asked: "works", result: "fail", how: "reasoned", detail: "Bad." },
+      { belief: "It may not\nhold.", how: "unchecked", detail: " z|x\nnext " },
+      { belief: "It holds.", how: "reasoned", detail: "Read." },
     ];
-    const { body } = plan({ basis, not_checked: ["one", "two"] });
+    const { body } = plan({ basis, not_checked: ["one", "two"], spidey_sense: ["odd"] });
     expect(body).toContain(
-      "| ❌ | Works | reasoned | Bad. |\n| ❔ | No more than it needs | unchecked | z\\|x<br>next |\n" +
-        "| ⚪ | Not checked | | one |\n| ⚪ | Not checked | | two |",
+      "| It may not<br>hold. | unchecked | z\\|x<br>next |\n| It holds. | reasoned | Read. |\n" +
+        "| ⚪ Not checked | | one |\n| ⚪ Not checked | | two |\n| 🕷️ Spidey sense | | odd |",
     );
-    expect(body).not.toContain("Delivers its intent");
-    expect(plan({ basis: [] }).body).not.toContain("| | Asked |");
+    expect(plan({ basis: [] }).body).not.toContain("| | Basis |");
+  });
+
+  it("the answer to whether we should have it opens the review, and is folded away when nothing holds the change", () => {
+    const answer = "I would take half of this.";
+    const held = plan({ answer, verdict: "request_changes", headline: "Split it.", findings: [finding({ path: null, line: null })] }).body;
+    expect(held.startsWith(`> [!WARNING]\n> **Changes requested.** Split it.\n\n${answer}\n\n`)).toBe(true);
+    const approved = plan({ answer }).body;
+    expect(approved.startsWith(`<details><summary>LGTM :shipit:</summary>\n\n${answer}\n\n`)).toBe(true);
   });
 
   it("proof labels and lesson", () => {
@@ -403,7 +408,7 @@ describe("RenderTests", () => {
         "> **Could not establish whether this change is correct.** The reviewer did not return a structured review. Its final message is below.",
       ]);
       expect(result.body, label).toContain("<details><summary>The reviewer's final message</summary>\n\n````\nraw ``` final\n````");
-      expect(result.body, label).not.toContain("| | Asked |");
+      expect(result.body, label).not.toContain("| | Basis |");
     }
   });
 
@@ -413,7 +418,7 @@ describe("RenderTests", () => {
       properties?: Record<string, Definition>;
       items?: Definition;
     }
-    const schema = JSON.parse(readFileSync(join(ROOT, "record.schema.json"), "utf8")) as Definition;
+    const schema = JSON.parse(readFileSync(join(ROOT, "kata", "record.schema.json"), "utf8")) as Definition;
     const full = record({
       findings: [finding()],
       decisions: [decision()],

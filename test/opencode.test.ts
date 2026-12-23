@@ -9,12 +9,11 @@ import { PassThrough } from "node:stream";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type Spawn, adapterMain, writeJson } from "../src/harness/adapter.js";
+import { RECORD_AGAIN, type Spawn, adapterMain, recordFrom, writeJson } from "../src/harness/adapter.js";
 import {
   answerInstruction,
   childEnvironment,
   createOpencodeAdapter,
-  recordFrom,
   sessionPath,
   transcriptPath,
 } from "../src/harness/opencode.js";
@@ -114,7 +113,7 @@ describe("opencode session", () => {
   let path: string;
   let first: string, again: string, record: string, events: string, sight: string;
   let messages: string[];
-  const schema = join(ROOT, "record.schema.json");
+  const schema = join(ROOT, "kata", "record.schema.json");
 
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), "opencode-session-"));
@@ -150,7 +149,7 @@ describe("opencode session", () => {
     const [child] = runner.processes;
     expect(child!.command).toEqual(["opencode", "run", "--standalone", "--format", "json", "--auto",
       "--model", "anthropic/claude-sonnet-5-5", "--agent", "build"]);
-    expect(child!.text).toBe("First review.\n" + answerInstruction(schema));
+    expect(child!.text).toBe("First review.\n");
     const env = child!.options.env as NodeJS.ProcessEnv;
     // opencode's own database, so a stored sign-in is seen.
     expect(env.OPENCODE_DB).toBeUndefined();
@@ -211,10 +210,10 @@ describe("opencode session", () => {
     expect(read(sight)).toEqual({ session: "fresh", last_head: "old-head", repoql_calls: 0 });
   });
 
-  it("keeps an answer that is not a record as text, and does not advance the head on an error", async () => {
+  it("a turn that ended in an error fails, whatever it said first and whatever opencode exits with", async () => {
     writeFileSync(record, "stale");
     const runner = new FakeOpencode([{ code: 0, events: [text("ses_new", "I could not finish."), line("error", "ses_new", { error: {} })] }]);
-    expect(await runSession(runner)).toBe(0);
+    expect(await runSession(runner)).toBe(1);
     expect(readFileSync(record, "utf8")).toBe("I could not finish.");
     expect(read(path)).toEqual({ session_id: "ses_new", head: null });
   });
@@ -260,11 +259,34 @@ describe("opencode session", () => {
     expect(existsSync(transcriptPath("O/R", 3, environ))).toBe(false);
   });
 
+  it("asks again in words for a record it was not given, since it cannot be held to a schema", async () => {
+    const vague = { events: [line("step_start", "ses_new"), text("ses_new", "Looks fine."), line("step_finish", "ses_new")] };
+    const runner = new FakeOpencode([vague, turn("ses_new"), kept]);
+    expect(await runSession(runner)).toBe(0);
+    expect(read(record)).toEqual(RECORD);
+    expect(runner.processes[1]!.command).toContain("--session");
+    expect(runner.processes[1]!.text).toBe(RECORD_AGAIN + answerInstruction(schema));
+  });
+
+  it("a review that was cut short is not asked for a record, and a retry that was cut short is not taken", async () => {
+    const cut = (...said: Event[]) => ({ events: [line("step_start", "ses_new"), ...said, line("error", "ses_new")] });
+    const interrupted = new FakeOpencode([cut(text("ses_new", "I could not finish.")), kept, turn("ses_new")]);
+    await runSession(interrupted);
+    expect(readFileSync(record, "utf8")).toBe("I could not finish.");
+    expect(interrupted.processes.filter((child) => child.command[1] === "run")).toHaveLength(1);
+
+    rmSync(path, { force: true });
+    const vague = { events: [line("step_start", "ses_new"), text("ses_new", "Looks fine."), line("step_finish", "ses_new")] };
+    await runSession(new FakeOpencode([vague, cut(text("ses_new", JSON.stringify(RECORD))), kept]));
+    expect(readFileSync(record, "utf8")).toBe("Looks fine.");
+  });
+
   it("reads a record inside a code fence, and nothing that is not an object", () => {
     expect(recordFrom('```json\n{"verdict": "approve"}\n```')).toEqual({ verdict: "approve" });
     expect(recordFrom('  {"verdict": "approve"}\n')).toEqual({ verdict: "approve" });
     expect(recordFrom("[1, 2]")).toBeNull();
     expect(recordFrom("Here it is: {}")).toBeNull();
+    expect(recordFrom('Here it is:\n```json\n{"verdict": "approve"}\n```')).toEqual({ verdict: "approve" });
   });
 
   it("ignores a session id that is not an id", async () => {
