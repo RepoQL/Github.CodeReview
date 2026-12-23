@@ -131,7 +131,7 @@ An adapter takes four commands.
 | Command | Must |
 |---------|------|
 | `prepare` | Install the agent if it is missing. Exit non-zero with an actionable message when it has no credential |
-| `state-dirs` | Print, one per line, the directories that must survive between runs for a session to continue |
+| `state-dirs` | Print, one per line, the directories that must survive between runs for a session to continue. With `session-store: artifact` everything in them is uploaded, so name directories that hold the reviewer's sessions and nothing else |
 | `run` | Run one review turn, described below |
 | `archive --repo O/R --pr N` | Forget the pull request's session |
 
@@ -216,10 +216,12 @@ With `changed-files-only`, coverage answers for the changed files alone. A large
 
 ## Limits
 
+- **The review job's word is not enough to publish on.** It runs the change's code, so `publish` posts only to the pull request the run is about, and only a review made of it. The agent runs without the files and tokens that let a process set the step's outputs or upload in the job's name.
 - **Pull requests from forks are not reviewed.** The reviewer runs the change's code with the job's credentials.
 - **The reviewer's approval is a real GitHub approval,** posted by `github-actions[bot]`, unless `publish` has `approve: false`. When GitHub refuses it, as it does where Actions may not approve, the review is posted as a comment instead. Nothing merges on it unless your ruleset says so. Require the `review/verdict` status if you want the reviewer's verdict to gate merging.
 - **The RepoQL index lives in the Actions cache,** which holds 10 GB per repository and is scoped to the ref a run started on. A review started by a comment or a reply runs on the default branch, so it can only restore an index saved there, and may index cold.
-- **A session artifact is readable by anyone who can read the repository's runs.** It is scrubbed of the agent, rql and GitHub credentials and of anything in `redact`, but it holds the code and output the reviewer saw.
+- **On a public repository, the reviewer is not shown comments by people without write access.** It runs commands while it holds the job's credentials, so a passer-by must not be able to give it a task. It is told that a comment was left out. Write access is what GitHub says it is at the time of the review: a member or a collaborator who may only read is left out too.
+- **A session artifact is readable by anyone who can read the repository's runs.** It holds this pull request's session and no other, and only a session saved by this repository's own runs is ever restored. It is scrubbed of the agent, rql and GitHub credentials and of anything in `redact`, but it holds the code and output the reviewer saw.
 - **Importing a private repository fails,** because the job's token reads only this repository and public ones. The reviewer lists what it could not check.
 
 ## License

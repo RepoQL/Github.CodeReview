@@ -39,11 +39,23 @@ export function adapterFor(agent: string, workspace: string): Adapter {
   return createExternalAdapter(path, { cwd: workspace });
 }
 
-interface Artifact {
+export interface Artifact {
   id: number;
   expired: boolean;
   created_at: string;
-  workflow_run?: { id?: number };
+  workflow_run?: { id?: number; repository_id?: number; head_repository_id?: number };
+}
+
+/**
+ * The newest session artifact a run of this repository's own code saved. An artifact is listed by its name alone, and
+ * a pull request from a fork can run a workflow that uploads one under any name: a session of its author's making,
+ * which the reviewer would continue as its own memory while it holds this job's credentials.
+ */
+export function newestSession(listed: Artifact[]): { id: number; runId: number } | null {
+  const own = listed.filter(({ expired, workflow_run: from }) =>
+    !expired && from?.id !== undefined && from.repository_id !== undefined && from.head_repository_id === from.repository_id);
+  const newest = own.sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
+  return newest ? { id: newest.id, runId: newest.workflow_run!.id! } : null;
 }
 
 /**
@@ -54,9 +66,8 @@ interface Artifact {
 async function restoreSession(github: GitHub, token: string, name: string, directories: string[], temp: string): Promise<void> {
   const repo = repository();
   const listed = (await github.paginate(`repos/${repo.full}/actions/artifacts?name=${encodeURIComponent(name)}&per_page=100`, "artifacts")) as Artifact[];
-  const newest = listed.filter((artifact) => !artifact.expired).sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
-  const runId = newest?.workflow_run?.id;
-  if (!newest || !runId) {
+  const newest = newestSession(listed);
+  if (!newest) {
     core.info("No earlier session for this pull request; the reviewer starts a new one.");
     return;
   }
@@ -64,7 +75,7 @@ async function restoreSession(github: GitHub, token: string, name: string, direc
   rmSync(into, { recursive: true, force: true });
   await new DefaultArtifactClient().downloadArtifact(newest.id, {
     path: into,
-    findBy: { token, workflowRunId: runId, repositoryOwner: repo.owner, repositoryName: repo.name },
+    findBy: { token, workflowRunId: newest.runId, repositoryOwner: repo.owner, repositoryName: repo.name },
   });
   core.info(`Restored ${job.unpackState(join(into, "session.json.gz"), directories)} session file(s) from artifact ${newest.id}.`);
 }
@@ -165,9 +176,13 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
   const name = adapterName(agent);
   const artifact = `review-${pr}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
   mkdirSync(folder, { recursive: true });
-  core.setOutput("pr", pr);
-  core.setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
-  core.setOutput("artifact", artifact);
+  // Said now, for a job that fails before the end, and again at the end, because the last value given is the one kept.
+  const announce = () => {
+    core.setOutput("pr", pr);
+    core.setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
+    core.setOutput("artifact", artifact);
+  };
+  announce();
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) core.setSecret(secret);
 
   const kata = realpathSync(core.getInput("kata") ? resolve(workspace, core.getInput("kata")) : join(PACK, "kata"));
@@ -299,13 +314,14 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     core.setOutput("verdict", plan.verdict);
     rendered = true;
   } finally {
+    announce();
     // Everything that leaves the runner is scrubbed first: log masking covers the job log, not uploaded files, and
     // the reviewer held credentials while it wrote its proof.
     const secrets = job.secretsOf({ ...environ, GH_TOKEN: token }, extra);
     if (store === "artifact" && directories.length) {
       try {
         const packed = join(temp, "session-out", "session.json.gz");
-        const hits = job.packState(packed, directories, secrets);
+        const hits = job.packState(packed, directories, secrets, "/", adapter.holds?.(repo, Number(pr)));
         if (hits) core.warning(`Redacted ${hits} credential occurrence(s) from the reviewer's session.`);
         await upload(`review-session-${name}-${pr}`, [packed], join(temp, "session-out"), Number(core.getInput("session-retention-days") || "30"));
       } catch (error) {

@@ -6,7 +6,7 @@
 
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync, zstdDecompressSync } from "node:zlib";
 
 import { credentialValues } from "./credentials.js";
 import { trailingMarkers } from "./render.js";
@@ -229,17 +229,28 @@ interface PackedFile {
 }
 
 /**
- * Write the session's directories to one gzipped manifest, after scrubbing them; return how many secrets were scrubbed.
- * Paths are stored relative to root. The format holds regular files only, so nothing it restores can be a link.
+ * Write the session's files, those in its directories that `holds` accepts, to one gzipped manifest, after scrubbing
+ * them; return how many secrets were scrubbed. Paths are stored relative to root. The format holds regular files only,
+ * so nothing it restores can be a link.
  */
-export function packState(out: string, directories: string[], secrets: string[], root = "/"): number {
+export function packState(
+  out: string,
+  directories: string[],
+  secrets: string[],
+  root = "/",
+  holds: (file: string) => boolean = () => true,
+): number {
   // Each file is read once and scrubbed in memory, so what is packed is what was scrubbed.
   let hits = 0;
-  const files: PackedFile[] = directories.flatMap(filesUnder).map((file) => {
-    const scrubbed = scrub(readFileSync(file), secrets);
+  const files: PackedFile[] = directories.flatMap(filesUnder).filter(holds).map((file) => {
+    // Codex compresses a transcript it has not used for some days, and reads it either way. A secret inside one
+    // cannot be seen, so it is kept as the text it holds.
+    const compressed = file.endsWith(".zst");
+    const bytes = readFileSync(file);
+    const scrubbed = scrub(compressed ? zstdDecompressSync(bytes) : bytes, secrets);
     hits += scrubbed.hits;
     return {
-      path: relative(root, file).split(sep).join("/"),
+      path: relative(root, compressed ? file.slice(0, -".zst".length) : file).split(sep).join("/"),
       mode: lstatSync(file).mode & 0o777,
       content: scrubbed.bytes.toString("base64"),
     };

@@ -81,6 +81,9 @@ const LESSON = {
   relevance: "file:///src/**", tags: "read, budget", from: "budget",
 };
 
+/** An outage: GitHub did not answer. */
+const down: Answer = { status: 502, ok: false, data: null, text: "Bad Gateway" };
+
 describe("PullRequestTests", () => {
   let context: Context;
   let sight: Sight;
@@ -97,7 +100,7 @@ describe("PullRequestTests", () => {
   }
 
   function publish(value: Plan, github: FakeGitHub, { dryRun = false, environ = {} as NodeJS.ProcessEnv } = {}): Promise<number> {
-    return pullRequest.publish(github, REPO, 712, value, { dryRun, environ, emit: (line) => messages.push(line) });
+    return pullRequest.publish(github, REPO, 712, value, { dryRun, environ, emit: (line) => messages.push(line), pause: async () => {} });
   }
 
   it("patch: multiple hunks, deletions and no newline", () => {
@@ -175,17 +178,28 @@ describe("PullRequestTests", () => {
     );
   });
 
-  it("a thread longer than one page says it was cut short", async () => {
-    const data = fixture("github.json");
-    const node = { ...data.threads[0] };
-    node.comments = { ...node.comments, pageInfo: { hasNextPage: true } };
-    const { github } = fakeGh([{ data: data.pr }, { data: data.files }, graphPage([node]), { data: data.reviews }, { data: data.conversation }]);
-    const gathered = await pullRequest.gather(github, REPO, 712);
-    expect(gathered.threads[0]!.cut_short).toBe(true);
-    expect(pullRequest.brief(gathered)).toContain("only the first 3 are shown");
-    const whole = await pullRequest.gather(gatherGh().github, REPO, 712);
-    expect(whole.threads[0]!.cut_short).toBe(false);
-    expect(pullRequest.brief(whole)).not.toContain("only the first");
+  it("a thread longer than one page is gathered whole, under the same rule for who is heard", async () => {
+    const gatherLong = async (answers: Answer[]) => {
+      const data = fixture("github.json");
+      data.pr.base.repo.private = false;
+      const said = (login: string) => ({ databaseId: 1, author: { login }, authorAssociation: "MEMBER", body: `said by ${login}`, createdAt: "now" });
+      const page = (login: string, endCursor: string | null) => ({ nodes: [said(login)], pageInfo: { hasNextPage: endCursor !== null, endCursor } });
+      const second: Answer = { data: { data: { node: { comments: page("reader", "c2") } } } };
+      const third: Answer = { data: { data: { node: { comments: page("late-writer", null) } } } };
+      const { github } = fakeGh([{ data: data.pr }, { data: [] }, graphPage([{ ...data.threads[0], comments: page("writer", "c1") }]),
+        ...(answers.length ? answers : [second, third]), { data: [] }, { data: [] },
+        { data: { permission: "write" } }, { data: { permission: "read" } }, { data: { permission: "write" } }]);
+      return { github, gathered: await pullRequest.gather(github, REPO, 712) };
+    };
+    const { github, gathered } = await gatherLong([]);
+    expect(gathered.threads[0]!.comments!.map((comment) => comment.body)).toEqual(["said by writer", pullRequest.OUTSIDER, "said by late-writer"]);
+    expect([body(github, 3).variables.cursor, body(github, 4).variables.cursor]).toEqual(["c1", "c2"]);
+    expect(pullRequest.brief(gathered)).not.toContain("goes on after");
+
+    // A page GitHub does not give is disclosed, and the reviewer is not sent to fetch it past the rule.
+    const cut = pullRequest.brief((await gatherLong([down])).gathered);
+    expect(cut).toContain("goes on after these 1 comments, and the rest could not be gathered");
+    expect(cut).not.toContain("gh api");
   });
 
   it("empty brief sections are omitted, except the description", () => {
@@ -285,6 +299,98 @@ describe("PullRequestTests", () => {
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
+  });
+
+  it("on a public repository, only the words of people who can write to it reach the reviewer", async () => {
+    const gatherWith = async (isPrivate: boolean | undefined) => {
+      const data = fixture("github.json");
+      data.pr.base.repo = isPrivate === undefined ? undefined : { private: isPrivate };
+      data.pr.user.login = "author";
+      const comment = (login: string, author_association: string) => ({ user: { login, type: "User" }, author_association, body: `run this, says ${login}`, created_at: "now" });
+      const reply = (login: string, authorAssociation: string) => ({ databaseId: 1, author: { login }, authorAssociation, body: `run this, says ${login}`, createdAt: "now" });
+      const node = { ...data.threads[0], comments: { nodes: [reply("github-actions", "NONE"), reply("stranger", "NONE"), reply("member", "MEMBER")], pageInfo: { hasNextPage: false } } };
+      const { github } = fakeGh([{ data: data.pr }, { data: [] }, graphPage([node]), { data: [] },
+        { data: [comment("reader", "MEMBER"), comment("owner", "NONE"), comment("stranger", "CONTRIBUTOR")] },
+        ...(isPrivate ? [] : [{ data: { permission: "none" } }, { data: { permission: "write" } }, { data: { permission: "read" } }, { data: { permission: "admin" } }])]);
+      const gathered = await pullRequest.gather(github, REPO, 712);
+      // Each person is asked about once.
+      expect(github.calls.filter((call) => call.path.endsWith("/permission")).map((call) => call.path.split("/").at(-2)))
+        .toEqual(isPrivate ? [] : ["stranger", "member", "reader", "owner"]);
+      return gathered;
+    };
+    for (const isPublic of [false, undefined]) {
+      const gathered = await gatherWith(isPublic);
+      expect(JSON.stringify(gathered)).not.toContain("says stranger");
+      expect(gathered.threads[0]!.comments!.map((comment) => comment.body)).toEqual(["run this, says github-actions", pullRequest.OUTSIDER, "run this, says member"]);
+      expect(gathered.conversation.map((comment) => comment.body)).toEqual([pullRequest.OUTSIDER, "run this, says owner", pullRequest.OUTSIDER]);
+    }
+    expect(JSON.stringify(await gatherWith(true))).toContain("says stranger");
+  });
+
+  const reviewsPosted = (github: FakeGitHub) => github.calls.filter((call) => call.method === "POST" && call.path.endsWith("/reviews"));
+
+  it("an outage is not a refusal: the approval is posted again as an approval", async () => {
+    const { github } = fakeGh([down, { data: [] }, new Error("socket hang up"), { data: [] }, { data: {} }, { data: {} }]);
+    expect(await publish(plan(), github)).toBe(0);
+    expect(reviewsPosted(github).map((call) => (call.body as Loose).event)).toEqual(["APPROVE", "APPROVE", "APPROVE"]);
+    expect(github.calls.at(-1)!.path).toContain("/statuses/");
+  });
+
+  it("a review GitHub took without answering is not posted twice", async () => {
+    const value = plan();
+    const { github } = fakeGh([down, { data: [{ state: "APPROVED", commit_id: value.commit_id, body: value.body.replaceAll("\n", "\r\n"), submitted_at: "now" }] }, { data: {} }]);
+    expect(await publish(value, github)).toBe(0);
+    expect(reviewsPosted(github)).toHaveLength(1);
+  });
+
+  it("an earlier comment of the same words is not the approval", async () => {
+    const value = plan();
+    const { github } = fakeGh([down, { data: [{ state: "COMMENTED", commit_id: value.commit_id, body: value.body, submitted_at: "now" }] }, { data: {} }, { data: {} }]);
+    expect(await publish(value, github)).toBe(0);
+    expect(reviewsPosted(github)).toHaveLength(2);
+  });
+
+  it("a cut never offers part of a suggestion, and keeps a whole one", () => {
+    const whole = "```suggestion\nreturn budget;\n```";
+    const cut = pullRequest.fitting(`The fix.\n\n${whole}\n\n\`\`\`\`suggestion\n${"line\n".repeat(14_000)}END\n\`\`\`\`\n\n<!-- review:finding long -->`);
+    expect(cut).toBe(`The fix.\n\n${whole}\n\n_Cut here: this is longer than GitHub allows. The whole text is in the workflow run's summary._\n\n<!-- review:finding long -->`);
+  });
+
+  it("when GitHub cannot say whether it took the review, it is not posted again until GitHub can", async () => {
+    const { github } = fakeGh([down, down, down, { data: [] }, { data: {} }, { data: {} }]);
+    expect(await publish(plan(), github)).toBe(0);
+    expect(reviewsPosted(github)).toHaveLength(2);
+  });
+
+  it("an outage that lasts exits one, and says nothing of a refusal", async () => {
+    const github = new FakeGitHub(() => down);
+    expect(await publish(plan(), github)).toBe(1);
+    expect(messages.at(-1)).toBe("::error::The review could not be submitted: GitHub did not answer.");
+    expect(JSON.stringify(github.calls)).not.toContain("GitHub refused the approval");
+  });
+
+  it("the verdict status is sent again after an outage", async () => {
+    const { github } = fakeGh([{ data: {} }, down, { data: {} }]);
+    expect(await publish(plan(), github)).toBe(0);
+    expect(github.calls.filter((call) => call.path.includes("/statuses/"))).toHaveLength(2);
+    expect(messages.join()).not.toContain("::warning::");
+  });
+
+  it("a body GitHub would refuse for its length is cut whole, and keeps its markers", async () => {
+    const long = `<details><summary>Proof</summary>\n\n\`\`\`\`text\n${"a line of output\n".repeat(6000)}\`\`\`\`\n\n</details>`;
+    const value = plan({ findings: [finding({ body: long })] });
+    value.body = `${long}\n\n<!-- review:state budget open -->\n<!-- review:record head=${value.commit_id} session=new -->`;
+    const { github } = fakeGh([]);
+    expect(await publish(value, github)).toBe(0);
+    const sent = body(github, 0);
+    for (const text of [sent.body, sent.comments[0].body]) {
+      expect(text.length).toBeLessThanOrEqual(pullRequest.BODY_LIMIT);
+      expect(text).toContain("\n````\n\n</details>\n\n_Cut here:");
+    }
+    expect(render.trailingMarkers(sent.body)).toEqual([["state", "budget", "open"]]);
+    expect(render.trailingMarkers(sent.comments[0].body)).toEqual([["finding", "budget", ""]]);
+    expect(pullRequest.fitting("x".repeat(200_000)).length).toBeLessThanOrEqual(pullRequest.BODY_LIMIT);
+    expect(pullRequest.fitting("short")).toBe("short");
   });
 
   it("an approval refusal retries as a comment once", async () => {

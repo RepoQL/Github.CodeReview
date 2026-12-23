@@ -2,7 +2,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { read } from "./github-client.js";
+import { RETRY_PAUSES_MS, isTransient, read, sleep } from "./github-client.js";
 import type { GitHub } from "./github-client.js";
 import type { Io } from "./io.js";
 import { TRAILER, WHITESPACE, placeLabel, rstrip, strip, trailingMarkers } from "./render.js";
@@ -17,9 +17,23 @@ query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
           id isResolved resolvedBy { login } path line originalLine
           comments(first: 100) {
             nodes { databaseId author { login } authorAssociation body createdAt }
-            pageInfo { hasNextPage }
+            pageInfo { hasNextPage endCursor }
           }
         }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+`;
+
+/** The comments of one thread after a cursor. */
+export const COMMENTS_QUERY = `
+query($id: ID!, $cursor: String) {
+  node(id: $id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $cursor) {
+        nodes { databaseId author { login } authorAssociation body createdAt }
         pageInfo { hasNextPage endCursor }
       }
     }
@@ -42,7 +56,7 @@ export interface ThreadNode {
       body: string;
       createdAt: string;
     }[];
-    pageInfo?: { hasNextPage?: boolean } | null;
+    pageInfo?: { hasNextPage?: boolean; endCursor?: string | null } | null;
   };
 }
 
@@ -77,7 +91,7 @@ interface Pull {
   body?: string | null;
   html_url: string;
   user: { login: string };
-  base: { ref: string; sha: string };
+  base: { ref: string; sha: string; repo?: { private?: boolean } | null };
   head: { sha: string };
 }
 
@@ -166,8 +180,7 @@ export function threadContext(node: ThreadNode, reviewerLogin: string): Thread {
     kind,
     id: name,
     states,
-    // Only the first hundred comments of a thread are gathered. A longer one says so,
-    // so the reviewer reads the rest itself.
+    // Comments GitHub did not give when they were gathered.
     cut_short: Boolean(field(node.comments.pageInfo, "hasNextPage", null)),
     root_comment_id: comments.length ? node.comments.nodes[0]!.databaseId : null,
     comments,
@@ -180,6 +193,50 @@ function origin(url: string): string {
   const rest = match ? match[2]! : cleaned;
   const netloc = rest.startsWith("//") ? /^\/\/([^/?#]*)/.exec(rest)![1]! : "";
   return `${match ? match[1]!.toLowerCase() : ""}://${netloc}`;
+}
+
+/**
+ * The people among `logins` who may write to the repository now. A comment's author association does not say: a member
+ * or a collaborator may only read. Someone GitHub gives no answer for is not counted.
+ */
+async function writersAmong(github: GitHub, repo: string, logins: Iterable<string | null>): Promise<Set<string>> {
+  const writers = new Set<string>();
+  for (const login of new Set(logins)) {
+    if (!login) continue;
+    try {
+      const response = await github.request("GET", `repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`);
+      const permission = response.ok ? field(response.data, "permission", null) : null;
+      if (permission === "admin" || permission === "write") writers.add(login);
+    } catch {
+      // Not established, so not counted.
+    }
+  }
+  return writers;
+}
+
+/**
+ * What stands in for a comment by someone the repository has given no access. Anyone can comment on a public
+ * repository, and the reviewer runs commands with this job's credentials: words it reads as part of its task must come
+ * from people who could change the code anyway.
+ */
+export const OUTSIDER = "_(Not shown to the reviewer: written by someone without write access to this public repository.)_";
+
+/** The thread with every page of its comments. A page GitHub does not give leaves the thread marked as going on. */
+async function wholeThread(github: GitHub, node: ThreadNode): Promise<ThreadNode> {
+  const nodes = [...node.comments.nodes];
+  let pageInfo = node.comments.pageInfo;
+  while (pageInfo?.hasNextPage && pageInfo.endCursor) {
+    try {
+      const data = (await read(github, "graphql", { query: COMMENTS_QUERY, variables: { id: node.id, cursor: pageInfo.endCursor } })) as {
+        data: { node: Pick<ThreadNode, "comments"> };
+      };
+      nodes.push(...data.data.node.comments.nodes);
+      pageInfo = data.data.node.comments.pageInfo;
+    } catch {
+      break;
+    }
+  }
+  return { ...node, comments: { nodes, ...(pageInfo ? { pageInfo } : {}) } };
 }
 
 export async function gather(github: GitHub, repo: string, number: number, reviewerLogin = "github-actions[bot]"): Promise<PullRequestContext> {
@@ -196,12 +253,20 @@ export async function gather(github: GitHub, repo: string, number: number, revie
       variables: { owner, name, number, cursor },
     })) as ThreadPage;
     const page = data.data.repository.pullRequest.reviewThreads;
-    threads.push(...page.nodes.map((node) => threadContext(node, reviewerLogin)));
+    for (const node of page.nodes) threads.push(threadContext(await wholeThread(github, node), reviewerLogin));
     if (!page.pageInfo.hasNextPage) break;
     cursor = page.pageInfo.endCursor;
   }
   const reviews = (await github.paginate(`repos/${repo}/pulls/${number}/reviews`)) as ReviewRow[];
   const conversation = (await github.paginate(`repos/${repo}/issues/${number}/comments`)) as IssueComment[];
+  // Only people the repository lets in can comment on a private one.
+  const everyone = pr.base.repo?.private === true;
+  const people = [
+    ...threads.flatMap((thread) => (thread.comments ?? []).filter((comment) => !comment.is_reviewer).map((comment) => comment.author)),
+    ...conversation.map((comment) => comment.user).filter((user) => field(user, "type", null) !== "Bot").map((user) => user?.login ?? null),
+  ];
+  const writers = everyone ? new Set<string>() : await writersAmong(github, repo, people);
+  const trusted = (author: string | null) => everyone || (author !== null && writers.has(author));
   // The reviewer's login is shared with other automation, so only the publisher's marker names a lesson comment.
   const lessons = conversation
     .filter(
@@ -221,7 +286,11 @@ export async function gather(github: GitHub, repo: string, number: number, revie
     base_sha: pr.base.sha,
     head_sha: pr.head.sha,
     shown: Object.fromEntries(files.map((file) => [file.filename, shownLines(field(file, "patch", null) as string | null)])),
-    threads,
+    threads: threads.map((thread) => ({
+      ...thread,
+      comments: (thread.comments ?? []).map((comment) =>
+        comment.is_reviewer || trusted(comment.author) ? comment : { ...comment, body: OUTSIDER }),
+    })),
     reviews: reviews
       .filter((review) => isReviewer(field(review.user, "login", null), reviewerLogin) && strip(review.body || ""))
       .map((review) => ({ state: review.state, head: review.commit_id, body: review.body as string, submitted_at: review.submitted_at })),
@@ -231,7 +300,7 @@ export async function gather(github: GitHub, repo: string, number: number, revie
       .map((comment) => ({
         author: field(comment.user, "login", "") as string | null,
         association: comment.author_association,
-        body: comment.body as string,
+        body: trusted(field(comment.user, "login", "") as string | null) ? (comment.body as string) : OUTSIDER,
         created_at: comment.created_at,
       })),
   };
@@ -262,8 +331,8 @@ export function brief(context: PullRequestContext): string {
       if (thread.cut_short) {
         const count = (thread.comments ?? []).length;
         parts.push(
-          `_This thread has more than ${count} comments and only the first ` +
-            `${count} are shown. Read the rest with \`gh api graphql\` before you judge it._`,
+          `_This thread goes on after these ${count} comments, and the rest could not be gathered. ` +
+            "List it under what you did not check._",
         );
       }
     }
@@ -296,6 +365,51 @@ const SUGGESTION_FENCE = new RegExp(`(?<=^|\\n)(\`{3,})suggestion[${WHITESPACE.r
 
 export function plainSuggestions(body: string): string {
   return body.replace(SUGGESTION_FENCE, "$1");
+}
+
+/** GitHub refuses a review or comment body over 65,536 characters, and with it the whole review. */
+export const BODY_LIMIT = 65_000;
+
+/**
+ * The text without a suggestion the cut runs through, which would offer part of a fix as the whole, and with the code
+ * fence and the folds the cut leaves open closed, so what follows it renders.
+ */
+function closed(text: string): string {
+  let ticks = "";
+  let suggestion = -1;
+  let at = 0;
+  let folds = 0;
+  for (const line of text.split("\n")) {
+    const run = /^ {0,3}(`{3,})(.*)$/.exec(line);
+    if (ticks) {
+      if (run && run[1]!.length >= ticks.length && !run[2]!.trim()) {
+        ticks = "";
+        suggestion = -1;
+      }
+    } else if (run && !run[2]!.includes("`")) {
+      ticks = run[1]!;
+      if (run[2]!.trim() === "suggestion") suggestion = at;
+    } else {
+      folds += (line.match(/<details>/g) ?? []).length - (line.match(/<\/details>/g) ?? []).length;
+    }
+    at += line.length + 1;
+  }
+  if (suggestion >= 0) return closed(rstrip(text.slice(0, suggestion)));
+  return [text, ticks, ...Array<string>(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
+}
+
+/** A body GitHub will take: one that is too long is cut at a line, says so, and keeps the markers that end it. */
+export function fitting(body: string, limit = BODY_LIMIT): string {
+  if (body.length <= limit) return body;
+  const text = rstrip(body) + "\n";
+  const trailer = strip(TRAILER.exec(text)?.[0] ?? "");
+  const note = "_Cut here: this is longer than GitHub allows. The whole text is in the workflow run's summary._";
+  // Room for the note, the markers, and what closes the cut.
+  const room = Math.max(0, limit - trailer.length - note.length - 500);
+  const whole = text.slice(0, text.length - (TRAILER.exec(text)?.[0].length ?? 0));
+  const line = whole.lastIndexOf("\n", room);
+  const head = whole.slice(0, line > room / 2 ? line : room);
+  return [closed(head), note, trailer].filter(Boolean).join("\n\n");
 }
 
 export interface ReviewPayload {
@@ -356,13 +470,25 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** A write GitHub answered with a failure, or never answered. */
+class SendError extends Error {
+  constructor(text: string, readonly transient: boolean) {
+    super(text);
+  }
+}
+
 async function send(github: GitHub, method: string, path: string, payload: unknown, dryRun: boolean, emit: (line: string) => void): Promise<boolean> {
   if (dryRun) {
     emit(dumps({ method, path, payload }, false));
     return true;
   }
-  const response = await github.request(method, path, payload);
-  if (!response.ok) throw new Error(response.text);
+  let response;
+  try {
+    response = await github.request(method, path, payload);
+  } catch (error) {
+    throw new SendError(message(error), true);
+  }
+  if (!response.ok) throw new SendError(response.text || `GitHub answered ${response.status}`, isTransient(response));
   if (path === "graphql" && strip(response.text)) {
     const data = JSON.parse(response.text) as unknown;
     const errors = field(data, "errors", null);
@@ -371,10 +497,72 @@ async function send(github: GitHub, method: string, path: string, payload: unkno
   return true;
 }
 
+/** Do a write that says the same thing however often it is sent, again while GitHub cannot answer. */
+async function repeated(write: () => Promise<unknown>, pause: (milliseconds: number) => Promise<unknown>): Promise<void> {
+  for (const wait of RETRY_PAUSES_MS) {
+    try {
+      await write();
+      return;
+    } catch (error) {
+      if (!(error instanceof SendError && error.transient)) throw error;
+    }
+    await pause(wait);
+  }
+  await write();
+}
+
+/** The state GitHub gives a review posted with each event. */
+const POSTED_STATE: Record<string, string> = { APPROVE: "APPROVED", REQUEST_CHANGES: "CHANGES_REQUESTED", COMMENT: "COMMENTED" };
+
+/**
+ * Whether this review is on the pull request already, or null when GitHub cannot say. Its body names the run that made
+ * it, so the same words, verdict and commit are this review; an earlier comment of the same words is not an approval.
+ */
+async function isPosted(github: GitHub, path: string, payload: ReviewPayload): Promise<boolean | null> {
+  const same = (text: string | null | undefined) => strip((text || "").replaceAll("\r\n", "\n"));
+  try {
+    const reviews = (await github.paginate(`${path}?per_page=100`)) as ReviewRow[];
+    return reviews.some((review) => review.commit_id === payload.commit_id && review.state === POSTED_STATE[payload.event] && same(review.body) === same(payload.body));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Post the review. A request GitHub did not answer may have been carried out, and posting again would review twice, so
+ * the pull request is read before each further attempt. A refusal is thrown for the caller to act on.
+ */
+async function postReview(
+  github: GitHub, path: string, payload: ReviewPayload, dryRun: boolean, emit: (line: string) => void,
+  pause: (milliseconds: number) => Promise<unknown>,
+): Promise<void> {
+  let unanswered: SendError | null = null;
+  for (const wait of [0, ...RETRY_PAUSES_MS]) {
+    if (unanswered) {
+      emit(`::warning::GitHub did not answer when the review was posted; trying again. ${unanswered.message.slice(0, 200)}`);
+      await pause(wait);
+      const posted = await isPosted(github, path, payload);
+      if (posted) return;
+      if (posted === null) continue;
+    }
+    try {
+      await send(github, "POST", path, payload, dryRun, emit);
+      return;
+    } catch (error) {
+      if (!(error instanceof SendError && error.transient)) throw error;
+      unanswered = error;
+    }
+  }
+  if (await isPosted(github, path, payload)) return;
+  throw unanswered!;
+}
+
 export interface PublishOptions {
   dryRun?: boolean;
   environ?: NodeJS.ProcessEnv;
   emit?: (line: string) => void;
+  /** Waits between attempts; a test gives one that does not. */
+  pause?: (milliseconds: number) => Promise<unknown>;
 }
 
 export async function publish(
@@ -382,17 +570,27 @@ export async function publish(
   repo: string,
   number: number,
   plan: Plan,
-  { dryRun = false, environ = process.env, emit = console.log }: PublishOptions = {},
+  { dryRun = false, environ = process.env, emit = console.log, pause = sleep }: PublishOptions = {},
 ): Promise<number> {
   const payload: ReviewPayload = { commit_id: plan.commit_id, event: plan.event, body: plan.body, comments: plan.comments };
+  // Every body goes out at a length GitHub takes.
+  const fitted = (): ReviewPayload => ({
+    ...payload, body: fitting(payload.body), comments: payload.comments.map((comment) => ({ ...comment, body: fitting(comment.body) })),
+  });
   const path = `repos/${repo}/pulls/${number}/reviews`;
   let approvalFallback = false;
   let inlineFallback = false;
   while (true) {
     try {
-      await send(github, "POST", path, payload, dryRun, emit);
+      await postReview(github, path, fitted(), dryRun, emit, pause);
       break;
     } catch (error) {
+      // Only a refusal is answered by asking for less: a GitHub that is down would refuse that too.
+      if (error instanceof SendError && error.transient) {
+        emit(message(error));
+        emit("::error::The review could not be submitted: GitHub did not answer.");
+        return 1;
+      }
       if (payload.event === "APPROVE" && !approvalFallback) {
         approvalFallback = true;
         payload.event = "COMMENT";
@@ -409,7 +607,7 @@ export async function publish(
   }
   if (plan.lessons) {
     try {
-      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: plan.lessons }, dryRun, emit);
+      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: fitting(plan.lessons) }, dryRun, emit);
     } catch (error) {
       emit(`::warning::Could not publish the proposed concepts: ${message(error)}`);
     }
@@ -418,18 +616,18 @@ export async function publish(
   for (const reply of plan.replies) {
     try {
       if (reply.body) {  // null: the words were said earlier and only the resolving is owed
-        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply.root_comment_id}/replies`, { body: reply.body }, dryRun, emit);
+        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply.root_comment_id}/replies`, { body: fitting(reply.body) }, dryRun, emit);
         repliesSent += 1;
       }
       if (reply.resolve || reply.unresolve) {
-        await send(github, "POST", "graphql", threadMutation(reply), dryRun, emit);
+        await repeated(() => send(github, "POST", "graphql", threadMutation(reply), dryRun, emit), pause);
       }
     } catch (error) {
       emit(`::warning::Could not finish reply in thread ${reply.thread_node_id}: ${message(error)}`);
     }
   }
   try {
-    await send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit);
+    await repeated(() => send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit), pause);
   } catch (error) {
     emit(`::warning::Could not publish review status: ${message(error)}`);
   }

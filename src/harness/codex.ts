@@ -29,6 +29,7 @@ import {
   runCommand,
   running,
   runtime,
+  sessionFiles,
   sessionRecordPath,
   started,
   unlinkMissingOk,
@@ -379,6 +380,7 @@ export function createCodexAdapter(deps: AdapterDeps = {}): Adapter {
     name: "codex",
     prepare: () => prepare(rt),
     stateDirs: () => stateDirs(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
     run: (args) => run({ ...args, agentArgs: wiredArgs(args) }, rt),
     archive: (repo, pr) => archive(repo, pr, rt),
   };

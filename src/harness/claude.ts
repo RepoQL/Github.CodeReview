@@ -31,6 +31,7 @@ import {
   runCommand,
   running,
   runtime,
+  sessionFiles,
   sessionRecordPath,
   splitlines,
   started,
@@ -322,6 +323,7 @@ export function createClaudeAdapter(deps: AdapterDeps = {}): Adapter {
     name: "claude",
     prepare: () => prepare(rt),
     stateDirs: () => stateDirs(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
     run: (args) => run({ ...args, agentArgs: wiredArgs(args) }, rt),
     archive: (repo, pr) => archive(repo, pr, rt),
   };

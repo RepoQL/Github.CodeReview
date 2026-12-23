@@ -6345,9 +6345,9 @@ var require_client_h1 = __commonJS({
         client3.emit("disconnect", client3[kUrl], [client3], err);
         client3[kResume]();
       });
-      let closed = false;
+      let closed2 = false;
       socket.on("close", () => {
-        closed = true;
+        closed2 = true;
       });
       return {
         version: "h1",
@@ -6359,7 +6359,7 @@ var require_client_h1 = __commonJS({
           resumeH1(client2);
         },
         destroy(err, callback) {
-          if (closed) {
+          if (closed2) {
             queueMicrotask(callback);
           } else {
             socket.destroy(err).on("close", callback);
@@ -6985,9 +6985,9 @@ var require_client_h2 = __commonJS({
         client2.emit("disconnect", client2[kUrl], [client2], err);
         client2[kResume]();
       });
-      let closed = false;
+      let closed2 = false;
       socket.on("close", () => {
-        closed = true;
+        closed2 = true;
       });
       return {
         version: "h2",
@@ -6999,7 +6999,7 @@ var require_client_h2 = __commonJS({
           resumeH2(client2);
         },
         destroy(err, callback) {
-          if (closed) {
+          if (closed2) {
             queueMicrotask(callback);
           } else {
             socket.destroy(err).on("close", callback);
@@ -20518,24 +20518,24 @@ var require_reflection_type_check = __commonJS({
         return true;
       }
       field(arg, field2, allowExcessProperties, depth) {
-        let repeated = field2.repeat;
+        let repeated2 = field2.repeat;
         switch (field2.kind) {
           case "scalar":
             if (arg === void 0)
               return field2.opt;
-            if (repeated)
+            if (repeated2)
               return this.scalars(arg, field2.T, depth, field2.L);
             return this.scalar(arg, field2.T, field2.L);
           case "enum":
             if (arg === void 0)
               return field2.opt;
-            if (repeated)
+            if (repeated2)
               return this.scalars(arg, reflection_info_1.ScalarType.INT32, depth);
             return this.scalar(arg, reflection_info_1.ScalarType.INT32);
           case "message":
             if (arg === void 0)
               return true;
-            if (repeated)
+            if (repeated2)
               return this.messages(arg, field2.T(), allowExcessProperties, depth);
             return this.message(arg, field2.T(), allowExcessProperties, depth);
           case "map":
@@ -21259,7 +21259,7 @@ var require_reflection_binary_reader = __commonJS({
               (u === true ? binary_format_contract_1.UnknownFieldHandler.onRead : u)(this.info.typeName, message2, fieldNo, wireType, d);
             continue;
           }
-          let target = message2, repeated = field2.repeat, localName = field2.localName;
+          let target = message2, repeated2 = field2.repeat, localName = field2.localName;
           if (field2.oneof) {
             target = target[field2.oneof];
             if (target.oneofKind !== localName)
@@ -21272,7 +21272,7 @@ var require_reflection_binary_reader = __commonJS({
             case "enum":
               let T = field2.kind == "enum" ? reflection_info_1.ScalarType.INT32 : field2.T;
               let L = field2.kind == "scalar" ? field2.L : void 0;
-              if (repeated) {
+              if (repeated2) {
                 let arr = target[localName];
                 if (wireType == binary_format_contract_1.WireType.LengthDelimited && T != reflection_info_1.ScalarType.STRING && T != reflection_info_1.ScalarType.BYTES) {
                   let e = reader.uint32() + reader.pos;
@@ -21284,7 +21284,7 @@ var require_reflection_binary_reader = __commonJS({
                 target[localName] = this.scalar(reader, T, L);
               break;
             case "message":
-              if (repeated) {
+              if (repeated2) {
                 let arr = target[localName];
                 let msg = field2.T().internalBinaryRead(reader, reader.uint32(), options);
                 arr.push(msg);
@@ -21415,7 +21415,7 @@ var require_reflection_binary_writer = __commonJS({
       write(message2, writer, options) {
         this.prepare();
         for (const field2 of this.fields) {
-          let value, emitDefault, repeated = field2.repeat, localName = field2.localName;
+          let value, emitDefault, repeated2 = field2.repeat, localName = field2.localName;
           if (field2.oneof) {
             const group2 = message2[field2.oneof];
             if (group2.oneofKind !== localName)
@@ -21430,9 +21430,9 @@ var require_reflection_binary_writer = __commonJS({
             case "scalar":
             case "enum":
               let T = field2.kind == "enum" ? reflection_info_1.ScalarType.INT32 : field2.T;
-              if (repeated) {
+              if (repeated2) {
                 assert_1.assert(Array.isArray(value));
-                if (repeated == reflection_info_1.RepeatType.PACKED)
+                if (repeated2 == reflection_info_1.RepeatType.PACKED)
                   this.packed(writer, T, field2.no, value);
                 else
                   for (const item of value)
@@ -21443,7 +21443,7 @@ var require_reflection_binary_writer = __commonJS({
                 this.scalar(writer, T, field2.no, value, emitDefault || field2.opt);
               break;
             case "message":
-              if (repeated) {
+              if (repeated2) {
                 assert_1.assert(Array.isArray(value));
                 for (const item of value)
                   this.message(writer, options, field2.T(), field2.no, item);
@@ -33249,9 +33249,9 @@ var require_end_of_stream = __commonJS({
       const onerror = (err) => {
         callback.call(stream5, err);
       };
-      let closed = isClosed(stream5);
+      let closed2 = isClosed(stream5);
       const onclose = () => {
-        closed = true;
+        closed2 = true;
         const errored = isWritableErrored(stream5) || isReadableErrored(stream5);
         if (errored && typeof errored !== "boolean") {
           return callback.call(stream5, errored);
@@ -33265,7 +33265,7 @@ var require_end_of_stream = __commonJS({
         callback.call(stream5);
       };
       const onclosed = () => {
-        closed = true;
+        closed2 = true;
         const errored = isWritableErrored(stream5) || isReadableErrored(stream5);
         if (errored && typeof errored !== "boolean") {
           return callback.call(stream5, errored);
@@ -33298,7 +33298,7 @@ var require_end_of_stream = __commonJS({
         stream5.on("error", onerror);
       }
       stream5.on("close", onclose);
-      if (closed) {
+      if (closed2) {
         process5.nextTick(onclose);
       } else if (wState !== null && wState !== void 0 && wState.errorEmitted || rState !== null && rState !== void 0 && rState.errorEmitted) {
         if (!willEmitClose) {
@@ -33325,7 +33325,7 @@ var require_end_of_stream = __commonJS({
         stream5.removeListener("error", onerror);
         stream5.removeListener("close", onclose);
       };
-      if (options.signal && !closed) {
+      if (options.signal && !closed2) {
         const abort = () => {
           const endCallback = callback;
           cleanup();
@@ -39587,7 +39587,7 @@ var require_ast = __commonJS({
             this.#uflag
           ];
         }
-        const repeated = this.type === "*" || this.type === "+";
+        const repeated2 = this.type === "*" || this.type === "+";
         const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
         let body3 = this.#partsToRegExp(dot);
         if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
@@ -39598,7 +39598,7 @@ var require_ast = __commonJS({
           me.#hasMagic = void 0;
           return [s, (0, unescape_js_1.unescape)(this.toString()), false, false];
         }
-        let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot2 ? "" : this.#partsToRegExp(true);
+        let bodyDotAllowed = !repeated2 || allowDot || dot || !startNoDot2 ? "" : this.#partsToRegExp(true);
         if (bodyDotAllowed === body3) {
           bodyDotAllowed = "";
         }
@@ -108220,6 +108220,7 @@ If the error persists, please check whether Actions and API requests are operati
 var client = new DefaultArtifactClient();
 
 // src/github-client.ts
+var sleep = (milliseconds) => new Promise((resolve7) => setTimeout(resolve7, milliseconds));
 var GitHubError = class extends Error {
   constructor(method, path16, response) {
     super(`${method} ${path16} returned ${response.status}: ${response.text.slice(0, 2e3)}`);
@@ -108228,6 +108229,10 @@ var GitHubError = class extends Error {
     this.response = response;
   }
 };
+function isTransient(response) {
+  return response.status >= 500 || response.status === 429 || response.status === 403 && /rate limit/i.test(response.text);
+}
+var RETRY_PAUSES_MS = [2e3, 1e4, 3e4];
 async function read(github, path16, body3) {
   const method = body3 === void 0 ? "GET" : "POST";
   const response = await github.request(method, path16, body3);
@@ -108239,7 +108244,7 @@ async function read(github, path16, body3) {
   }
   return response.data;
 }
-function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch }) {
+function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fetch: fetcher = fetch, pause = sleep }) {
   const base = apiUrl.replace(/\/+$/, "");
   const url3 = (path16) => {
     if (/^https?:\/\//.test(path16)) return path16;
@@ -108272,15 +108277,27 @@ function createGitHub({ token, apiUrl = "https://api.github.com", graphqlUrl, fe
     const next = /<([^>]+)>;\s*rel="next"/.exec(link)?.[1] ?? null;
     return { response: { status: reply2.status, ok: reply2.ok, data, text: text2 }, next };
   }
+  async function sendRead(method, target, body3) {
+    for (const wait of RETRY_PAUSES_MS) {
+      try {
+        const sent = await send2(method, target, body3);
+        if (!isTransient(sent.response)) return sent;
+      } catch {
+      }
+      await pause(wait);
+    }
+    return send2(method, target, body3);
+  }
+  const isRead = (method, path16, body3) => method === "GET" || path16 === "graphql" && /^\s*(?:query\b|\{)/.test(String(body3?.query ?? ""));
   return {
     async request(method, path16, body3) {
-      return (await send2(method, path16, body3)).response;
+      return (await (isRead(method, path16, body3) ? sendRead : send2)(method, path16, body3)).response;
     },
     async paginate(path16, key) {
       const rows = [];
       let target = path16;
       while (target) {
-        const { response, next } = await send2("GET", target);
+        const { response, next } = await sendRead("GET", target);
         if (!response.ok) throw new GitHubError("GET", target, response);
         const page = key ? response.data?.[key] : response.data;
         if (!Array.isArray(page)) throw new Error(`GET ${target} did not return an array${key ? ` under ${key}` : ""}`);
@@ -108301,7 +108318,7 @@ function githubFromEnvironment(environ = process.env, token) {
 // src/job.ts
 import { lstatSync as lstatSync2, mkdirSync, readdirSync, readFileSync as readFileSync3, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename as basename5, dirname as dirname3, isAbsolute, join as join4, relative as relative2, sep as sep4 } from "node:path";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync, zstdDecompressSync } from "node:zlib";
 
 // src/credentials.ts
 var CLAUDE = ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"];
@@ -108780,6 +108797,7 @@ function render(record, context5, sight2, raw = "") {
   return {
     verdict,
     event,
+    pull_request: context5.number,
     commit_id: context5.head_sha,
     body: blocks2(...parts),
     comments,
@@ -109005,13 +109023,15 @@ function snapshot2(paths, into, secrets) {
 function secretsOf(environ, extra = "") {
   return [...credentialValues(environ), ...extra.split(/\r?\n/)].map((secret) => secret.trim());
 }
-function packState(out, directories, secrets, root = "/") {
+function packState(out, directories, secrets, root = "/", holds = () => true) {
   let hits = 0;
-  const files = directories.flatMap(filesUnder).map((file) => {
-    const scrubbed = scrub(readFileSync3(file), secrets);
+  const files = directories.flatMap(filesUnder).filter(holds).map((file) => {
+    const compressed = file.endsWith(".zst");
+    const bytes = readFileSync3(file);
+    const scrubbed = scrub(compressed ? zstdDecompressSync(bytes) : bytes, secrets);
     hits += scrubbed.hits;
     return {
-      path: relative2(root, file).split(sep4).join("/"),
+      path: relative2(root, compressed ? file.slice(0, -".zst".length) : file).split(sep4).join("/"),
       mode: lstatSync2(file).mode & 511,
       content: scrubbed.bytes.toString("base64")
     };
@@ -109049,9 +109069,21 @@ query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
           id isResolved resolvedBy { login } path line originalLine
           comments(first: 100) {
             nodes { databaseId author { login } authorAssociation body createdAt }
-            pageInfo { hasNextPage }
+            pageInfo { hasNextPage endCursor }
           }
         }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+`;
+var COMMENTS_QUERY = `
+query($id: ID!, $cursor: String) {
+  node(id: $id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $cursor) {
+        nodes { databaseId author { login } authorAssociation body createdAt }
         pageInfo { hasNextPage endCursor }
       }
     }
@@ -109111,8 +109143,7 @@ function threadContext(node, reviewerLogin) {
     kind,
     id: name,
     states,
-    // Only the first hundred comments of a thread are gathered. A longer one says so,
-    // so the reviewer reads the rest itself.
+    // Comments GitHub did not give when they were gathered.
     cut_short: Boolean(field(node.comments.pageInfo, "hasNextPage", null)),
     root_comment_id: comments.length ? node.comments.nodes[0].databaseId : null,
     comments
@@ -109124,6 +109155,34 @@ function origin(url3) {
   const rest = match3 ? match3[2] : cleaned;
   const netloc = rest.startsWith("//") ? /^\/\/([^/?#]*)/.exec(rest)[1] : "";
   return `${match3 ? match3[1].toLowerCase() : ""}://${netloc}`;
+}
+async function writersAmong(github, repo, logins) {
+  const writers = /* @__PURE__ */ new Set();
+  for (const login of new Set(logins)) {
+    if (!login) continue;
+    try {
+      const response = await github.request("GET", `repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`);
+      const permission = response.ok ? field(response.data, "permission", null) : null;
+      if (permission === "admin" || permission === "write") writers.add(login);
+    } catch {
+    }
+  }
+  return writers;
+}
+var OUTSIDER = "_(Not shown to the reviewer: written by someone without write access to this public repository.)_";
+async function wholeThread(github, node) {
+  const nodes = [...node.comments.nodes];
+  let pageInfo = node.comments.pageInfo;
+  while (pageInfo?.hasNextPage && pageInfo.endCursor) {
+    try {
+      const data = await read(github, "graphql", { query: COMMENTS_QUERY, variables: { id: node.id, cursor: pageInfo.endCursor } });
+      nodes.push(...data.data.node.comments.nodes);
+      pageInfo = data.data.node.comments.pageInfo;
+    } catch {
+      break;
+    }
+  }
+  return { ...node, comments: { nodes, ...pageInfo ? { pageInfo } : {} } };
 }
 async function gather2(github, repo, number, reviewerLogin = "github-actions[bot]") {
   const pr = await read(github, `repos/${repo}/pulls/${number}`);
@@ -109139,12 +109198,19 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
       variables: { owner, name, number, cursor }
     });
     const page = data.data.repository.pullRequest.reviewThreads;
-    threads.push(...page.nodes.map((node) => threadContext(node, reviewerLogin)));
+    for (const node of page.nodes) threads.push(threadContext(await wholeThread(github, node), reviewerLogin));
     if (!page.pageInfo.hasNextPage) break;
     cursor = page.pageInfo.endCursor;
   }
   const reviews = await github.paginate(`repos/${repo}/pulls/${number}/reviews`);
   const conversation = await github.paginate(`repos/${repo}/issues/${number}/comments`);
+  const everyone = pr.base.repo?.private === true;
+  const people = [
+    ...threads.flatMap((thread) => (thread.comments ?? []).filter((comment) => !comment.is_reviewer).map((comment) => comment.author)),
+    ...conversation.map((comment) => comment.user).filter((user) => field(user, "type", null) !== "Bot").map((user) => user?.login ?? null)
+  ];
+  const writers = everyone ? /* @__PURE__ */ new Set() : await writersAmong(github, repo, people);
+  const trusted = (author) => everyone || author !== null && writers.has(author);
   const lessons = conversation.filter(
     (comment) => isReviewer(field(comment.user, "login", null), reviewerLogin) && trailingMarkers(field(comment, "body", null)).some(([kind]) => kind === "lesson")
   ).map((comment) => comment.body);
@@ -109159,13 +109225,16 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
     base_sha: pr.base.sha,
     head_sha: pr.head.sha,
     shown: Object.fromEntries(files.map((file) => [file.filename, shownLines(field(file, "patch", null))])),
-    threads,
+    threads: threads.map((thread) => ({
+      ...thread,
+      comments: (thread.comments ?? []).map((comment) => comment.is_reviewer || trusted(comment.author) ? comment : { ...comment, body: OUTSIDER })
+    })),
     reviews: reviews.filter((review2) => isReviewer(field(review2.user, "login", null), reviewerLogin) && strip(review2.body || "")).map((review2) => ({ state: review2.state, head: review2.commit_id, body: review2.body, submitted_at: review2.submitted_at })),
     lessons,
     conversation: conversation.filter((comment) => !isReviewer(field(comment.user, "login", null), reviewerLogin) && field(comment.user, "type", null) !== "Bot").map((comment) => ({
       author: field(comment.user, "login", ""),
       association: comment.author_association,
-      body: comment.body,
+      body: trusted(field(comment.user, "login", "")) ? comment.body : OUTSIDER,
       created_at: comment.created_at
     }))
   };
@@ -109194,7 +109263,7 @@ function brief(context5) {
       if (thread.cut_short) {
         const count = (thread.comments ?? []).length;
         parts.push(
-          `_This thread has more than ${count} comments and only the first ${count} are shown. Read the rest with \`gh api graphql\` before you judge it._`
+          `_This thread goes on after these ${count} comments, and the rest could not be gathered. List it under what you did not check._`
         );
       }
     }
@@ -109223,6 +109292,41 @@ function beforeTrailer(body3, addition, markers = []) {
 var SUGGESTION_FENCE = new RegExp(`(?<=^|\\n)(\`{3,})suggestion[${WHITESPACE.replace("\\n", "")}]*(?=\\n|$)`, "g");
 function plainSuggestions(body3) {
   return body3.replace(SUGGESTION_FENCE, "$1");
+}
+var BODY_LIMIT = 65e3;
+function closed(text2) {
+  let ticks = "";
+  let suggestion = -1;
+  let at = 0;
+  let folds = 0;
+  for (const line of text2.split("\n")) {
+    const run5 = /^ {0,3}(`{3,})(.*)$/.exec(line);
+    if (ticks) {
+      if (run5 && run5[1].length >= ticks.length && !run5[2].trim()) {
+        ticks = "";
+        suggestion = -1;
+      }
+    } else if (run5 && !run5[2].includes("`")) {
+      ticks = run5[1];
+      if (run5[2].trim() === "suggestion") suggestion = at;
+    } else {
+      folds += (line.match(/<details>/g) ?? []).length - (line.match(/<\/details>/g) ?? []).length;
+    }
+    at += line.length + 1;
+  }
+  if (suggestion >= 0) return closed(rstrip(text2.slice(0, suggestion)));
+  return [text2, ticks, ...Array(Math.max(0, folds)).fill("</details>")].filter(Boolean).join("\n\n");
+}
+function fitting(body3, limit = BODY_LIMIT) {
+  if (body3.length <= limit) return body3;
+  const text2 = rstrip(body3) + "\n";
+  const trailer = strip(TRAILER.exec(text2)?.[0] ?? "");
+  const note = "_Cut here: this is longer than GitHub allows. The whole text is in the workflow run's summary._";
+  const room = Math.max(0, limit - trailer.length - note.length - 500);
+  const whole = text2.slice(0, text2.length - (TRAILER.exec(text2)?.[0].length ?? 0));
+  const line = whole.lastIndexOf("\n", room);
+  const head = whole.slice(0, line > room / 2 ? line : room);
+  return [closed(head), note, trailer].filter(Boolean).join("\n\n");
 }
 function moveComments(payload, repo, serverUrl) {
   const context5 = { repo, server_url: serverUrl, head_sha: payload.commit_id };
@@ -109267,13 +109371,24 @@ function dumps(value, ensureAscii = true) {
 function message(error2) {
   return error2 instanceof Error ? error2.message : String(error2);
 }
+var SendError = class extends Error {
+  constructor(text2, transient) {
+    super(text2);
+    this.transient = transient;
+  }
+};
 async function send(github, method, path16, payload, dryRun, emit) {
   if (dryRun) {
     emit(dumps({ method, path: path16, payload }, false));
     return true;
   }
-  const response = await github.request(method, path16, payload);
-  if (!response.ok) throw new Error(response.text);
+  let response;
+  try {
+    response = await github.request(method, path16, payload);
+  } catch (error2) {
+    throw new SendError(message(error2), true);
+  }
+  if (!response.ok) throw new SendError(response.text || `GitHub answered ${response.status}`, isTransient(response));
   if (path16 === "graphql" && strip(response.text)) {
     const data = JSON.parse(response.text);
     const errors = field(data, "errors", null);
@@ -109281,16 +109396,69 @@ async function send(github, method, path16, payload, dryRun, emit) {
   }
   return true;
 }
-async function publish(github, repo, number, plan, { dryRun = false, environ = process.env, emit = console.log } = {}) {
+async function repeated(write, pause) {
+  for (const wait of RETRY_PAUSES_MS) {
+    try {
+      await write();
+      return;
+    } catch (error2) {
+      if (!(error2 instanceof SendError && error2.transient)) throw error2;
+    }
+    await pause(wait);
+  }
+  await write();
+}
+var POSTED_STATE = { APPROVE: "APPROVED", REQUEST_CHANGES: "CHANGES_REQUESTED", COMMENT: "COMMENTED" };
+async function isPosted(github, path16, payload) {
+  const same = (text2) => strip((text2 || "").replaceAll("\r\n", "\n"));
+  try {
+    const reviews = await github.paginate(`${path16}?per_page=100`);
+    return reviews.some((review2) => review2.commit_id === payload.commit_id && review2.state === POSTED_STATE[payload.event] && same(review2.body) === same(payload.body));
+  } catch {
+    return null;
+  }
+}
+async function postReview(github, path16, payload, dryRun, emit, pause) {
+  let unanswered = null;
+  for (const wait of [0, ...RETRY_PAUSES_MS]) {
+    if (unanswered) {
+      emit(`::warning::GitHub did not answer when the review was posted; trying again. ${unanswered.message.slice(0, 200)}`);
+      await pause(wait);
+      const posted = await isPosted(github, path16, payload);
+      if (posted) return;
+      if (posted === null) continue;
+    }
+    try {
+      await send(github, "POST", path16, payload, dryRun, emit);
+      return;
+    } catch (error2) {
+      if (!(error2 instanceof SendError && error2.transient)) throw error2;
+      unanswered = error2;
+    }
+  }
+  if (await isPosted(github, path16, payload)) return;
+  throw unanswered;
+}
+async function publish(github, repo, number, plan, { dryRun = false, environ = process.env, emit = console.log, pause = sleep } = {}) {
   const payload = { commit_id: plan.commit_id, event: plan.event, body: plan.body, comments: plan.comments };
+  const fitted = () => ({
+    ...payload,
+    body: fitting(payload.body),
+    comments: payload.comments.map((comment) => ({ ...comment, body: fitting(comment.body) }))
+  });
   const path16 = `repos/${repo}/pulls/${number}/reviews`;
   let approvalFallback = false;
   let inlineFallback = false;
   while (true) {
     try {
-      await send(github, "POST", path16, payload, dryRun, emit);
+      await postReview(github, path16, fitted(), dryRun, emit, pause);
       break;
     } catch (error2) {
+      if (error2 instanceof SendError && error2.transient) {
+        emit(message(error2));
+        emit("::error::The review could not be submitted: GitHub did not answer.");
+        return 1;
+      }
       if (payload.event === "APPROVE" && !approvalFallback) {
         approvalFallback = true;
         payload.event = "COMMENT";
@@ -109307,7 +109475,7 @@ async function publish(github, repo, number, plan, { dryRun = false, environ = p
   }
   if (plan.lessons) {
     try {
-      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: plan.lessons }, dryRun, emit);
+      await send(github, "POST", `repos/${repo}/issues/${number}/comments`, { body: fitting(plan.lessons) }, dryRun, emit);
     } catch (error2) {
       emit(`::warning::Could not publish the proposed concepts: ${message(error2)}`);
     }
@@ -109316,18 +109484,18 @@ async function publish(github, repo, number, plan, { dryRun = false, environ = p
   for (const reply2 of plan.replies) {
     try {
       if (reply2.body) {
-        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply2.root_comment_id}/replies`, { body: reply2.body }, dryRun, emit);
+        await send(github, "POST", `repos/${repo}/pulls/${number}/comments/${reply2.root_comment_id}/replies`, { body: fitting(reply2.body) }, dryRun, emit);
         repliesSent += 1;
       }
       if (reply2.resolve || reply2.unresolve) {
-        await send(github, "POST", "graphql", threadMutation(reply2), dryRun, emit);
+        await repeated(() => send(github, "POST", "graphql", threadMutation(reply2), dryRun, emit), pause);
       }
     } catch (error2) {
       emit(`::warning::Could not finish reply in thread ${reply2.thread_node_id}: ${message(error2)}`);
     }
   }
   try {
-    await send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit);
+    await repeated(() => send(github, "POST", `repos/${repo}/statuses/${plan.commit_id}`, statusPayload(plan.status, environ), dryRun, emit), pause);
   } catch (error2) {
     emit(`::warning::Could not publish review status: ${message(error2)}`);
   }
@@ -109403,7 +109571,6 @@ function run(command, args, options = {}) {
     if (options.input !== void 0) child2.stdin?.end(options.input);
   });
 }
-var sleep = (milliseconds) => new Promise((resolve7) => setTimeout(resolve7, milliseconds));
 async function retried(attempts, work, failed, pause = sleep) {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -109439,6 +109606,10 @@ function eventPayload(environ = process.env) {
     return {};
   }
 }
+function eventPull(environ = process.env) {
+  const event = eventPayload(environ);
+  return String(event.pull_request?.number ?? event.issue?.number ?? event.inputs?.pr ?? "");
+}
 function runUrl(environ = process.env) {
   return `${environ.GITHUB_SERVER_URL}/${environ.GITHUB_REPOSITORY}/actions/runs/${environ.GITHUB_RUN_ID}/attempts/${environ.GITHUB_RUN_ATTEMPT || "1"}`;
 }
@@ -109464,9 +109635,13 @@ import { accessSync, constants as constants3, mkdirSync as mkdirSync2, readFileS
 import { constants as osConstants } from "node:os";
 import { delimiter as delimiter4, dirname as dirname4, join as join5 } from "node:path";
 import { parseArgs as parseArgs3 } from "node:util";
+function agentEnvironment(environ) {
+  return Object.fromEntries(Object.entries(environ).filter(([name]) => !/^(?:GITHUB_(?:OUTPUT|ENV|PATH|STATE|STEP_SUMMARY)|ACTIONS_(?:RUNTIME|RESULTS|CACHE)_\w+|(?:INPUT|STATE)_.*)$/.test(name)));
+}
 function runtime(deps, compact3) {
+  const spawn4 = deps.spawn ?? nodeSpawn;
   return {
-    spawn: deps.spawn ?? nodeSpawn,
+    spawn: ((command, args, options) => spawn4(command, args, { ...options, env: agentEnvironment(options.env ?? process.env) })),
     which: deps.which ?? which2,
     environ: deps.environ ?? process.env,
     emit: deps.emit ?? ((line) => console.log(line)),
@@ -109539,6 +109714,20 @@ function sessionRecordPath(home, repo, pr) {
   const slash = repo.indexOf("/");
   if (slash < 0) throw new Error(`The repository ${repo} is not owner/name`);
   return join5(home, "review-sessions", repo.slice(0, slash), repo.slice(slash + 1), `${pr}.json`);
+}
+function sessionFiles(record) {
+  let id = null;
+  try {
+    id = readSession(record).session_id;
+  } catch {
+  }
+  const beside = record.replace(/\.json$/, ".");
+  return (file) => file.startsWith(beside) || id !== null && file.split(/[\\/]/).some((part) => namesSession(part, id));
+}
+function namesSession(name, id) {
+  const at = name.indexOf(id);
+  if (at < 0) return false;
+  return !/[A-Za-z0-9]/.test(name[at - 1] ?? "") && !/[A-Za-z0-9_-]/.test(name[at + id.length] ?? "");
 }
 function unlinkMissingOk(path16) {
   try {
@@ -110003,6 +110192,7 @@ function createClaudeAdapter(deps = {}) {
     name: "claude",
     prepare: () => prepare(rt),
     stateDirs: () => stateDirs(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
     run: (args) => run2({ ...args, agentArgs: wiredArgs(args) }, rt),
     archive: (repo, pr) => archive(repo, pr, rt)
   };
@@ -110307,6 +110497,7 @@ function createCodexAdapter(deps = {}) {
     name: "codex",
     prepare: () => prepare2(rt),
     stateDirs: () => stateDirs2(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath2(repo, pr, rt.environ)),
     run: (args) => run3({ ...args, agentArgs: wiredArgs2(args) }, rt),
     archive: (repo, pr) => archive2(repo, pr, rt)
   };
@@ -110656,6 +110847,7 @@ function createOpencodeAdapter(deps = {}) {
     name: "opencode",
     prepare: () => prepare3(rt),
     stateDirs: () => stateDirs3(rt.environ),
+    holds: (repo, pr) => sessionFiles(sessionPath3(repo, pr, rt.environ)),
     run: (args) => run4({ ...args, agentArgs: wiredArgs3(args) }, rt),
     archive: (repo, pr) => archive3(repo, pr, rt)
   };
@@ -110832,12 +111024,16 @@ function adapterFor(agent, workspace) {
   if (!existsSync9(path16)) throw new Error(`The agent input is '${agent}'. Use claude, codex, opencode, or the path of an adapter script in the checkout.`);
   return createExternalAdapter(path16, { cwd: workspace });
 }
+function newestSession(listed) {
+  const own = listed.filter(({ expired, workflow_run: from }) => !expired && from?.id !== void 0 && from.repository_id !== void 0 && from.head_repository_id === from.repository_id);
+  const newest = own.sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
+  return newest ? { id: newest.id, runId: newest.workflow_run.id } : null;
+}
 async function restoreSession2(github, token, name, directories, temp) {
   const repo = repository();
   const listed = await github.paginate(`repos/${repo.full}/actions/artifacts?name=${encodeURIComponent(name)}&per_page=100`, "artifacts");
-  const newest = listed.filter((artifact) => !artifact.expired).sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
-  const runId = newest?.workflow_run?.id;
-  if (!newest || !runId) {
+  const newest = newestSession(listed);
+  if (!newest) {
     info("No earlier session for this pull request; the reviewer starts a new one.");
     return;
   }
@@ -110845,7 +111041,7 @@ async function restoreSession2(github, token, name, directories, temp) {
   rmSync(into, { recursive: true, force: true });
   await new DefaultArtifactClient().downloadArtifact(newest.id, {
     path: into,
-    findBy: { token, workflowRunId: runId, repositoryOwner: repo.owner, repositoryName: repo.name }
+    findBy: { token, workflowRunId: newest.runId, repositoryOwner: repo.owner, repositoryName: repo.name }
   });
   info(`Restored ${unpackState(join9(into, "session.json.gz"), directories)} session file(s) from artifact ${newest.id}.`);
 }
@@ -110913,9 +111109,12 @@ async function review(environ = process.env) {
   const name = adapterName(agent);
   const artifact = `review-${pr}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
   mkdirSync4(folder, { recursive: true });
-  setOutput("pr", pr);
-  setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
-  setOutput("artifact", artifact);
+  const announce = () => {
+    setOutput("pr", pr);
+    setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
+    setOutput("artifact", artifact);
+  };
+  announce();
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) setSecret(secret);
   const kata = realpathSync(getInput("kata") ? resolve4(workspace, getInput("kata")) : join9(PACK, "kata"));
   const templates = getInput("prompts") ? resolve4(workspace, getInput("prompts")) : join9(PACK, "prompts");
@@ -111048,11 +111247,12 @@ async function review(environ = process.env) {
     setOutput("verdict", plan.verdict);
     rendered = true;
   } finally {
+    announce();
     const secrets = secretsOf({ ...environ, GH_TOKEN: token }, extra);
     if (store === "artifact" && directories.length) {
       try {
         const packed = join9(temp, "session-out", "session.json.gz");
-        const hits2 = packState(packed, directories, secrets);
+        const hits2 = packState(packed, directories, secrets, "/", adapter.holds?.(repo, Number(pr)));
         if (hits2) warning(`Redacted ${hits2} credential occurrence(s) from the reviewer's session.`);
         await upload(`review-session-${name}-${pr}`, [packed], join9(temp, "session-out"), Number(getInput("session-retention-days") || "30"));
       } catch (error2) {
@@ -111080,7 +111280,7 @@ async function review(environ = process.env) {
 }
 
 // src/actions/publish.ts
-async function sayNoReview(github, pr, headSha, environ) {
+async function sayNoReview(github, pr, environ) {
   const repo = repository(environ).full;
   const url3 = runUrl(environ);
   let step = "";
@@ -111096,13 +111296,11 @@ async function sayNoReview(github, pr, headSha, environ) {
 > **No review was made.** ${reason} [Run](${url3})`
   });
   if (!comment.ok) warning("Could not comment that no review was made.");
-  let head = headSha;
-  if (!head) {
-    try {
-      head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
-    } catch {
-      head = "";
-    }
+  let head = "";
+  try {
+    head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
+  } catch {
+    warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
   }
   if (head) {
     const status = await github.request("POST", `repos/${repo}/statuses/${head}`, {
@@ -111117,13 +111315,21 @@ async function sayNoReview(github, pr, headSha, environ) {
 function withoutApproval(plan) {
   return plan.event === "APPROVE" ? { ...plan, event: "COMMENT" } : plan;
 }
+function publishTo(input, event) {
+  if (event && event !== input) warning(`The review job named pull request ${input || "none"}, and this run is about #${event}. Publishing to #${event}.`);
+  return event || input;
+}
+function reviewOf(pr, plan) {
+  if (plan.pull_request !== Number(pr)) throw new Error(`The review is of pull request ${plan.pull_request ?? "unknown"}, not #${pr}, so it is not published.`);
+  return plan;
+}
 async function publish2(environ = process.env) {
-  const pr = getInput("pr", { required: true });
+  const pr = publishTo(getInput("pr", { required: true }), eventPull(environ));
   const result = getInput("review-result", { required: true });
   const github = githubFromEnvironment(environ, getInput("token"));
   const repo = repository(environ).full;
   if (result !== "success") {
-    await sayNoReview(github, pr, getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     return;
   }
   try {
@@ -111133,11 +111339,11 @@ async function publish2(environ = process.env) {
     const into = join10(environ.RUNNER_TEMP ?? "/tmp", "handoff");
     await client2.downloadArtifact(artifact.id, { path: into });
     const planned = JSON.parse(readFileSync11(join10(into, "plan.json"), "utf8"));
-    const plan = getInput("approve") === "false" ? withoutApproval(planned) : planned;
+    const plan = getInput("approve") === "false" ? withoutApproval(reviewOf(pr, planned)) : reviewOf(pr, planned);
     const code = await publish(github, repo, Number(pr), plan, { environ, emit: (line) => info(line) });
     if (code !== 0) throw new Error(`Publishing the review exited ${code}.`);
   } catch (error2) {
-    await sayNoReview(github, pr, getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     throw error2;
   }
 }
@@ -112428,7 +112634,7 @@ var AST = class {
         this.#uflag
       ];
     }
-    const repeated = this.type === "*" || this.type === "+";
+    const repeated2 = this.type === "*" || this.type === "+";
     const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
     let body3 = this.#partsToRegExp(dot);
     if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
@@ -112439,7 +112645,7 @@ var AST = class {
       me.#hasMagic = void 0;
       return [s, unescape(this.toString()), false, false];
     }
-    let bodyDotAllowed = !repeated || allowDot || dot || !startNoDot ? "" : this.#partsToRegExp(true);
+    let bodyDotAllowed = !repeated2 || allowDot || dot || !startNoDot ? "" : this.#partsToRegExp(true);
     if (bodyDotAllowed === body3) {
       bodyDotAllowed = "";
     }
@@ -113559,26 +113765,26 @@ var Pattern = class _Pattern {
         return "";
       } else if (c === "[" && i + 1 < segment.length) {
         let set = "";
-        let closed = -1;
+        let closed2 = -1;
         for (let i2 = i + 1; i2 < segment.length; i2++) {
           const c2 = segment[i2];
           if (c2 === "\\" && !IS_WINDOWS6 && i2 + 1 < segment.length) {
             set += segment[++i2];
             continue;
           } else if (c2 === "]") {
-            closed = i2;
+            closed2 = i2;
             break;
           } else {
             set += c2;
           }
         }
-        if (closed >= 0) {
+        if (closed2 >= 0) {
           if (set.length > 1) {
             return "";
           }
           if (set) {
             literal += set;
-            i = closed;
+            i = closed2;
             continue;
           }
         }

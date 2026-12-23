@@ -7,11 +7,12 @@ description: >
 
 inputs:
   pr:
-    description: The pull request number, from the review job's outputs.
+    description: >
+      The pull request number, from the review job's outputs. When the event
+      that started the run is about a pull request, only that one is
+      published to: the review job runs the change's code, and its outputs
+      are not taken at their word.
     required: true
-  head-sha:
-    description: The head commit that was reviewed, from the review job's outputs.
-    default: ''
   artifact:
     description: The artifact the review action uploaded, from the review job's outputs.
     default: ''

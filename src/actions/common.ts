@@ -3,6 +3,8 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { sleep } from "../github-client.js";
+
 export interface Ran {
   code: number;
   stdout: string;
@@ -35,7 +37,7 @@ export function run(command: string, args: string[], options: RunOptions = {}): 
   });
 }
 
-export const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+export { sleep };
 
 /**
  * Do the work, again after each failure, up to a number of attempts; the last failure is the one thrown. `failed` hears
@@ -89,6 +91,12 @@ export function eventPayload(environ: NodeJS.ProcessEnv = process.env): Record<s
   } catch {
     return {};
   }
+}
+
+/** The pull request the event that started the run is about, or empty when it is about none. */
+export function eventPull(environ: NodeJS.ProcessEnv = process.env): string {
+  const event = eventPayload(environ);
+  return String(event.pull_request?.number ?? event.issue?.number ?? event.inputs?.pr ?? "");
 }
 
 export function runUrl(environ: NodeJS.ProcessEnv = process.env): string {
