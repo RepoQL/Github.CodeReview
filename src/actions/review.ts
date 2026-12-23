@@ -165,9 +165,13 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
   const name = adapterName(agent);
   const artifact = `review-${pr}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
   mkdirSync(folder, { recursive: true });
-  core.setOutput("pr", pr);
-  core.setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
-  core.setOutput("artifact", artifact);
+  // Said now, for a job that fails before the end, and again at the end, because the last value given is the one kept.
+  const announce = () => {
+    core.setOutput("pr", pr);
+    core.setOutput("head-sha", environ.REVIEW_HEAD_SHA ?? "");
+    core.setOutput("artifact", artifact);
+  };
+  announce();
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) core.setSecret(secret);
 
   const kata = realpathSync(core.getInput("kata") ? resolve(workspace, core.getInput("kata")) : join(PACK, "kata"));
@@ -297,6 +301,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
     core.setOutput("verdict", plan.verdict);
     rendered = true;
   } finally {
+    announce();
     // Everything that leaves the runner is scrubbed first: log masking covers the job log, not uploaded files, and
     // the reviewer held credentials while it wrote its proof.
     const secrets = job.secretsOf({ ...environ, GH_TOKEN: token }, extra);

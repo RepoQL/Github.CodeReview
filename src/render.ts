@@ -155,6 +155,8 @@ export interface Reply {
 export interface Plan {
   verdict: Verdict;
   event: "APPROVE" | "REQUEST_CHANGES" | "COMMENT";
+  /** The pull request this is a review of, so it is published to no other. */
+  pull_request: number;
   commit_id: string;
   body: string;
   comments: InlineComment[];
@@ -707,6 +709,7 @@ export function render(record: unknown, context: Context, sight: Sight, raw = ""
   return {
     verdict,
     event,
+    pull_request: context.number,
     commit_id: context.head_sha,
     body: blocks(...parts),
     comments,
