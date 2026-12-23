@@ -111125,7 +111125,7 @@ async function review(environ = process.env) {
 }
 
 // src/actions/publish.ts
-async function sayNoReview(github, pr, headSha, environ) {
+async function sayNoReview(github, pr, environ) {
   const repo = repository(environ).full;
   const url3 = runUrl(environ);
   let step = "";
@@ -111141,13 +111141,11 @@ async function sayNoReview(github, pr, headSha, environ) {
 > **No review was made.** ${reason} [Run](${url3})`
   });
   if (!comment.ok) warning("Could not comment that no review was made.");
-  let head = headSha;
-  if (!head) {
-    try {
-      head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
-    } catch {
-      head = "";
-    }
+  let head = "";
+  try {
+    head = (await read(github, `repos/${repo}/pulls/${pr}`)).head.sha;
+  } catch {
+    warning(`Could not read the head of #${pr}, so its verdict status is not set.`);
   }
   if (head) {
     const status = await github.request("POST", `repos/${repo}/statuses/${head}`, {
@@ -111176,7 +111174,7 @@ async function publish2(environ = process.env) {
   const github = githubFromEnvironment(environ, getInput("token"));
   const repo = repository(environ).full;
   if (result !== "success") {
-    await sayNoReview(github, pr, getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     return;
   }
   try {
@@ -111190,7 +111188,7 @@ async function publish2(environ = process.env) {
     const code = await publish(github, repo, Number(pr), plan, { environ, emit: (line) => info(line) });
     if (code !== 0) throw new Error(`Publishing the review exited ${code}.`);
   } catch (error2) {
-    await sayNoReview(github, pr, getInput("head-sha"), environ);
+    await sayNoReview(github, pr, environ);
     throw error2;
   }
 }
