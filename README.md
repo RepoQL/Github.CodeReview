@@ -216,6 +216,7 @@ With `changed-files-only`, coverage answers for the changed files alone. A large
 
 ## Limits
 
+- **The review job's word is not enough to publish on.** It runs the change's code, so `publish` posts only to the pull request the run is about, and only a review made of it. The agent runs without the files and tokens that let a process set the step's outputs or upload in the job's name.
 - **Pull requests from forks are not reviewed.** The reviewer runs the change's code with the job's credentials.
 - **The reviewer's approval is a real GitHub approval,** posted by `github-actions[bot]`, unless `publish` has `approve: false`. When GitHub refuses it, as it does where Actions may not approve, the review is posted as a comment instead. Nothing merges on it unless your ruleset says so. Require the `review/verdict` status if you want the reviewer's verdict to gate merging.
 - **The RepoQL index lives in the Actions cache,** which holds 10 GB per repository and is scoped to the ref a run started on. A review started by a comment or a reply runs on the default branch, so it can only restore an index saved there, and may index cold.

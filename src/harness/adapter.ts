@@ -6,7 +6,7 @@
  */
 
 import { spawn as nodeSpawn } from "node:child_process";
-import type { ChildProcess } from "node:child_process";
+import type { ChildProcess, SpawnOptions } from "node:child_process";
 import { accessSync, constants, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { delimiter, dirname, join } from "node:path";
@@ -73,9 +73,22 @@ export interface Runtime {
   timeouts: Required<Timeouts>;
 }
 
+/**
+ * The environment an agent runs in: this one without what lets a process speak for the step. The agent runs the
+ * change's code, and that code would otherwise write to the step's own output file, which the publish job reads to know
+ * which pull request to post to, or upload an artifact in the job's name. A test suite of GitHub Actions does the first
+ * by accident. The action's inputs go too: they may hold secrets the agent was not given.
+ */
+export function agentEnvironment(environ: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(environ).filter(([name]) =>
+    !/^(?:GITHUB_(?:OUTPUT|ENV|PATH|STATE|STEP_SUMMARY)|ACTIONS_(?:RUNTIME|RESULTS|CACHE)_\w+|(?:INPUT|STATE)_.*)$/.test(name)));
+}
+
 export function runtime(deps: AdapterDeps, compact: number): Runtime {
+  const spawn = deps.spawn ?? nodeSpawn;
   return {
-    spawn: deps.spawn ?? nodeSpawn,
+    spawn: ((command: string, args: string[], options: SpawnOptions) =>
+      spawn(command, args, { ...options, env: agentEnvironment(options.env ?? process.env) })) as Spawn,
     which: deps.which ?? which,
     environ: deps.environ ?? process.env,
     emit: deps.emit ?? ((line) => console.log(line)),
