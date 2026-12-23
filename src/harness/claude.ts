@@ -6,10 +6,13 @@
  * read. Each adapter stands alone, so a new one starts as a copy of this file.
  */
 
+import type { ChildProcess, StdioOptions } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, writeFileSync, writeSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+
+import { getIDToken } from "@actions/core";
 
 import {
   type Adapter,
@@ -37,12 +40,14 @@ import {
   sessionRecordPath,
   splitlines,
   started,
+  stopped,
   unlinkMissingOk,
   waitExit,
   withRecord,
   writeJson,
 } from "./adapter.js";
 import { CLAUDE } from "../credentials.js";
+import { AUDIENCE, Identity, type Mint, federationOf, subjectOf } from "./federation.js";
 
 // Any one of these lets Claude Code authenticate without a person.
 export const CREDENTIALS = [...CLAUDE, "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"] as const;
@@ -82,19 +87,30 @@ function content(event: Record<string, unknown>, role: string): Record<string, u
   return Array.isArray(blocks) ? blocks.filter(isObject) : [];
 }
 
+/** What a run needs to start Claude Code. `signIn` readies a sign-in without a key and returns what it adds to the environment. */
+interface ClaudeRuntime extends Runtime {
+  signIn?: () => Promise<NodeJS.ProcessEnv>;
+}
+
+async function start(rt: ClaudeRuntime, args: string[], stdio: StdioOptions): Promise<ChildProcess> {
+  const signedIn = await rt.signIn?.();
+  const child = rt.spawn("claude", args, { cwd: rt.cwd(), stdio, ...(signedIn ? { env: { ...rt.environ, ...signedIn } } : {}) });
+  await started(child);
+  return child;
+}
+
 /** Return lost only when Claude Code says it has no such conversation. */
-export async function compact(sessionId: string, rt: Runtime): Promise<"lost" | "compacted" | "skipped"> {
+export async function compact(sessionId: string, rt: ClaudeRuntime): Promise<"lost" | "compacted" | "skipped"> {
   try {
     // No MCP server: compaction calls no tools, and a repository's own
     // .mcp.json must not start here.
-    const child = rt.spawn(
-      "claude",
+    const child = await start(
+      rt,
       ["-p", "--resume", sessionId, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", COMPACT],
-      { cwd: rt.cwd(), stdio: ["ignore", "pipe", "pipe"] },
+      ["ignore", "pipe", "pipe"],
     );
-    await started(child);
-    const out = collect(child.stdout);
-    const err = collect(child.stderr);
+    const out = collect(child.stdout!);
+    const err = collect(child.stderr!);
     const communicated = Promise.all([out.done, err.done, exited(child)]);
     let timer: NodeJS.Timeout | undefined;
     const inTime = await Promise.race([
@@ -115,6 +131,7 @@ export async function compact(sessionId: string, rt: Runtime): Promise<"lost" | 
     const results = splitlines(out.text()).map(eventOf).filter((event) => event?.type === "result");
     const returncode = exitCodeOf(child);
     if (returncode === 0 && results.length && !results.at(-1)?.is_error) return "compacted";
+    if (results.at(-1)?.is_error) stopped(rt, "Claude Code", results.at(-1)!.result);
     rt.emit(`::warning::Could not compact the Claude Code session: exit ${returncode} ${err.text().trim()}`);
     return "skipped";
   } catch (error) {
@@ -130,7 +147,7 @@ async function execReview(
   path: string,
   previous: SessionRecord | null,
   resume: boolean,
-  rt: Runtime,
+  rt: ClaudeRuntime,
   held = false,
 ): Promise<Turn> {
   const command = ["-p"];
@@ -139,8 +156,7 @@ async function execReview(
   command.push("--output-format", "stream-json", "--verbose", ...(held ? ["--json-schema", readFileSync(args.schema, "utf8")] : []), ...args.agentArgs);
   // A failed child must not leave a preceding run's final message at this path.
   unlinkMissingOk(args.record);
-  const child = rt.spawn("claude", command, { cwd: rt.cwd(), stdio: ["pipe", "pipe", "inherit"] });
-  await started(child);
+  const child = await start(rt, command, ["pipe", "pipe", "inherit"]);
   let current: SessionRecord | null = resume ? { ...previous! } : null;
   let completed = false;
   let calls = 0;
@@ -175,6 +191,7 @@ async function execReview(
         if (event.type === "result") {
           final = event;
           completed = event.subtype === "success" && !event.is_error;
+          if (event.is_error) stopped(rt, "Claude Code", event.result || event.subtype);
         }
       });
     } finally {
@@ -210,12 +227,12 @@ async function execReview(
 }
 
 /** Review, and ask the same session for the record when its final message was not one. */
-async function reviewTurn(args: RunArgs, prompt: string, path: string, previous: SessionRecord | null, resume: boolean, rt: Runtime): Promise<Turn> {
+async function reviewTurn(args: RunArgs, prompt: string, path: string, previous: SessionRecord | null, resume: boolean, rt: ClaudeRuntime): Promise<Turn> {
   const turn = await execReview(args, prompt, path, previous, resume, rt);
   return withRecord(args.record, turn, () => execReview(args, RECORD_AGAIN, path, readSession(path), true, rt, true));
 }
 
-export async function run(args: RunArgs, rt: Runtime): Promise<number> {
+export async function run(args: RunArgs, rt: ClaudeRuntime): Promise<number> {
   const path = sessionPath(args.repo, args.pr, rt.environ);
   const existed = existsSync(path);
   let previous: SessionRecord | null = null;
@@ -261,8 +278,11 @@ export async function run(args: RunArgs, rt: Runtime): Promise<number> {
   }
 }
 
+/** The key Claude Code signs in with. It takes one before it tries anything else. */
+const keyOf = (environ: NodeJS.ProcessEnv) => CREDENTIALS.find((name) => environ[name]);
+
 /** Install Claude Code when it is missing, and require a credential it can use unattended. */
-export async function prepare(rt: Runtime): Promise<number> {
+export async function prepare(rt: Runtime, mint: Mint): Promise<number> {
   try {
     if (rt.which("claude") === null) {
       rt.emit("Installing Claude Code.");
@@ -276,12 +296,52 @@ export async function prepare(rt: Runtime): Promise<number> {
     rt.emit(`::error::Claude Code could not be prepared: ${errorText(error)}`);
     return 1;
   }
-  if (CREDENTIALS.some((name) => rt.environ[name]) || existsSync(join(claudeHome(rt.environ), ".credentials.json"))) return 0;
+  const key = keyOf(rt.environ);
+  const federation = federationOf(rt.environ);
+  if (key) {
+    if (federation.state !== "absent") rt.emit(`::notice::${key} is set, so Claude Code signs in with it and not through workload identity federation.`);
+    return 0;
+  }
+  if (federation.state === "incomplete") {
+    rt.emit(`::error::Claude Code cannot sign in through workload identity federation: ${federation.missing} is not set on the job.`);
+    return 1;
+  }
+  if (federation.state === "github") {
+    try {
+      // What the federation rule has to match, for whoever reads this log because it did not.
+      rt.emit(`Claude Code signs in through workload identity federation, as ${subjectOf(await mint(AUDIENCE))}.`);
+    } catch (error) {
+      rt.emit(
+        "::error::Claude Code cannot sign in through workload identity federation: GitHub gave this job no identity token. " +
+          `Give the review job the permission \`id-token: write\`. ${errorText(error)}`,
+      );
+      return 1;
+    }
+    return 0;
+  }
+  if (federation.state === "supplied" || existsSync(join(claudeHome(rt.environ), ".credentials.json"))) return 0;
   rt.emit(
     "::error::Claude Code has no credential. Set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from " +
-      "`claude setup-token`, from a secret on the job.",
+      "`claude setup-token`, from a secret on the job. To sign in without a key, set ANTHROPIC_FEDERATION_RULE_ID and " +
+      "ANTHROPIC_ORGANIZATION_ID; the README says how.",
   );
   return 1;
+}
+
+/** Run with an identity Claude Code can sign in with, when that is how it signs in, and keep what it was given for redaction. */
+async function signedIn(rt: Runtime, mint: Mint, given: string[], use: (rt: ClaudeRuntime) => Promise<number>): Promise<number> {
+  const { state } = federationOf(rt.environ);
+  if (keyOf(rt.environ) || state === "absent" || state === "incomplete") return use(rt);
+  const identity = new Identity(state === "github" ? mint : null, rt.emit, rt.environ);
+  try {
+    return await use({ ...rt, signIn: async () => {
+      await identity.renew();
+      return identity.environment;
+    } });
+  } finally {
+    identity.end();
+    given.push(...identity.secrets());
+  }
 }
 
 /** Claude Code has no archive command: the record and the transcript are deleted. */
@@ -326,14 +386,17 @@ export function wiredArgs(args: RunArgs): string[] {
   return [...wired, ...args.agentArgs];
 }
 
-export function createClaudeAdapter(deps: AdapterDeps = {}): Adapter {
+export function createClaudeAdapter(deps: AdapterDeps & { mint?: Mint } = {}): Adapter {
   const rt = runtime(deps, 600_000);
+  const mint = deps.mint ?? getIDToken;
+  const given: string[] = [];
   return {
     name: "claude",
-    prepare: () => prepare(rt),
+    prepare: () => prepare(rt, mint),
     stateDirs: () => stateDirs(rt.environ),
     holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
-    run: (args) => run({ ...args, agentArgs: wiredArgs(args) }, rt),
+    run: (args) => signedIn(rt, mint, given, (signed) => run({ ...args, agentArgs: wiredArgs(args) }, signed)),
+    secrets: () => given,
     archive: (repo, pr) => archive(repo, pr, rt),
   };
 }

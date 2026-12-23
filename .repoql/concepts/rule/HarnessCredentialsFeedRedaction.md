@@ -26,5 +26,6 @@ A new adapter that accepts MISTRAL_API_KEY adds it to src/credentials.ts and rea
 
 **Depth**
 - The name pattern (API_KEY, _TOKEN, _SECRET, _ACCESS_KEY, _PASSWORD) is a backstop, not the declaration: a key whose name does not match it is scrubbed only if it is listed.
+- A credential the agent is given while it runs has no name in the environment. Claude Code signed in without a key holds one, so its adapter hands over what it was given through `secrets()`, and the review scrubs that too.
 - Values shorter than eight characters are never scrubbed, so switches such as CLAUDE_CODE_USE_BEDROCK=1 are left alone.
 - SeeAlso: a binary store (SQLite) can split a value across pages, so a secret is scrubbed from a session's logical export, never from the database file.

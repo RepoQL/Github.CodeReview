@@ -3370,13 +3370,13 @@ var require_data_url = __commonJS({
     }
     function collectASequenceOfCodePointsFast(char, input, position) {
       const idx = input.indexOf(char, position.position);
-      const start = position.position;
+      const start2 = position.position;
       if (idx === -1) {
         position.position = input.length;
-        return input.slice(start);
+        return input.slice(start2);
       }
       position.position = idx;
-      return input.slice(start, position.position);
+      return input.slice(start2, position.position);
     }
     function stringPercentDecode(input) {
       const bytes = encoder.encode(input);
@@ -5382,11 +5382,11 @@ var require_formdata_parser = __commonJS({
       return name;
     }
     function collectASequenceOfBytes(condition, input, position) {
-      let start = position.position;
-      while (start < input.length && condition(input[start])) {
-        ++start;
+      let start2 = position.position;
+      while (start2 < input.length && condition(input[start2])) {
+        ++start2;
       }
-      return input.subarray(position.position, position.position = start);
+      return input.subarray(position.position, position.position = start2);
     }
     function removeChars(buf, leading, trailing, predicate) {
       let lead = 0;
@@ -5399,12 +5399,12 @@ var require_formdata_parser = __commonJS({
       }
       return lead === 0 && trail === buf.length - 1 ? buf : buf.subarray(lead, trail + 1);
     }
-    function bufferStartsWith(buffer3, start, position) {
-      if (buffer3.length < start.length) {
+    function bufferStartsWith(buffer3, start2, position) {
+      if (buffer3.length < start2.length) {
         return false;
       }
-      for (let i = 0; i < start.length; i++) {
-        if (start[i] !== buffer3[position.position + i]) {
+      for (let i = 0; i < start2.length; i++) {
+        if (start2[i] !== buffer3[position.position + i]) {
           return false;
         }
       }
@@ -5810,8 +5810,8 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_status: (p, at, len) => {
             assert4(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
-            return currentParser.onStatus(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
+            return currentParser.onStatus(new FastBuffer(currentBufferRef.buffer, start2, len)) || 0;
           },
           wasm_on_message_begin: (p) => {
             assert4(currentParser.ptr === p);
@@ -5819,13 +5819,13 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_header_field: (p, at, len) => {
             assert4(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
-            return currentParser.onHeaderField(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
+            return currentParser.onHeaderField(new FastBuffer(currentBufferRef.buffer, start2, len)) || 0;
           },
           wasm_on_header_value: (p, at, len) => {
             assert4(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
-            return currentParser.onHeaderValue(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
+            return currentParser.onHeaderValue(new FastBuffer(currentBufferRef.buffer, start2, len)) || 0;
           },
           wasm_on_headers_complete: (p, statusCode, upgrade, shouldKeepAlive) => {
             assert4(currentParser.ptr === p);
@@ -5833,8 +5833,8 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_body: (p, at, len) => {
             assert4(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
-            return currentParser.onBody(new FastBuffer(currentBufferRef.buffer, start, len)) || 0;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
+            return currentParser.onBody(new FastBuffer(currentBufferRef.buffer, start2, len)) || 0;
           },
           wasm_on_message_complete: (p) => {
             assert4(currentParser.ptr === p);
@@ -9282,8 +9282,8 @@ var require_retry_handler = __commonJS({
             this.abort(contentLengthError);
             return false;
           }
-          const { start, size, end = size - 1 } = contentRange;
-          if (this.start !== start || this.end != null && this.end !== end) {
+          const { start: start2, size, end = size - 1 } = contentRange;
+          if (this.start !== start2 || this.end != null && this.end !== end) {
             this.abort(
               new RequestRetryError("Content-Range mismatch", statusCode, {
                 headers,
@@ -9312,13 +9312,13 @@ var require_retry_handler = __commonJS({
               this.abort(contentLengthError);
               return false;
             }
-            const { start, size, end = size - 1 } = range4;
+            const { start: start2, size, end = size - 1 } = range4;
             assert4(
-              start != null && Number.isFinite(start),
+              start2 != null && Number.isFinite(start2),
               "content-range mismatch"
             );
             assert4(end != null && Number.isFinite(end), "invalid content-length");
-            this.start = start;
+            this.start = start2;
             this.end = end;
           }
           if (this.end == null) {
@@ -9644,9 +9644,9 @@ var require_readable = __commonJS({
       }
       const { _readableState: state3 } = consume2.stream;
       if (state3.bufferIndex) {
-        const start = state3.bufferIndex;
+        const start2 = state3.bufferIndex;
         const end = state3.buffer.length;
-        for (let n = start; n < end; n++) {
+        for (let n = start2; n < end; n++) {
           consumePush(consume2, state3.buffer[n]);
         }
       } else {
@@ -9671,8 +9671,8 @@ var require_readable = __commonJS({
       }
       const buffer3 = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks, length);
       const bufferLength = buffer3.length;
-      const start = bufferLength > 2 && buffer3[0] === 239 && buffer3[1] === 187 && buffer3[2] === 191 ? 3 : 0;
-      return buffer3.utf8Slice(start, bufferLength);
+      const start2 = bufferLength > 2 && buffer3[0] === 239 && buffer3[1] === 187 && buffer3[2] === 191 ? 3 : 0;
+      return buffer3.utf8Slice(start2, bufferLength);
     }
     function chunksConcat(chunks, length) {
       if (chunks.length === 0 || length === 0) {
@@ -18322,19 +18322,19 @@ var require_eventsource_stream = __commonJS({
     var minParserItems = 1024;
     var maxParserItems = 131072;
     var bytesPerParserItem = 128;
-    function isASCIINumberBytes(buffer4, start) {
-      if (start >= buffer4.length) {
+    function isASCIINumberBytes(buffer4, start2) {
+      if (start2 >= buffer4.length) {
         return false;
       }
-      for (let i = start; i < buffer4.length; i++) {
+      for (let i = start2; i < buffer4.length; i++) {
         if (buffer4[i] < 48 || buffer4[i] > 57) {
           return false;
         }
       }
       return true;
     }
-    function isValidLastEventIdBytes(buffer4, start) {
-      for (let i = start; i < buffer4.length; i++) {
+    function isValidLastEventIdBytes(buffer4, start2) {
+      for (let i = start2; i < buffer4.length; i++) {
         if (buffer4[i] === 0) {
           return false;
         }
@@ -18637,9 +18637,9 @@ ${value}`;
         let length = 0;
         for (let i = this.lineChunkIndex; i <= this.chunkIndex; i++) {
           const chunk = this.chunks[i];
-          const start = i === this.lineChunkIndex ? this.linePos : 0;
+          const start2 = i === this.lineChunkIndex ? this.linePos : 0;
           const end = i === this.chunkIndex ? this.pos : chunk.length;
-          const slice = chunk.subarray(start, end);
+          const slice = chunk.subarray(start2, end);
           length += slice.length;
           chunks.push(slice);
         }
@@ -19798,7 +19798,7 @@ var require_binary_reader = __commonJS({
        * Supports WireType.StartGroup since v2.0.0-alpha.23.
        */
       skip(wireType) {
-        let start = this.pos;
+        let start2 = this.pos;
         switch (wireType) {
           case binary_format_contract_1.WireType.Varint:
             while (this.buf[this.pos++] & 128) {
@@ -19823,7 +19823,7 @@ var require_binary_reader = __commonJS({
             throw new Error("cant skip wire type " + wireType);
         }
         this.assertBounds();
-        return this.buf.subarray(start, this.pos);
+        return this.buf.subarray(start2, this.pos);
       }
       /**
        * Throws error if position in byte array is out of range.
@@ -19915,10 +19915,10 @@ var require_binary_reader = __commonJS({
        */
       bytes() {
         let len = this.uint32();
-        let start = this.pos;
+        let start2 = this.pos;
         this.pos += len;
         this.assertBounds();
-        return this.buf.subarray(start, start + len);
+        return this.buf.subarray(start2, start2 + len);
       }
       /**
        * Read a `string` field, length-delimited data converted to UTF-8 text.
@@ -22621,7 +22621,7 @@ var require_rpc_output_stream = __commonJS({
 var require_unary_call = __commonJS({
   "node_modules/@protobuf-ts/runtime-rpc/build/commonjs/unary-call.js"(exports2) {
     "use strict";
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -22668,7 +22668,7 @@ var require_unary_call = __commonJS({
         return this.promiseFinished().then((value) => onfulfilled ? Promise.resolve(onfulfilled(value)) : value, (reason) => onrejected ? Promise.resolve(onrejected(reason)) : Promise.reject(reason));
       }
       promiseFinished() {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           let [headers, response, status, trailers] = yield Promise.all([this.headers, this.response, this.status, this.trailers]);
           return {
             method: this.method,
@@ -22690,7 +22690,7 @@ var require_unary_call = __commonJS({
 var require_server_streaming_call = __commonJS({
   "node_modules/@protobuf-ts/runtime-rpc/build/commonjs/server-streaming-call.js"(exports2) {
     "use strict";
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -22739,7 +22739,7 @@ var require_server_streaming_call = __commonJS({
         return this.promiseFinished().then((value) => onfulfilled ? Promise.resolve(onfulfilled(value)) : value, (reason) => onrejected ? Promise.resolve(onrejected(reason)) : Promise.reject(reason));
       }
       promiseFinished() {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           let [headers, status, trailers] = yield Promise.all([this.headers, this.status, this.trailers]);
           return {
             method: this.method,
@@ -22760,7 +22760,7 @@ var require_server_streaming_call = __commonJS({
 var require_client_streaming_call = __commonJS({
   "node_modules/@protobuf-ts/runtime-rpc/build/commonjs/client-streaming-call.js"(exports2) {
     "use strict";
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -22808,7 +22808,7 @@ var require_client_streaming_call = __commonJS({
         return this.promiseFinished().then((value) => onfulfilled ? Promise.resolve(onfulfilled(value)) : value, (reason) => onrejected ? Promise.resolve(onrejected(reason)) : Promise.reject(reason));
       }
       promiseFinished() {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           let [headers, response, status, trailers] = yield Promise.all([this.headers, this.response, this.status, this.trailers]);
           return {
             method: this.method,
@@ -22829,7 +22829,7 @@ var require_client_streaming_call = __commonJS({
 var require_duplex_streaming_call = __commonJS({
   "node_modules/@protobuf-ts/runtime-rpc/build/commonjs/duplex-streaming-call.js"(exports2) {
     "use strict";
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -22877,7 +22877,7 @@ var require_duplex_streaming_call = __commonJS({
         return this.promiseFinished().then((value) => onfulfilled ? Promise.resolve(onfulfilled(value)) : value, (reason) => onrejected ? Promise.resolve(onrejected(reason)) : Promise.reject(reason));
       }
       promiseFinished() {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           let [headers, status, trailers] = yield Promise.all([this.headers, this.status, this.trailers]);
           return {
             method: this.method,
@@ -22897,7 +22897,7 @@ var require_duplex_streaming_call = __commonJS({
 var require_test_transport = __commonJS({
   "node_modules/@protobuf-ts/runtime-rpc/build/commonjs/test-transport.js"(exports2) {
     "use strict";
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -23001,7 +23001,7 @@ var require_test_transport = __commonJS({
        * not reject. If it does, code is broken.
        */
       streamResponses(method, stream5, abort) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           const messages = [];
           if (this.data.response === void 0) {
             messages.push(method.O.create());
@@ -27851,10 +27851,10 @@ var require_polyfills = __commonJS({
       if (platform2 === "win32") {
         fs13.rename = typeof fs13.rename !== "function" ? fs13.rename : (function(fs$rename) {
           function rename2(from, to, cb) {
-            var start = Date.now();
+            var start2 = Date.now();
             var backoff = 0;
             fs$rename(from, to, function CB(er) {
-              if (er && (er.code === "EACCES" || er.code === "EPERM" || er.code === "EBUSY") && Date.now() - start < 6e4) {
+              if (er && (er.code === "EACCES" || er.code === "EPERM" || er.code === "EBUSY") && Date.now() - start2 < 6e4) {
                 setTimeout(function() {
                   fs13.stat(to, function(stater, st) {
                     if (stater && stater.code === "ENOENT")
@@ -28854,7 +28854,7 @@ var require_BufferList = __commonJS({
         this.head = this.tail = null;
         this.length = 0;
       };
-      BufferList.prototype.join = function join16(s) {
+      BufferList.prototype.join = function join17(s) {
         if (this.length === 0) return "";
         var p = this.head;
         var ret = "" + p.data;
@@ -30661,19 +30661,19 @@ var require_overRest = __commonJS({
   "node_modules/lodash/_overRest.js"(exports2, module) {
     var apply = require_apply();
     var nativeMax = Math.max;
-    function overRest(func, start, transform) {
-      start = nativeMax(start === void 0 ? func.length - 1 : start, 0);
+    function overRest(func, start2, transform) {
+      start2 = nativeMax(start2 === void 0 ? func.length - 1 : start2, 0);
       return function() {
-        var args = arguments, index = -1, length = nativeMax(args.length - start, 0), array = Array(length);
+        var args = arguments, index = -1, length = nativeMax(args.length - start2, 0), array = Array(length);
         while (++index < length) {
-          array[index] = args[start + index];
+          array[index] = args[start2 + index];
         }
         index = -1;
-        var otherArgs = Array(start + 1);
-        while (++index < start) {
+        var otherArgs = Array(start2 + 1);
+        while (++index < start2) {
           otherArgs[index] = args[index];
         }
-        otherArgs[start] = transform(array);
+        otherArgs[start2] = transform(array);
         return apply(func, this, otherArgs);
       };
     }
@@ -30982,8 +30982,8 @@ var require_baseRest = __commonJS({
     var identity = require_identity();
     var overRest = require_overRest();
     var setToString = require_setToString();
-    function baseRest(func, start) {
-      return setToString(overRest(func, start, identity), func + "");
+    function baseRest(func, start2) {
+      return setToString(overRest(func, start2, identity), func + "");
     }
     module.exports = baseRest;
   }
@@ -31401,8 +31401,8 @@ var require_primordials = __commonJS({
       ArrayPrototypePush(self2, el) {
         return self2.push(el);
       },
-      ArrayPrototypeSlice(self2, start, end) {
-        return self2.slice(start, end);
+      ArrayPrototypeSlice(self2, start2, end) {
+        return self2.slice(start2, end);
       },
       Error,
       FunctionPrototypeCall(fn, thisArgs, ...args) {
@@ -31452,8 +31452,8 @@ var require_primordials = __commonJS({
       },
       SafeSet: Set,
       String,
-      StringPrototypeSlice(self2, start, end) {
-        return self2.slice(start, end);
+      StringPrototypeSlice(self2, start2, end) {
+        return self2.slice(start2, end);
       },
       StringPrototypeToLowerCase(self2) {
         return self2.toLowerCase();
@@ -31562,8 +31562,8 @@ var require_errors2 = __commonJS({
     function addNumericalSeparator(val) {
       let res = "";
       let i = val.length;
-      const start = val[0] === "-" ? 1 : 0;
-      for (; i >= start + 4; i -= 3) {
+      const start2 = val[0] === "-" ? 1 : 0;
+      for (; i >= start2 + 4; i -= 3) {
         res = `_${val.slice(i - 3, i)}${res}`;
       }
       return `${val.slice(0, i)}${res}`;
@@ -39558,7 +39558,7 @@ var require_ast = __commonJS({
             this.#uflag = this.#uflag || uflag;
             return re;
           }).join("");
-          let start2 = "";
+          let start3 = "";
           if (this.isStart()) {
             if (typeof this.#parts[0] === "string") {
               const dotTravAllowed = this.#parts.length === 1 && justDots2.has(this.#parts[0]);
@@ -39571,7 +39571,7 @@ var require_ast = __commonJS({
                   src.startsWith("\\.\\.") && aps.has(src.charAt(4))
                 );
                 const needNoDot = !dot && !allowDot && aps.has(src.charAt(0));
-                start2 = needNoTrav ? startNoTraversal2 : needNoDot ? startNoDot2 : "";
+                start3 = needNoTrav ? startNoTraversal2 : needNoDot ? startNoDot2 : "";
               }
             }
           }
@@ -39579,7 +39579,7 @@ var require_ast = __commonJS({
           if (this.isEnd() && this.#root.#filledNegs && this.#parent?.type === "!") {
             end = "(?:$|\\/)";
           }
-          const final2 = start2 + src + end;
+          const final2 = start3 + src + end;
           return [
             final2,
             (0, unescape_js_1.unescape)(src),
@@ -39588,7 +39588,7 @@ var require_ast = __commonJS({
           ];
         }
         const repeated2 = this.type === "*" || this.type === "+";
-        const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
+        const start2 = this.type === "!" ? "(?:(?!(?:" : "(?:";
         let body3 = this.#partsToRegExp(dot);
         if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
           const s = this.toString();
@@ -39613,7 +39613,7 @@ var require_ast = __commonJS({
             // !() must match something,but !(x) can match ''
             "))" + (this.isStart() && !dot && !allowDot ? startNoDot2 : "") + star3 + ")"
           ) : this.type === "@" ? ")" : this.type === "?" ? ")?" : this.type === "+" && bodyDotAllowed ? ")" : this.type === "*" && bodyDotAllowed ? `)?` : `)${this.type}`;
-          final = start + body3 + close;
+          final = start2 + body3 + close;
         }
         return [
           final,
@@ -40884,8 +40884,8 @@ var require_commonjs4 = __commonJS({
         const starts = new ZeroArray(this.#max);
         this.#ttls = ttls;
         this.#starts = starts;
-        this.#setItemTTL = (index, ttl, start = perf.now()) => {
-          starts[index] = ttl !== 0 ? start : 0;
+        this.#setItemTTL = (index, ttl, start2 = perf.now()) => {
+          starts[index] = ttl !== 0 ? start2 : 0;
           ttls[index] = ttl;
           if (ttl !== 0 && this.ttlAutopurge) {
             const t = setTimeout(() => {
@@ -40904,13 +40904,13 @@ var require_commonjs4 = __commonJS({
         this.#statusTTL = (status, index) => {
           if (ttls[index]) {
             const ttl = ttls[index];
-            const start = starts[index];
-            if (!ttl || !start)
+            const start2 = starts[index];
+            if (!ttl || !start2)
               return;
             status.ttl = ttl;
-            status.start = start;
+            status.start = start2;
             status.now = cachedNow || getNow();
-            const age = status.now - start;
+            const age = status.now - start2;
             status.remainingTTL = ttl - age;
           }
         };
@@ -40932,11 +40932,11 @@ var require_commonjs4 = __commonJS({
             return 0;
           }
           const ttl = ttls[index];
-          const start = starts[index];
-          if (!ttl || !start) {
+          const start2 = starts[index];
+          if (!ttl || !start2) {
             return Infinity;
           }
-          const age = (cachedNow || getNow()) - start;
+          const age = (cachedNow || getNow()) - start2;
           return ttl - age;
         };
         this.#isStale = (index) => {
@@ -41217,9 +41217,9 @@ var require_commonjs4 = __commonJS({
         const entry = { value };
         if (this.#ttls && this.#starts) {
           const ttl = this.#ttls[i];
-          const start = this.#starts[i];
-          if (ttl && start) {
-            const remain = ttl - (perf.now() - start);
+          const start2 = this.#starts[i];
+          if (ttl && start2) {
+            const remain = ttl - (perf.now() - start2);
             entry.ttl = remain;
             entry.start = Date.now();
           }
@@ -41317,7 +41317,7 @@ var require_commonjs4 = __commonJS({
           this.delete(k);
           return this;
         }
-        const { ttl = this.ttl, start, noDisposeOnSet = this.noDisposeOnSet, sizeCalculation = this.sizeCalculation, status } = setOptions;
+        const { ttl = this.ttl, start: start2, noDisposeOnSet = this.noDisposeOnSet, sizeCalculation = this.sizeCalculation, status } = setOptions;
         let { noUpdateTTL = this.noUpdateTTL } = setOptions;
         const size = this.#requireSize(k, v, setOptions.size || 0, sizeCalculation);
         if (this.maxEntrySize && size > this.maxEntrySize) {
@@ -41383,7 +41383,7 @@ var require_commonjs4 = __commonJS({
         }
         if (this.#ttls) {
           if (!noUpdateTTL) {
-            this.#setItemTTL(index, ttl, start);
+            this.#setItemTTL(index, ttl, start2);
           }
           if (status)
             this.#statusTTL(status, index);
@@ -42654,14 +42654,14 @@ var require_commonjs5 = __commonJS({
        */
       [Symbol.asyncIterator]() {
         this[DISCARDED] = false;
-        let stopped2 = false;
+        let stopped3 = false;
         const stop2 = async () => {
           this.pause();
-          stopped2 = true;
+          stopped3 = true;
           return { value: void 0, done: true };
         };
         const next = () => {
-          if (stopped2)
+          if (stopped3)
             return stop2();
           const res = this.read();
           if (res !== null)
@@ -42720,17 +42720,17 @@ var require_commonjs5 = __commonJS({
        */
       [Symbol.iterator]() {
         this[DISCARDED] = false;
-        let stopped2 = false;
+        let stopped3 = false;
         const stop2 = () => {
           this.pause();
           this.off(ERROR, stop2);
           this.off(DESTROYED, stop2);
           this.off("end", stop2);
-          stopped2 = true;
+          stopped3 = true;
           return { done: true, value: void 0 };
         };
         const next = () => {
-          if (stopped2)
+          if (stopped3)
             return stop2();
           const value = this.read();
           return value === null ? stop2() : { done: false, value };
@@ -44264,9 +44264,9 @@ var require_commonjs6 = __commonJS({
             }
           }, true);
         };
-        const start = entry;
+        const start2 = entry;
         return new Promise((res, rej) => {
-          walk(start, (er) => {
+          walk(start2, (er) => {
             if (er)
               return rej(er);
             res(results);
@@ -47887,8 +47887,8 @@ var require_b4a = __commonJS({
     function concat2(buffers, totalLength) {
       return Buffer.concat(buffers, totalLength);
     }
-    function copy(source, target, targetStart, start, end) {
-      return toBuffer(source).copy(target, targetStart, start, end);
+    function copy(source, target, targetStart, start2, end) {
+      return toBuffer(source).copy(target, targetStart, start2, end);
     }
     function equals(a, b) {
       return toBuffer(a).equals(b);
@@ -47921,11 +47921,11 @@ var require_b4a = __commonJS({
       if (Buffer.isBuffer(buffer3)) return buffer3;
       return Buffer.from(buffer3.buffer, buffer3.byteOffset, buffer3.byteLength);
     }
-    function toString5(buffer3, encoding, start, end) {
-      return toBuffer(buffer3).toString(encoding, start, end);
+    function toString5(buffer3, encoding, start2, end) {
+      return toBuffer(buffer3).toString(encoding, start2, end);
     }
-    function toHex(buffer3, start, end) {
-      return toBuffer(buffer3).toString("hex", start, end);
+    function toHex(buffer3, start2, end) {
+      return toBuffer(buffer3).toString("hex", start2, end);
     }
     function write(buffer3, string2, offset, length, encoding) {
       return toBuffer(buffer3).write(string2, offset, length, encoding);
@@ -48060,10 +48060,10 @@ var require_utf8_decoder = __commonJS({
           return b4a.toString(data, "utf8");
         }
         let result = "";
-        let start = 0;
+        let start2 = 0;
         if (this.bytesNeeded > 0) {
-          while (start < data.byteLength) {
-            const byte = data[start];
+          while (start2 < data.byteLength) {
+            const byte = data[start2];
             if (byte < this.lowerBoundary || byte > this.upperBoundary) {
               result += "\uFFFD";
               this._reset();
@@ -48073,7 +48073,7 @@ var require_utf8_decoder = __commonJS({
             this.upperBoundary = 191;
             this.codePoint = this.codePoint << 6 | byte & 63;
             this.bytesSeen++;
-            start++;
+            start2++;
             if (this.bytesSeen === this.bytesNeeded) {
               result += String.fromCodePoint(this.codePoint);
               this._reset();
@@ -48082,9 +48082,9 @@ var require_utf8_decoder = __commonJS({
           }
           if (this.bytesNeeded > 0) return result;
         }
-        const trailing = trailingIncomplete(data, start);
+        const trailing = trailingIncomplete(data, start2);
         const end = data.byteLength - trailing;
-        if (end > start) result += b4a.toString(data, "utf8", start, end);
+        if (end > start2) result += b4a.toString(data, "utf8", start2, end);
         for (let i = end; i < data.byteLength; i++) {
           const byte = data[i];
           if (this.bytesNeeded === 0) {
@@ -48143,13 +48143,13 @@ var require_utf8_decoder = __commonJS({
         this.upperBoundary = 191;
       }
     };
-    function trailingIncomplete(data, start) {
+    function trailingIncomplete(data, start2) {
       const len = data.byteLength;
-      if (len <= start) return 0;
-      const limit = Math.max(start, len - 4);
+      if (len <= start2) return 0;
+      const limit = Math.max(start2, len - 4);
       let i = len - 1;
       while (i > limit && (data[i] & 192) === 128) i--;
-      if (i < start) return 0;
+      if (i < start2) return 0;
       const byte = data[i];
       let needed;
       if (byte <= 127) return 0;
@@ -50797,7 +50797,7 @@ var require_lib2 = __commonJS({
         return result;
       };
     })();
-    var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
+    var __awaiter31 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
         return value instanceof P ? value : new P(function(resolve6) {
           resolve6(value);
@@ -50905,8 +50905,8 @@ var require_lib2 = __commonJS({
         this.message = message2;
       }
       readBody() {
-        return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve6) => __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
+          return new Promise((resolve6) => __awaiter31(this, void 0, void 0, function* () {
             let output = Buffer.alloc(0);
             this.message.on("data", (chunk) => {
               output = Buffer.concat([output, chunk]);
@@ -50918,8 +50918,8 @@ var require_lib2 = __commonJS({
         });
       }
       readBodyBuffer() {
-        return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve6) => __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
+          return new Promise((resolve6) => __awaiter31(this, void 0, void 0, function* () {
             const chunks = [];
             this.message.on("data", (chunk) => {
               chunks.push(chunk);
@@ -50975,42 +50975,42 @@ var require_lib2 = __commonJS({
         }
       }
       options(requestUrl, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("OPTIONS", requestUrl, null, additionalHeaders || {});
         });
       }
       get(requestUrl, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("GET", requestUrl, null, additionalHeaders || {});
         });
       }
       del(requestUrl, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("DELETE", requestUrl, null, additionalHeaders || {});
         });
       }
       post(requestUrl, data, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("POST", requestUrl, data, additionalHeaders || {});
         });
       }
       patch(requestUrl, data, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("PATCH", requestUrl, data, additionalHeaders || {});
         });
       }
       put(requestUrl, data, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("PUT", requestUrl, data, additionalHeaders || {});
         });
       }
       head(requestUrl, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request("HEAD", requestUrl, null, additionalHeaders || {});
         });
       }
       sendStream(verb, requestUrl, stream5, additionalHeaders) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return this.request(verb, requestUrl, stream5, additionalHeaders);
         });
       }
@@ -51019,14 +51019,14 @@ var require_lib2 = __commonJS({
        * Be aware that not found returns a null.  Other errors (4xx, 5xx) reject the promise
        */
       getJson(requestUrl_1) {
-        return __awaiter30(this, arguments, void 0, function* (requestUrl, additionalHeaders = {}) {
+        return __awaiter31(this, arguments, void 0, function* (requestUrl, additionalHeaders = {}) {
           additionalHeaders[Headers2.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers2.Accept, MediaTypes2.ApplicationJson);
           const res = yield this.get(requestUrl, additionalHeaders);
           return this._processResponse(res, this.requestOptions);
         });
       }
       postJson(requestUrl_1, obj_1) {
-        return __awaiter30(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
+        return __awaiter31(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
           const data = JSON.stringify(obj, null, 2);
           additionalHeaders[Headers2.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers2.Accept, MediaTypes2.ApplicationJson);
           additionalHeaders[Headers2.ContentType] = this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes2.ApplicationJson);
@@ -51035,7 +51035,7 @@ var require_lib2 = __commonJS({
         });
       }
       putJson(requestUrl_1, obj_1) {
-        return __awaiter30(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
+        return __awaiter31(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
           const data = JSON.stringify(obj, null, 2);
           additionalHeaders[Headers2.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers2.Accept, MediaTypes2.ApplicationJson);
           additionalHeaders[Headers2.ContentType] = this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes2.ApplicationJson);
@@ -51044,7 +51044,7 @@ var require_lib2 = __commonJS({
         });
       }
       patchJson(requestUrl_1, obj_1) {
-        return __awaiter30(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
+        return __awaiter31(this, arguments, void 0, function* (requestUrl, obj, additionalHeaders = {}) {
           const data = JSON.stringify(obj, null, 2);
           additionalHeaders[Headers2.Accept] = this._getExistingOrDefaultHeader(additionalHeaders, Headers2.Accept, MediaTypes2.ApplicationJson);
           additionalHeaders[Headers2.ContentType] = this._getExistingOrDefaultContentTypeHeader(additionalHeaders, MediaTypes2.ApplicationJson);
@@ -51058,7 +51058,7 @@ var require_lib2 = __commonJS({
        * Prefer get, del, post and patch
        */
       request(verb, requestUrl, data, headers) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           if (this._disposed) {
             throw new Error("Client has already been disposed.");
           }
@@ -51132,7 +51132,7 @@ var require_lib2 = __commonJS({
        * @param data
        */
       requestRaw(info2, data) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           return new Promise((resolve6, reject) => {
             function callbackForResult(err, res) {
               if (err) {
@@ -51381,15 +51381,15 @@ var require_lib2 = __commonJS({
         return baseUserAgent;
       }
       _performExponentialBackoff(retryNumber) {
-        return __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
           retryNumber = Math.min(ExponentialBackoffCeiling2, retryNumber);
           const ms = ExponentialBackoffTimeSlice2 * Math.pow(2, retryNumber);
           return new Promise((resolve6) => setTimeout(() => resolve6(), ms));
         });
       }
       _processResponse(res, options) {
-        return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve6, reject) => __awaiter30(this, void 0, void 0, function* () {
+        return __awaiter31(this, void 0, void 0, function* () {
+          return new Promise((resolve6, reject) => __awaiter31(this, void 0, void 0, function* () {
             const statusCode = res.message.statusCode || 0;
             const response = {
               statusCode,
@@ -57201,11 +57201,11 @@ var require_implementation6 = __commonJS({
     var ValidateTypedArray = require_ValidateTypedArray();
     var typedArrayBuffer = require_typed_array_buffer();
     var typedArrayByteOffset = require_typed_array_byte_offset();
-    module.exports = function slice(start, end) {
+    module.exports = function slice(start2, end) {
       var O = this;
       ValidateTypedArray(O, "SEQ-CST");
       var len = O.length;
-      var relativeStart = ToIntegerOrInfinity(start);
+      var relativeStart = ToIntegerOrInfinity(start2);
       var k;
       if (relativeStart === -Infinity) {
         k = 0;
@@ -58032,8 +58032,8 @@ var require_buffers = __commonJS({
       }
       return this.length;
     };
-    Buffers.prototype.copy = function(dst, dStart, start, end) {
-      return this.slice(start, end).copy(dst, dStart, 0, end - start);
+    Buffers.prototype.copy = function(dst, dStart, start2, end) {
+      return this.slice(start2, end).copy(dst, dStart, 0, end - start2);
     };
     Buffers.prototype.splice = function(i, howMany) {
       var buffers = this.buffers;
@@ -58054,17 +58054,17 @@ var require_buffers = __commonJS({
         startBytes += buffers[ii].length;
       }
       if (index - startBytes > 0) {
-        var start = index - startBytes;
-        if (start + howMany < buffers[ii].length) {
-          removed.push(buffers[ii].slice(start, start + howMany));
+        var start2 = index - startBytes;
+        if (start2 + howMany < buffers[ii].length) {
+          removed.push(buffers[ii].slice(start2, start2 + howMany));
           var orig = buffers[ii];
-          var buf0 = new Buffer(start);
-          for (var i = 0; i < start; i++) {
+          var buf0 = new Buffer(start2);
+          for (var i = 0; i < start2; i++) {
             buf0[i] = orig[i];
           }
-          var buf1 = new Buffer(orig.length - start - howMany);
-          for (var i = start + howMany; i < orig.length; i++) {
-            buf1[i - howMany - start] = orig[i];
+          var buf1 = new Buffer(orig.length - start2 - howMany);
+          for (var i = start2 + howMany; i < orig.length; i++) {
+            buf1[i - howMany - start2] = orig[i];
           }
           if (reps.length > 0) {
             var reps_ = reps.slice();
@@ -58078,8 +58078,8 @@ var require_buffers = __commonJS({
             ii += 2;
           }
         } else {
-          removed.push(buffers[ii].slice(start));
-          buffers[ii] = buffers[ii].slice(0, start);
+          removed.push(buffers[ii].slice(start2));
+          buffers[ii] = buffers[ii].slice(0, start2);
           ii++;
         }
       }
@@ -58115,10 +58115,10 @@ var require_buffers = __commonJS({
       var ti = 0;
       for (var ii = si; ti < j - i && ii < buffers.length; ii++) {
         var len = buffers[ii].length;
-        var start = ti === 0 ? i - startBytes : 0;
-        var end = ti + len >= j - i ? Math.min(start + (j - i) - ti, len) : len;
-        buffers[ii].copy(target, ti, start, end);
-        ti += end - start;
+        var start2 = ti === 0 ? i - startBytes : 0;
+        var end = ti + len >= j - i ? Math.min(start2 + (j - i) - ti, len) : len;
+        buffers[ii].copy(target, ti, start2, end);
+        ti += end - start2;
       }
       return target;
     };
@@ -58197,8 +58197,8 @@ var require_buffers = __commonJS({
     Buffers.prototype.toBuffer = function() {
       return this.slice();
     };
-    Buffers.prototype.toString = function(encoding, start, end) {
-      return this.slice(start, end).toString(encoding);
+    Buffers.prototype.toString = function(encoding, start2, end) {
+      return this.slice(start2, end).toString(encoding);
     };
   }
 });
@@ -59120,9 +59120,9 @@ var require_unzip_stream = __commonJS({
               extra.uid = uid;
               extra.gid = gid;
               if (vars.extraSize > 14) {
-                var start = index + offset;
+                var start2 = index + offset;
                 var end = index + vars.extraSize - 14;
-                var symlinkName = this._decodeString(data.slice(start, end));
+                var symlinkName = this._decodeString(data.slice(start2, end));
                 extra.symlink = symlinkName;
               }
             }
@@ -60265,20 +60265,20 @@ var require_light = __commonJS({
             return Object.keys(this.instances);
           }
           async clusterKeys() {
-            var cursor, end, found, i, k, keys, len, next, start;
+            var cursor, end, found, i, k, keys, len, next, start2;
             if (this.connection == null) {
               return this.Promise.resolve(this.keys());
             }
             keys = [];
             cursor = null;
-            start = `b_${this.id}-`.length;
+            start2 = `b_${this.id}-`.length;
             end = "_settings".length;
             while (cursor !== 0) {
               [next, found] = await this.connection.__runCommand__(["scan", cursor != null ? cursor : 0, "match", `b_${this.id}-*_settings`, "count", 1e4]);
               cursor = ~~next;
               for (i = 0, len = found.length; i < len; i++) {
                 k = found[i];
-                keys.push(k.slice(start, -end));
+                keys.push(k.slice(start2, -end));
               }
             }
             return keys;
@@ -63750,10 +63750,97 @@ var BearerCredentialHandler = class {
   }
 };
 
+// node_modules/@actions/core/lib/oidc-utils.js
+var __awaiter3 = function(thisArg, _arguments, P, generator) {
+  function adopt(value) {
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
+    });
+  }
+  return new (P || (P = Promise))(function(resolve6, reject) {
+    function fulfilled(value) {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function rejected(value) {
+      try {
+        step(generator["throw"](value));
+      } catch (e) {
+        reject(e);
+      }
+    }
+    function step(result) {
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
+    }
+    step((generator = generator.apply(thisArg, _arguments || [])).next());
+  });
+};
+var OidcClient = class _OidcClient {
+  static createHttpClient(allowRetry = true, maxRetry = 10) {
+    const requestOptions = {
+      allowRetries: allowRetry,
+      maxRetries: maxRetry
+    };
+    return new HttpClient("actions/oidc-client", [new BearerCredentialHandler(_OidcClient.getRequestToken())], requestOptions);
+  }
+  static getRequestToken() {
+    const token = process.env["ACTIONS_ID_TOKEN_REQUEST_TOKEN"];
+    if (!token) {
+      throw new Error("Unable to get ACTIONS_ID_TOKEN_REQUEST_TOKEN env variable");
+    }
+    return token;
+  }
+  static getIDTokenUrl() {
+    const runtimeUrl = process.env["ACTIONS_ID_TOKEN_REQUEST_URL"];
+    if (!runtimeUrl) {
+      throw new Error("Unable to get ACTIONS_ID_TOKEN_REQUEST_URL env variable");
+    }
+    return runtimeUrl;
+  }
+  static getCall(id_token_url) {
+    return __awaiter3(this, void 0, void 0, function* () {
+      var _a2;
+      const httpclient = _OidcClient.createHttpClient();
+      const res = yield httpclient.getJson(id_token_url).catch((error2) => {
+        throw new Error(`Failed to get ID Token. 
+ 
+        Error Code : ${error2.statusCode}
+ 
+        Error Message: ${error2.message}`);
+      });
+      const id_token = (_a2 = res.result) === null || _a2 === void 0 ? void 0 : _a2.value;
+      if (!id_token) {
+        throw new Error("Response json body do not have ID Token field");
+      }
+      return id_token;
+    });
+  }
+  static getIDToken(audience) {
+    return __awaiter3(this, void 0, void 0, function* () {
+      try {
+        let id_token_url = _OidcClient.getIDTokenUrl();
+        if (audience) {
+          const encodedAudience = encodeURIComponent(audience);
+          id_token_url = `${id_token_url}&audience=${encodedAudience}`;
+        }
+        debug(`ID token url is ${id_token_url}`);
+        const id_token = yield _OidcClient.getCall(id_token_url);
+        setSecret(id_token);
+        return id_token;
+      } catch (error2) {
+        throw new Error(`Error message: ${error2.message}`);
+      }
+    });
+  }
+};
+
 // node_modules/@actions/core/lib/summary.js
 import { EOL as EOL3 } from "os";
 import { constants, promises } from "fs";
-var __awaiter3 = function(thisArg, _arguments, P, generator) {
+var __awaiter4 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -63793,7 +63880,7 @@ var Summary = class {
    * @returns step summary file path
    */
   filePath() {
-    return __awaiter3(this, void 0, void 0, function* () {
+    return __awaiter4(this, void 0, void 0, function* () {
       if (this._filePath) {
         return this._filePath;
       }
@@ -63834,7 +63921,7 @@ var Summary = class {
    * @returns {Promise<Summary>} summary instance
    */
   write(options) {
-    return __awaiter3(this, void 0, void 0, function* () {
+    return __awaiter4(this, void 0, void 0, function* () {
       const overwrite = !!(options === null || options === void 0 ? void 0 : options.overwrite);
       const filePath = yield this.filePath();
       const writeFunc = overwrite ? writeFile : appendFile;
@@ -63848,7 +63935,7 @@ var Summary = class {
    * @returns {Summary} summary instance
    */
   clear() {
-    return __awaiter3(this, void 0, void 0, function* () {
+    return __awaiter4(this, void 0, void 0, function* () {
       return this.emptyBuffer().write({ overwrite: true });
     });
   }
@@ -64051,7 +64138,7 @@ import * as path2 from "path";
 // node_modules/@actions/io/lib/io-util.js
 import * as fs2 from "fs";
 import * as path from "path";
-var __awaiter4 = function(thisArg, _arguments, P, generator) {
+var __awaiter5 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -64082,7 +64169,7 @@ var { chmod, copyFile, lstat, mkdir, open, readdir, rename, rm, rmdir, stat, sym
 var IS_WINDOWS = process.platform === "win32";
 var READONLY = fs2.constants.O_RDONLY;
 function exists(fsPath) {
-  return __awaiter4(this, void 0, void 0, function* () {
+  return __awaiter5(this, void 0, void 0, function* () {
     try {
       yield stat(fsPath);
     } catch (err) {
@@ -64105,7 +64192,7 @@ function isRooted(p) {
   return p.startsWith("/");
 }
 function tryGetExecutablePath(filePath, extensions) {
-  return __awaiter4(this, void 0, void 0, function* () {
+  return __awaiter5(this, void 0, void 0, function* () {
     let stats = void 0;
     try {
       stats = yield stat(filePath);
@@ -64175,7 +64262,7 @@ function isUnixExecutable(stats) {
 }
 
 // node_modules/@actions/io/lib/io.js
-var __awaiter5 = function(thisArg, _arguments, P, generator) {
+var __awaiter6 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -64203,7 +64290,7 @@ var __awaiter5 = function(thisArg, _arguments, P, generator) {
   });
 };
 function rmRF(inputPath) {
-  return __awaiter5(this, void 0, void 0, function* () {
+  return __awaiter6(this, void 0, void 0, function* () {
     if (IS_WINDOWS) {
       if (/[*"<>|]/.test(inputPath)) {
         throw new Error('File path must not contain `*`, `"`, `<`, `>` or `|` on Windows');
@@ -64222,13 +64309,13 @@ function rmRF(inputPath) {
   });
 }
 function mkdirP(fsPath) {
-  return __awaiter5(this, void 0, void 0, function* () {
+  return __awaiter6(this, void 0, void 0, function* () {
     ok(fsPath, "a path argument must be provided");
     yield mkdir(fsPath, { recursive: true });
   });
 }
 function which(tool, check) {
-  return __awaiter5(this, void 0, void 0, function* () {
+  return __awaiter6(this, void 0, void 0, function* () {
     if (!tool) {
       throw new Error("parameter 'tool' is required");
     }
@@ -64251,7 +64338,7 @@ function which(tool, check) {
   });
 }
 function findInPath(tool) {
-  return __awaiter5(this, void 0, void 0, function* () {
+  return __awaiter6(this, void 0, void 0, function* () {
     if (!tool) {
       throw new Error("parameter 'tool' is required");
     }
@@ -64294,7 +64381,7 @@ function findInPath(tool) {
 
 // node_modules/@actions/exec/lib/toolrunner.js
 import { setTimeout as setTimeout2 } from "timers";
-var __awaiter6 = function(thisArg, _arguments, P, generator) {
+var __awaiter7 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -64530,12 +64617,12 @@ var ToolRunner = class extends events.EventEmitter {
    * @returns   number
    */
   exec() {
-    return __awaiter6(this, void 0, void 0, function* () {
+    return __awaiter7(this, void 0, void 0, function* () {
       if (!isRooted(this.toolPath) && (this.toolPath.includes("/") || IS_WINDOWS2 && this.toolPath.includes("\\"))) {
         this.toolPath = path3.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
       }
       this.toolPath = yield which(this.toolPath, true);
-      return new Promise((resolve6, reject) => __awaiter6(this, void 0, void 0, function* () {
+      return new Promise((resolve6, reject) => __awaiter7(this, void 0, void 0, function* () {
         this._debug(`exec tool: ${this.toolPath}`);
         this._debug("arguments:");
         for (const arg of this.args) {
@@ -64739,7 +64826,7 @@ var ExecState = class _ExecState extends events.EventEmitter {
 };
 
 // node_modules/@actions/exec/lib/exec.js
-var __awaiter7 = function(thisArg, _arguments, P, generator) {
+var __awaiter8 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -64767,7 +64854,7 @@ var __awaiter7 = function(thisArg, _arguments, P, generator) {
   });
 };
 function exec(commandLine, args, options) {
-  return __awaiter7(this, void 0, void 0, function* () {
+  return __awaiter8(this, void 0, void 0, function* () {
     const commandArgs = argStringToArray(commandLine);
     if (commandArgs.length === 0) {
       throw new Error(`Parameter 'commandLine' cannot be null or empty.`);
@@ -64784,7 +64871,7 @@ var platform = os4.platform();
 var arch = os4.arch();
 
 // node_modules/@actions/core/lib/core.js
-var __awaiter8 = function(thisArg, _arguments, P, generator) {
+var __awaiter9 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -64881,7 +64968,7 @@ function endGroup() {
   issue("endgroup");
 }
 function group(name, fn) {
-  return __awaiter8(this, void 0, void 0, function* () {
+  return __awaiter9(this, void 0, void 0, function* () {
     startGroup(name);
     let result;
     try {
@@ -64902,10 +64989,15 @@ function saveState(name, value) {
 function getState(name) {
   return process.env[`STATE_${name}`] || "";
 }
+function getIDToken(aud) {
+  return __awaiter9(this, void 0, void 0, function* () {
+    return yield OidcClient.getIDToken(aud);
+  });
+}
 
 // src/actions/publish.ts
-import { readFileSync as readFileSync11 } from "node:fs";
-import { join as join10 } from "node:path";
+import { readFileSync as readFileSync12 } from "node:fs";
+import { join as join11 } from "node:path";
 
 // node_modules/@actions/artifact/lib/internal/shared/config.js
 import os6 from "os";
@@ -66863,7 +66955,7 @@ function maskSecretUrls(body3) {
 }
 
 // node_modules/@actions/artifact/lib/internal/shared/artifact-twirp-client.js
-var __awaiter9 = function(thisArg, _arguments, P, generator) {
+var __awaiter10 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -66914,14 +67006,14 @@ var ArtifactHttpClient = class {
   // This function satisfies the Rpc interface. It is compatible with the JSON
   // JSON generated client.
   request(service, method, contentType3, data) {
-    return __awaiter9(this, void 0, void 0, function* () {
+    return __awaiter10(this, void 0, void 0, function* () {
       const url3 = new URL(`/twirp/${service}/${method}`, this.baseUrl).href;
       debug(`[Request] ${method} ${url3}`);
       const headers = {
         "Content-Type": contentType3
       };
       try {
-        const { body: body3 } = yield this.retryableRequest(() => __awaiter9(this, void 0, void 0, function* () {
+        const { body: body3 } = yield this.retryableRequest(() => __awaiter10(this, void 0, void 0, function* () {
           return this.httpClient.post(url3, JSON.stringify(data), headers);
         }));
         return body3;
@@ -66931,7 +67023,7 @@ var ArtifactHttpClient = class {
     });
   }
   retryableRequest(operation) {
-    return __awaiter9(this, void 0, void 0, function* () {
+    return __awaiter10(this, void 0, void 0, function* () {
       let attempt = 0;
       let errorMessage = "";
       let rawBody = "";
@@ -67022,7 +67114,7 @@ var ArtifactHttpClient = class {
     return !isNaN(parsed) && parsed > 0 ? parsed : void 0;
   }
   sleep(milliseconds) {
-    return __awaiter9(this, void 0, void 0, function* () {
+    return __awaiter10(this, void 0, void 0, function* () {
       return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
     });
   }
@@ -72120,10 +72212,10 @@ function isWhiteSpace(char) {
   return char === " " || char === "	" || char === "\n" || char === "\r";
 }
 function readPI(xmlData, i) {
-  const start = i;
+  const start2 = i;
   for (; i < xmlData.length; i++) {
     if (xmlData[i] == "?" || xmlData[i] == " ") {
-      const tagname = xmlData.substr(start, i - start);
+      const tagname = xmlData.substr(start2, i - start2);
       if (i > 5 && tagname === "xml") {
         return getErrorObject("InvalidXml", "XML declaration allowed only at the start of the document.", getLineNumberForPosition(xmlData, i));
       } else if (xmlData[i] == "?" && xmlData[i + 1] == ">") {
@@ -100350,7 +100442,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
         throw new RangeError(`File download response doesn't contain valid etag header`);
       }
       const expectedContentLength = contentChecksumAlgorithm === "StorageCrc64" ? res.structuredContentLength : res.contentLength;
-      return new BlobDownloadResponse(wrappedRes, async (start) => {
+      return new BlobDownloadResponse(wrappedRes, async (start2) => {
         const updatedDownloadOptions = {
           leaseAccessConditions: options.conditions,
           modifiedAccessConditions: {
@@ -100361,8 +100453,8 @@ var BlobClient = class _BlobClient extends StorageClient2 {
             ifTags: options.conditions?.tagConditions
           },
           range: rangeToString({
-            count: offset + expectedContentLength - start,
-            offset: start
+            count: offset + expectedContentLength - start2,
+            offset: start2
           }),
           rangeGetContentMD5: options.rangeGetContentMD5,
           rangeGetContentCRC64: options.rangeGetContentCrc64,
@@ -101953,11 +102045,11 @@ var BlockBlobClient = class _BlockBlobClient extends BlobClient {
       for (let i = 0; i < numBlocks; i++) {
         batch.addOperation(async () => {
           const blockID = generateBlockID(blockIDPrefix, i);
-          const start = blockSize * i;
-          const end = i === numBlocks - 1 ? size : start + blockSize;
-          const contentLength3 = end - start;
+          const start2 = blockSize * i;
+          const end = i === numBlocks - 1 ? size : start2 + blockSize;
+          const contentLength3 = end - start2;
           blockList.push(blockID);
-          await this.stageBlock(blockID, bodyFactory(start, contentLength3), contentLength3, {
+          await this.stageBlock(blockID, bodyFactory(start2, contentLength3), contentLength3, {
             abortSignal: options.abortSignal,
             conditions: options.conditions,
             encryptionScope: options.encryptionScope,
@@ -102820,7 +102912,7 @@ var KnownEncryptionAlgorithmType2;
 // node_modules/@actions/artifact/lib/internal/upload/blob-upload.js
 import * as crypto2 from "crypto";
 import * as stream from "stream";
-var __awaiter10 = function(thisArg, _arguments, P, generator) {
+var __awaiter11 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -102848,11 +102940,11 @@ var __awaiter10 = function(thisArg, _arguments, P, generator) {
   });
 };
 function uploadToBlobStorage(authenticatedUploadURL, uploadStream, contentType3) {
-  return __awaiter10(this, void 0, void 0, function* () {
+  return __awaiter11(this, void 0, void 0, function* () {
     let uploadByteCount = 0;
     let lastProgressTime = Date.now();
     const abortController = new AbortController();
-    const chunkTimer = (interval) => __awaiter10(this, void 0, void 0, function* () {
+    const chunkTimer = (interval) => __awaiter11(this, void 0, void 0, function* () {
       return new Promise((resolve6, reject) => {
         const timer = setInterval(() => {
           if (Date.now() - lastProgressTime > interval) {
@@ -102921,7 +103013,7 @@ import { realpath as realpath2 } from "fs/promises";
 import * as stream2 from "stream";
 import * as fs5 from "fs";
 import { realpath } from "fs/promises";
-var __awaiter11 = function(thisArg, _arguments, P, generator) {
+var __awaiter12 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -102960,7 +103052,7 @@ var WaterMarkedUploadStream = class extends stream2.Transform {
   }
 };
 function createRawFileUploadStream(filePath) {
-  return __awaiter11(this, void 0, void 0, function* () {
+  return __awaiter12(this, void 0, void 0, function* () {
     debug(`Creating raw file upload stream for: ${filePath}`);
     const bufferSize = getUploadChunkSize();
     const uploadStream = new WaterMarkedUploadStream(bufferSize);
@@ -102983,7 +103075,7 @@ function createRawFileUploadStream(filePath) {
 }
 
 // node_modules/@actions/artifact/lib/internal/upload/zip.js
-var __awaiter12 = function(thisArg, _arguments, P, generator) {
+var __awaiter13 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -103012,7 +103104,7 @@ var __awaiter12 = function(thisArg, _arguments, P, generator) {
 };
 var DEFAULT_COMPRESSION_LEVEL = 6;
 function createZipUploadStream(uploadSpecification_1) {
-  return __awaiter12(this, arguments, void 0, function* (uploadSpecification, compressionLevel = DEFAULT_COMPRESSION_LEVEL) {
+  return __awaiter13(this, arguments, void 0, function* (uploadSpecification, compressionLevel = DEFAULT_COMPRESSION_LEVEL) {
     debug(`Creating Artifact archive with compressionLevel: ${compressionLevel}`);
     const zip = import_archiver.default.create("zip", {
       highWaterMark: getUploadChunkSize(),
@@ -103132,7 +103224,7 @@ function getMimeType(filePath) {
 }
 
 // node_modules/@actions/artifact/lib/internal/upload/upload-artifact.js
-var __awaiter13 = function(thisArg, _arguments, P, generator) {
+var __awaiter14 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -103160,7 +103252,7 @@ var __awaiter13 = function(thisArg, _arguments, P, generator) {
   });
 };
 function uploadArtifact(name, files, rootDirectory, options) {
-  return __awaiter13(this, void 0, void 0, function* () {
+  return __awaiter14(this, void 0, void 0, function* () {
     let artifactFileName = `${name}.zip`;
     if (options === null || options === void 0 ? void 0 : options.skipArchive) {
       if (files.length === 0) {
@@ -103297,7 +103389,7 @@ var Context = class {
 // node_modules/@actions/github/lib/internal/utils.js
 var httpClient = __toESM(require_lib2(), 1);
 var import_undici2 = __toESM(require_undici(), 1);
-var __awaiter14 = function(thisArg, _arguments, P, generator) {
+var __awaiter15 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -103342,7 +103434,7 @@ function getProxyAgentDispatcher(destinationUrl) {
 }
 function getProxyFetch(destinationUrl) {
   const httpDispatcher = getProxyAgentDispatcher(destinationUrl);
-  const proxyFetch = (url3, opts) => __awaiter14(this, void 0, void 0, function* () {
+  const proxyFetch = (url3, opts) => __awaiter15(this, void 0, void 0, function* () {
     return (0, import_undici2.fetch)(url3, Object.assign(Object.assign({}, opts), { dispatcher: httpDispatcher }));
   });
   return proxyFetch;
@@ -103967,15 +104059,15 @@ function parseParameters(header, type, index, len, stopFlags) {
   }
   return { type, index, parameters };
 }
-function unescapeQuotedPairs(str, start, end) {
+function unescapeQuotedPairs(str, start2, end) {
   let result = "";
-  for (let index = start; index < end; index++) {
+  for (let index = start2; index < end; index++) {
     if (str.charCodeAt(index) === BSLASH) {
-      result += str.slice(start, index);
-      start = ++index;
+      result += str.slice(start2, index);
+      start2 = ++index;
     }
   }
-  return result + str.slice(start, end);
+  return result + str.slice(start2, end);
 }
 
 // node_modules/json-with-bigint/json-with-bigint.js
@@ -107410,7 +107502,7 @@ function getOctokit(token, options, ...additionalPlugins) {
 
 // node_modules/@actions/artifact/lib/internal/download/download-artifact.js
 var import_unzip_stream = __toESM(require_unzip(), 1);
-var __awaiter15 = function(thisArg, _arguments, P, generator) {
+var __awaiter16 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -107443,7 +107535,7 @@ var scrubQueryParameters = (url3) => {
   return parsed.toString();
 };
 function exists2(path16) {
-  return __awaiter15(this, void 0, void 0, function* () {
+  return __awaiter16(this, void 0, void 0, function* () {
     try {
       yield fs7.access(path16);
       return true;
@@ -107457,7 +107549,7 @@ function exists2(path16) {
   });
 }
 function streamExtract(url3, directory, skipDecompress) {
-  return __awaiter15(this, void 0, void 0, function* () {
+  return __awaiter16(this, void 0, void 0, function* () {
     let retryCount = 0;
     while (retryCount < 5) {
       try {
@@ -107472,7 +107564,7 @@ function streamExtract(url3, directory, skipDecompress) {
   });
 }
 function streamExtractExternal(url_1, directory_1) {
-  return __awaiter15(this, arguments, void 0, function* (url3, directory, opts = {}) {
+  return __awaiter16(this, arguments, void 0, function* (url3, directory, opts = {}) {
     const { timeout = 30 * 1e3, skipDecompress = false } = opts;
     const client2 = new HttpClient(getUserAgentString());
     const response = yield client2.get(url3);
@@ -107534,7 +107626,7 @@ function streamExtractExternal(url_1, directory_1) {
   });
 }
 function downloadArtifactPublic(artifactId, repositoryOwner, repositoryName, token, options) {
-  return __awaiter15(this, void 0, void 0, function* () {
+  return __awaiter16(this, void 0, void 0, function* () {
     const downloadPath = yield resolveOrCreateDirectory(options === null || options === void 0 ? void 0 : options.path);
     const api = getOctokit(token);
     let digestMismatch = false;
@@ -107574,7 +107666,7 @@ function downloadArtifactPublic(artifactId, repositoryOwner, repositoryName, tok
   });
 }
 function downloadArtifactInternal(artifactId, options) {
-  return __awaiter15(this, void 0, void 0, function* () {
+  return __awaiter16(this, void 0, void 0, function* () {
     const downloadPath = yield resolveOrCreateDirectory(options === null || options === void 0 ? void 0 : options.path);
     const artifactClient = internalArtifactTwirpClient();
     let digestMismatch = false;
@@ -107617,7 +107709,7 @@ Are you trying to download from a different run? Try specifying a github-token w
   });
 }
 function resolveOrCreateDirectory() {
-  return __awaiter15(this, arguments, void 0, function* (downloadPath = getGitHubWorkspaceDir()) {
+  return __awaiter16(this, arguments, void 0, function* (downloadPath = getGitHubWorkspaceDir()) {
     if (!(yield exists2(downloadPath))) {
       debug(`Artifact destination folder does not exist, creating: ${downloadPath}`);
       yield fs7.mkdir(downloadPath, { recursive: true });
@@ -107654,19 +107746,19 @@ var VERSION7 = "6.0.0";
 function requestLog(octokit) {
   octokit.hook.wrap("request", (request2, options) => {
     octokit.log.debug("request", options);
-    const start = Date.now();
+    const start2 = Date.now();
     const requestOptions = octokit.request.endpoint.parse(options);
     const path16 = requestOptions.url.replace(options.baseUrl, "");
     return request2(options).then((response) => {
       const requestId3 = response.headers["x-github-request-id"];
       octokit.log.info(
-        `${requestOptions.method} ${path16} - ${response.status} with id ${requestId3} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path16} - ${response.status} with id ${requestId3} in ${Date.now() - start2}ms`
       );
       return response;
     }).catch((error2) => {
       const requestId3 = error2.response?.headers["x-github-request-id"] || "UNKNOWN";
       octokit.log.error(
-        `${requestOptions.method} ${path16} - ${error2.status} with id ${requestId3} in ${Date.now() - start}ms`
+        `${requestOptions.method} ${path16} - ${error2.status} with id ${requestId3} in ${Date.now() - start2}ms`
       );
       throw error2;
     });
@@ -107749,7 +107841,7 @@ function retry(octokit, octokitOptions) {
 retry.VERSION = VERSION8;
 
 // node_modules/@actions/artifact/lib/internal/find/get-artifact.js
-var __awaiter16 = function(thisArg, _arguments, P, generator) {
+var __awaiter17 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -107777,7 +107869,7 @@ var __awaiter16 = function(thisArg, _arguments, P, generator) {
   });
 };
 function getArtifactPublic(artifactName, workflowRunId, repositoryOwner, repositoryName, token) {
-  return __awaiter16(this, void 0, void 0, function* () {
+  return __awaiter17(this, void 0, void 0, function* () {
     var _a2;
     const [retryOpts, requestOpts] = getRetryOptions(defaults);
     const opts = {
@@ -107819,7 +107911,7 @@ function getArtifactPublic(artifactName, workflowRunId, repositoryOwner, reposit
   });
 }
 function getArtifactInternal(artifactName) {
-  return __awaiter16(this, void 0, void 0, function* () {
+  return __awaiter17(this, void 0, void 0, function* () {
     var _a2;
     const artifactClient = internalArtifactTwirpClient();
     const { workflowRunBackendId, workflowJobRunBackendId } = getBackendIdsFromToken();
@@ -107852,7 +107944,7 @@ function getArtifactInternal(artifactName) {
 }
 
 // node_modules/@actions/artifact/lib/internal/delete/delete-artifact.js
-var __awaiter17 = function(thisArg, _arguments, P, generator) {
+var __awaiter18 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -107880,7 +107972,7 @@ var __awaiter17 = function(thisArg, _arguments, P, generator) {
   });
 };
 function deleteArtifactPublic(artifactName, workflowRunId, repositoryOwner, repositoryName, token) {
-  return __awaiter17(this, void 0, void 0, function* () {
+  return __awaiter18(this, void 0, void 0, function* () {
     var _a2;
     const [retryOpts, requestOpts] = getRetryOptions(defaults);
     const opts = {
@@ -107906,7 +107998,7 @@ function deleteArtifactPublic(artifactName, workflowRunId, repositoryOwner, repo
   });
 }
 function deleteArtifactInternal(artifactName) {
-  return __awaiter17(this, void 0, void 0, function* () {
+  return __awaiter18(this, void 0, void 0, function* () {
     const artifactClient = internalArtifactTwirpClient();
     const { workflowRunBackendId, workflowJobRunBackendId } = getBackendIdsFromToken();
     const listReq = {
@@ -107937,7 +108029,7 @@ function deleteArtifactInternal(artifactName) {
 }
 
 // node_modules/@actions/artifact/lib/internal/find/list-artifacts.js
-var __awaiter18 = function(thisArg, _arguments, P, generator) {
+var __awaiter19 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -107968,7 +108060,7 @@ var maximumArtifactCount = getMaxArtifactListCount();
 var paginationCount = 100;
 var maxNumberOfPages = Math.ceil(maximumArtifactCount / paginationCount);
 function listArtifactsPublic(workflowRunId_1, repositoryOwner_1, repositoryName_1, token_1) {
-  return __awaiter18(this, arguments, void 0, function* (workflowRunId, repositoryOwner, repositoryName, token, latest = false) {
+  return __awaiter19(this, arguments, void 0, function* (workflowRunId, repositoryOwner, repositoryName, token, latest = false) {
     info(`Fetching artifact list for workflow run ${workflowRunId} in repository ${repositoryOwner}/${repositoryName}`);
     let artifacts = [];
     const [retryOpts, requestOpts] = getRetryOptions(defaults);
@@ -108033,7 +108125,7 @@ function listArtifactsPublic(workflowRunId_1, repositoryOwner_1, repositoryName_
   });
 }
 function listArtifactsInternal() {
-  return __awaiter18(this, arguments, void 0, function* (latest = false) {
+  return __awaiter19(this, arguments, void 0, function* (latest = false) {
     const artifactClient = internalArtifactTwirpClient();
     const { workflowRunBackendId, workflowJobRunBackendId } = getBackendIdsFromToken();
     const req = {
@@ -108074,7 +108166,7 @@ function filterLatest(artifacts) {
 }
 
 // node_modules/@actions/artifact/lib/internal/client.js
-var __awaiter19 = function(thisArg, _arguments, P, generator) {
+var __awaiter20 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -108114,7 +108206,7 @@ var __rest = function(s, e) {
 };
 var DefaultArtifactClient = class {
   uploadArtifact(name, files, rootDirectory, options) {
-    return __awaiter19(this, void 0, void 0, function* () {
+    return __awaiter20(this, void 0, void 0, function* () {
       try {
         if (isGhes()) {
           throw new GHESNotSupportedError();
@@ -108131,7 +108223,7 @@ If the error persists, please check whether Actions is operating normally at [ht
     });
   }
   downloadArtifact(artifactId, options) {
-    return __awaiter19(this, void 0, void 0, function* () {
+    return __awaiter20(this, void 0, void 0, function* () {
       try {
         if (isGhes()) {
           throw new GHESNotSupportedError();
@@ -108152,7 +108244,7 @@ If the error persists, please check whether Actions and API requests are operati
     });
   }
   listArtifacts(options) {
-    return __awaiter19(this, void 0, void 0, function* () {
+    return __awaiter20(this, void 0, void 0, function* () {
       try {
         if (isGhes()) {
           throw new GHESNotSupportedError();
@@ -108173,7 +108265,7 @@ If the error persists, please check whether Actions and API requests are operati
     });
   }
   getArtifact(artifactName, options) {
-    return __awaiter19(this, void 0, void 0, function* () {
+    return __awaiter20(this, void 0, void 0, function* () {
       try {
         if (isGhes()) {
           throw new GHESNotSupportedError();
@@ -108194,7 +108286,7 @@ If the error persists, please check whether Actions and API requests are operati
     });
   }
   deleteArtifact(artifactName, options) {
-    return __awaiter19(this, void 0, void 0, function* () {
+    return __awaiter20(this, void 0, void 0, function* () {
       try {
         if (isGhes()) {
           throw new GHESNotSupportedError();
@@ -108454,23 +108546,23 @@ function pathOf(item) {
   return present(path16) ? path16.startsWith("./") ? path16.slice(2) : path16 : null;
 }
 function startOf(item) {
-  const start = item.start_line;
+  const start2 = item.start_line;
   const line = item.line ?? null;
-  return Number.isInteger(start) && Number.isInteger(line) && start < line ? start : line;
+  return Number.isInteger(start2) && Number.isInteger(line) && start2 < line ? start2 : line;
 }
 function repoUrl(context5) {
   return `${context5.server_url.replace(/\/+$/, "")}/${context5.repo}`;
 }
 function permalink(item, context5) {
   const line = item.line;
-  const start = startOf(item);
-  const anchor = start === line ? `#L${line}` : `#L${start}-L${line}`;
+  const start2 = startOf(item);
+  const anchor = start2 === line ? `#L${line}` : `#L${start2}-L${line}`;
   return `${repoUrl(context5)}/blob/${context5.head_sha}/${pathOf(item)}${anchor}`;
 }
 function placeLabel(item, context5) {
-  const start = startOf(item);
+  const start2 = startOf(item);
   const line = item.line;
-  const lines = start === line ? `line ${line}` : `lines ${start}\u2013${line}`;
+  const lines = start2 === line ? `line ${line}` : `lines ${start2}\u2013${line}`;
   return `[\`${pathOf(item).split("/").at(-1)}\`, ${lines}](${permalink(item, context5)})`;
 }
 function urlPath(uri) {
@@ -108790,8 +108882,8 @@ function render(record, context5, sight2, raw = "") {
 function markdown(plan) {
   const parts = [plan.body];
   for (const comment of plan.comments) {
-    const start = Object.hasOwn(comment, "start_line") ? comment.start_line : comment.line;
-    parts.push(`--- inline comment on ${comment.path}:${start}-${comment.line} ---`, comment.body);
+    const start2 = Object.hasOwn(comment, "start_line") ? comment.start_line : comment.line;
+    parts.push(`--- inline comment on ${comment.path}:${start2}-${comment.line} ---`, comment.body);
   }
   for (const reply2 of plan.replies) {
     if (reply2.body) parts.push(`--- reply in thread ${reply2.root_comment_id} ---`, reply2.body);
@@ -109266,8 +109358,8 @@ function brief(context5) {
 function beforeTrailer(body3, addition, markers = []) {
   body3 = rstrip(body3) + "\n";
   const trailer = TRAILER.exec(body3);
-  const start = trailer ? trailer.index : body3.length;
-  const parts = [rstrip(body3.slice(0, start)), addition, markers.join("\n"), strip(body3.slice(start))];
+  const start2 = trailer ? trailer.index : body3.length;
+  const parts = [rstrip(body3.slice(0, start2)), addition, markers.join("\n"), strip(body3.slice(start2))];
   return parts.filter((part) => part).join("\n\n");
 }
 var SUGGESTION_FENCE = new RegExp(`(?<=^|\\n)(\`{3,})suggestion[${WHITESPACE.replace("\\n", "")}]*(?=\\n|$)`, "g");
@@ -109601,14 +109693,14 @@ function repository(environ = process.env) {
 }
 
 // src/actions/review.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync10, realpathSync, rmSync, statSync as statSync3, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname6, join as join9, resolve as resolve3 } from "node:path";
+import { existsSync as existsSync10, mkdirSync as mkdirSync4, readdirSync as readdirSync4, readFileSync as readFileSync11, realpathSync, rmSync as rmSync2, statSync as statSync3, writeFileSync as writeFileSync9 } from "node:fs";
+import { dirname as dirname6, join as join10, resolve as resolve3 } from "node:path";
 
 // src/harness/claude.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
-import { closeSync, existsSync as existsSync6, openSync, readdirSync as readdirSync2, readFileSync as readFileSync7, writeFileSync as writeFileSync5, writeSync } from "node:fs";
+import { closeSync, existsSync as existsSync7, openSync, readdirSync as readdirSync3, readFileSync as readFileSync8, writeFileSync as writeFileSync6, writeSync } from "node:fs";
 import { homedir } from "node:os";
-import { join as join6 } from "node:path";
+import { join as join7 } from "node:path";
 
 // src/harness/adapter.ts
 import { spawn as nodeSpawn } from "node:child_process";
@@ -109746,6 +109838,10 @@ function keepRecord(path16, text2) {
   if (!validRecord(record)) return false;
   writeJson(path16, record);
   return true;
+}
+function stopped(rt, agent, reason) {
+  const text2 = typeof reason === "string" ? reason.trim().slice(0, 2e3) : "";
+  if (text2) rt.emit(`::warning::${agent} stopped: ${text2.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
 }
 function unlinkMissingOk(path16) {
   try {
@@ -109968,18 +110064,105 @@ function parse5(args, options) {
   }
 }
 
+// src/harness/federation.ts
+import { existsSync as existsSync6, mkdtempSync, readdirSync as readdirSync2, readFileSync as readFileSync7, renameSync as renameSync2, rmSync, writeFileSync as writeFileSync5 } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as join6 } from "node:path";
+var AUDIENCE = "https://api.anthropic.com";
+var RULE = "ANTHROPIC_FEDERATION_RULE_ID";
+var ORGANIZATION = "ANTHROPIC_ORGANIZATION_ID";
+function federationOf(environ) {
+  if (!environ[RULE]) return { state: "absent" };
+  if (!environ[ORGANIZATION]) return { state: "incomplete", missing: ORGANIZATION };
+  if (environ.ANTHROPIC_IDENTITY_TOKEN_FILE || environ.ANTHROPIC_IDENTITY_TOKEN) return { state: "supplied" };
+  return { state: "github" };
+}
+function subjectOf(token) {
+  try {
+    const claims = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"));
+    return isObject2(claims) && typeof claims.sub === "string" ? claims.sub : "";
+  } catch {
+    return "";
+  }
+}
+var Identity = class {
+  /** Without `mint`, the job brings its identity token, and only what comes of it is looked after here. */
+  constructor(mint, emit, environ, every = 6e4) {
+    this.mint = mint;
+    this.emit = emit;
+    this.every = every;
+    this.folder = mkdtempSync(join6(environ.RUNNER_TEMP || tmpdir(), "anthropic-"));
+    this.file = mint ? join6(this.folder, "identity-token") : environ.ANTHROPIC_IDENTITY_TOKEN_FILE ?? "";
+  }
+  folder;
+  file;
+  held = /* @__PURE__ */ new Set();
+  timer;
+  ended = false;
+  /** What Claude Code needs in its environment to sign in with this identity. */
+  get environment() {
+    return { ANTHROPIC_CONFIG_DIR: this.folder, ...this.mint ? { ANTHROPIC_IDENTITY_TOKEN_FILE: this.file } : {} };
+  }
+  /**
+   * Put an unused token in the file, and keep doing so. Called before each process, which exchanges one as it starts.
+   * Only the first has to succeed: a token already there is good for minutes yet, and the next minute tries again.
+   */
+  async renew() {
+    try {
+      const token = await this.mint?.(AUDIENCE);
+      if (this.ended) return;
+      if (token) {
+        writeFileSync5(`${this.file}.new`, token, { mode: 384 });
+        renameSync2(`${this.file}.new`, this.file);
+      }
+    } catch (error2) {
+      if (!this.timer) throw error2;
+      this.emit(`::warning::Could not renew the GitHub identity token: ${errorText(error2)}`);
+    }
+    this.collect();
+    this.timer ??= setInterval(() => void this.renew(), this.every).unref();
+  }
+  /** Remember the token and the access there now, so that they can be scrubbed from what is uploaded. */
+  collect() {
+    const cache = join6(this.folder, "credentials", "federation");
+    const files = existsSync6(cache) ? readdirSync2(cache).map((name) => join6(cache, name)) : [];
+    try {
+      if (this.file) this.held.add(readFileSync7(this.file, "utf8").trim());
+    } catch {
+    }
+    for (const file of files) {
+      try {
+        const kept = JSON.parse(readFileSync7(file, "utf8"));
+        if (isObject2(kept) && typeof kept.access_token === "string") this.held.add(kept.access_token);
+      } catch {
+      }
+    }
+  }
+  /** Every credential this identity was or was given. */
+  secrets() {
+    return [...this.held];
+  }
+  /** Stop renewing, and leave nothing on the runner. */
+  end() {
+    this.ended = true;
+    clearInterval(this.timer);
+    this.collect();
+    rmSync(this.folder, { recursive: true, force: true });
+  }
+};
+
 // src/harness/claude.ts
 var CREDENTIALS = [...CLAUDE, "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"];
 var COMPACT = "/compact Keep what the next review of this pull request needs: what you told your colleague about the change, your understanding of it, each check you ran and how to run it again, and every finding and decision you raised with its id and state. Drop the raw output of tools.";
 function claudeHome(environ) {
-  return environ.CLAUDE_CONFIG_DIR || join6(homedir(), ".claude");
+  return environ.CLAUDE_CONFIG_DIR || join7(homedir(), ".claude");
 }
 function sessionPath(repo, number, environ) {
   return sessionRecordPath(claudeHome(environ), repo, number);
 }
 function stateDirs(environ) {
   const home = claudeHome(environ);
-  return [join6(home, "projects"), join6(home, "review-sessions")];
+  return [join7(home, "projects"), join7(home, "review-sessions")];
 }
 function eventOf(line) {
   let event;
@@ -109995,14 +110178,19 @@ function content(event, role) {
   const blocks4 = isObject2(message2) ? message2.content : void 0;
   return Array.isArray(blocks4) ? blocks4.filter(isObject2) : [];
 }
+async function start(rt, args, stdio) {
+  const signedIn2 = await rt.signIn?.();
+  const child2 = rt.spawn("claude", args, { cwd: rt.cwd(), stdio, ...signedIn2 ? { env: { ...rt.environ, ...signedIn2 } } : {} });
+  await started(child2);
+  return child2;
+}
 async function compact(sessionId, rt) {
   try {
-    const child2 = rt.spawn(
-      "claude",
+    const child2 = await start(
+      rt,
       ["-p", "--resume", sessionId, "--output-format", "stream-json", "--verbose", "--strict-mcp-config", COMPACT],
-      { cwd: rt.cwd(), stdio: ["ignore", "pipe", "pipe"] }
+      ["ignore", "pipe", "pipe"]
     );
-    await started(child2);
     const out = collect(child2.stdout);
     const err = collect(child2.stderr);
     const communicated = Promise.all([out.done, err.done, exited(child2)]);
@@ -110025,6 +110213,7 @@ async function compact(sessionId, rt) {
     const results = splitlines2(out.text()).map(eventOf).filter((event) => event?.type === "result");
     const returncode = exitCodeOf(child2);
     if (returncode === 0 && results.length && !results.at(-1)?.is_error) return "compacted";
+    if (results.at(-1)?.is_error) stopped(rt, "Claude Code", results.at(-1).result);
     rt.emit(`::warning::Could not compact the Claude Code session: exit ${returncode} ${err.text().trim()}`);
     return "skipped";
   } catch (error2) {
@@ -110037,10 +110226,9 @@ async function execReview(args, prompt, path16, previous, resume, rt, held = fal
   const command = ["-p"];
   if (resume) command.push("--resume", previous.session_id);
   else command.push("--session-id", randomUUID4());
-  command.push("--output-format", "stream-json", "--verbose", ...held ? ["--json-schema", readFileSync7(args.schema, "utf8")] : [], ...args.agentArgs);
+  command.push("--output-format", "stream-json", "--verbose", ...held ? ["--json-schema", readFileSync8(args.schema, "utf8")] : [], ...args.agentArgs);
   unlinkMissingOk(args.record);
-  const child2 = rt.spawn("claude", command, { cwd: rt.cwd(), stdio: ["pipe", "pipe", "inherit"] });
-  await started(child2);
+  const child2 = await start(rt, command, ["pipe", "pipe", "inherit"]);
   let current = resume ? { ...previous } : null;
   let completed = false;
   let calls = 0;
@@ -110073,6 +110261,7 @@ async function execReview(args, prompt, path16, previous, resume, rt, held = fal
         if (event.type === "result") {
           final = event;
           completed = event.subtype === "success" && !event.is_error;
+          if (event.is_error) stopped(rt, "Claude Code", event.result || event.subtype);
         }
       });
     } finally {
@@ -110084,7 +110273,7 @@ async function execReview(args, prompt, path16, previous, resume, rt, held = fal
       if (isObject2(answer.structured_output)) {
         writeJson(args.record, answer.structured_output);
       } else if (typeof answer.result === "string" && answer.result) {
-        writeFileSync5(args.record, answer.result, "utf8");
+        writeFileSync6(args.record, answer.result, "utf8");
       }
     }
     if (code === 0 && completed && current !== null) {
@@ -110111,7 +110300,7 @@ async function reviewTurn(args, prompt, path16, previous, resume, rt) {
 }
 async function run2(args, rt) {
   const path16 = sessionPath(args.repo, args.pr, rt.environ);
-  const existed = existsSync6(path16);
+  const existed = existsSync7(path16);
   let previous = null;
   let broken = false;
   if (existed) {
@@ -110129,19 +110318,19 @@ async function run2(args, rt) {
   if (continuing) session = "continued";
   let calls = 0;
   try {
-    writeFileSync5(args.events, "", "utf8");
+    writeFileSync6(args.events, "", "utf8");
     if (continuing) {
       if (await compact(previous.session_id, rt) === "lost") {
         session = "lost";
       } else {
-        const prompt2 = readFileSync7(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
+        const prompt2 = readFileSync8(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
         [code2, completed, calls] = await reviewTurn(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
-    const prompt = readFileSync7(args.first, "utf8");
+    const prompt = readFileSync8(args.first, "utf8");
     let code;
     [code, , calls] = await reviewTurn(args, prompt, path16, previous, false, rt);
     return code;
@@ -110153,7 +110342,8 @@ async function run2(args, rt) {
     writeJson(args.sight, { session, last_head: lastHead, repoql_calls: calls });
   }
 }
-async function prepare(rt) {
+var keyOf = (environ) => CREDENTIALS.find((name) => environ[name]);
+async function prepare(rt, mint) {
   try {
     if (rt.which("claude") === null) {
       rt.emit("Installing Claude Code.");
@@ -110167,24 +110357,59 @@ async function prepare(rt) {
     rt.emit(`::error::Claude Code could not be prepared: ${errorText(error2)}`);
     return 1;
   }
-  if (CREDENTIALS.some((name) => rt.environ[name]) || existsSync6(join6(claudeHome(rt.environ), ".credentials.json"))) return 0;
+  const key = keyOf(rt.environ);
+  const federation = federationOf(rt.environ);
+  if (key) {
+    if (federation.state !== "absent") rt.emit(`::notice::${key} is set, so Claude Code signs in with it and not through workload identity federation.`);
+    return 0;
+  }
+  if (federation.state === "incomplete") {
+    rt.emit(`::error::Claude Code cannot sign in through workload identity federation: ${federation.missing} is not set on the job.`);
+    return 1;
+  }
+  if (federation.state === "github") {
+    try {
+      rt.emit(`Claude Code signs in through workload identity federation, as ${subjectOf(await mint(AUDIENCE))}.`);
+    } catch (error2) {
+      rt.emit(
+        `::error::Claude Code cannot sign in through workload identity federation: GitHub gave this job no identity token. Give the review job the permission \`id-token: write\`. ${errorText(error2)}`
+      );
+      return 1;
+    }
+    return 0;
+  }
+  if (federation.state === "supplied" || existsSync7(join7(claudeHome(rt.environ), ".credentials.json"))) return 0;
   rt.emit(
-    "::error::Claude Code has no credential. Set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`, from a secret on the job."
+    "::error::Claude Code has no credential. Set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`, from a secret on the job. To sign in without a key, set ANTHROPIC_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID; the README says how."
   );
   return 1;
 }
+async function signedIn(rt, mint, given, use) {
+  const { state: state3 } = federationOf(rt.environ);
+  if (keyOf(rt.environ) || state3 === "absent" || state3 === "incomplete") return use(rt);
+  const identity = new Identity(state3 === "github" ? mint : null, rt.emit, rt.environ);
+  try {
+    return await use({ ...rt, signIn: async () => {
+      await identity.renew();
+      return identity.environment;
+    } });
+  } finally {
+    identity.end();
+    given.push(...identity.secrets());
+  }
+}
 async function archive(repo, number, rt) {
   const path16 = sessionPath(repo, number, rt.environ);
-  if (!existsSync6(path16)) {
+  if (!existsSync7(path16)) {
     rt.emit(`No Claude Code review session to archive for ${repo}#${number}.`);
     return 0;
   }
   try {
     const session = readSession(path16);
-    const projects = join6(claudeHome(rt.environ), "projects");
-    for (const project of readdirSync2(projects)) {
+    const projects = join7(claudeHome(rt.environ), "projects");
+    for (const project of readdirSync3(projects)) {
       if (project.startsWith(".")) continue;
-      unlinkMissingOk(join6(projects, project, `${session.session_id}.jsonl`));
+      unlinkMissingOk(join7(projects, project, `${session.session_id}.jsonl`));
     }
   } catch (error2) {
     if (!isOsError(error2) && !isValueError(error2)) throw error2;
@@ -110209,29 +110434,32 @@ function wiredArgs(args) {
 }
 function createClaudeAdapter(deps = {}) {
   const rt = runtime(deps, 6e5);
+  const mint = deps.mint ?? getIDToken;
+  const given = [];
   return {
     name: "claude",
-    prepare: () => prepare(rt),
+    prepare: () => prepare(rt, mint),
     stateDirs: () => stateDirs(rt.environ),
     holds: (repo, pr) => sessionFiles(sessionPath(repo, pr, rt.environ)),
-    run: (args) => run2({ ...args, agentArgs: wiredArgs(args) }, rt),
+    run: (args) => signedIn(rt, mint, given, (signed) => run2({ ...args, agentArgs: wiredArgs(args) }, signed)),
+    secrets: () => given,
     archive: (repo, pr) => archive(repo, pr, rt)
   };
 }
 
 // src/harness/codex.ts
-import { closeSync as closeSync2, existsSync as existsSync7, openSync as openSync2, readFileSync as readFileSync8, writeFileSync as writeFileSync6, writeSync as writeSync2 } from "node:fs";
+import { closeSync as closeSync2, existsSync as existsSync8, openSync as openSync2, readFileSync as readFileSync9, writeFileSync as writeFileSync7, writeSync as writeSync2 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
-import { join as join7 } from "node:path";
+import { join as join8 } from "node:path";
 function codexHome(environ) {
-  return environ.CODEX_HOME || join7(homedir2(), ".codex");
+  return environ.CODEX_HOME || join8(homedir2(), ".codex");
 }
 function sessionPath2(repo, number, environ) {
   return sessionRecordPath(codexHome(environ), repo, number);
 }
 function stateDirs2(environ) {
   const home = codexHome(environ);
-  return [join7(home, "sessions"), join7(home, "review-sessions")];
+  return [join8(home, "sessions"), join8(home, "review-sessions")];
 }
 function isRepoqlCall(event) {
   const item = event.item;
@@ -110397,6 +110625,8 @@ async function execReview2(args, prompt, path16, previous, resume, rt, held = fa
           writeJson(path16, current);
         } else if (event.type === "turn.completed") {
           completed = true;
+        } else if (event.type === "turn.failed") {
+          stopped(rt, "Codex", isObject2(event.error) ? event.error.message : void 0);
         } else if (isRepoqlCall(event)) {
           calls += 1;
         }
@@ -110420,7 +110650,7 @@ async function reviewTurn2(args, prompt, path16, previous, resume, rt) {
 }
 async function run3(args, rt) {
   const path16 = sessionPath2(args.repo, args.pr, rt.environ);
-  const existed = existsSync7(path16);
+  const existed = existsSync8(path16);
   let previous = null;
   let broken = false;
   if (existed) {
@@ -110438,19 +110668,19 @@ async function run3(args, rt) {
   if (continuing) session = "continued";
   let calls = 0;
   try {
-    writeFileSync6(args.events, "", "utf8");
+    writeFileSync7(args.events, "", "utf8");
     if (continuing) {
       if (await compact2(previous.session_id, rt, configOverrides(args.agentArgs)) === "lost") {
         session = "lost";
       } else {
-        const prompt2 = readFileSync8(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
+        const prompt2 = readFileSync9(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
         [code2, completed, calls] = await reviewTurn2(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
-    const prompt = readFileSync8(args.first, "utf8");
+    const prompt = readFileSync9(args.first, "utf8");
     let code;
     [code, , calls] = await reviewTurn2(args, prompt, path16, previous, false, rt);
     return code;
@@ -110486,7 +110716,7 @@ async function prepare2(rt) {
 }
 async function archive2(repo, number, rt) {
   const path16 = sessionPath2(repo, number, rt.environ);
-  if (!existsSync7(path16)) {
+  if (!existsSync8(path16)) {
     rt.emit(`No Codex review session to archive for ${repo}#${number}.`);
     return 0;
   }
@@ -110597,13 +110827,13 @@ function createExternalAdapter(path16, deps = {}) {
 }
 
 // src/harness/opencode.ts
-import { closeSync as closeSync3, existsSync as existsSync8, mkdirSync as mkdirSync3, openSync as openSync3, readFileSync as readFileSync9, writeFileSync as writeFileSync7, writeSync as writeSync3 } from "node:fs";
+import { closeSync as closeSync3, existsSync as existsSync9, mkdirSync as mkdirSync3, openSync as openSync3, readFileSync as readFileSync10, writeFileSync as writeFileSync8, writeSync as writeSync3 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
-import { dirname as dirname5, join as join8 } from "node:path";
+import { dirname as dirname5, join as join9 } from "node:path";
 var CREDENTIALS2 = OPENCODE;
 var PACKAGE = "@opencode/cli";
 function opencodeData(environ) {
-  return join8(environ.XDG_DATA_HOME || join8(homedir3(), ".local", "share"), "opencode");
+  return join9(environ.XDG_DATA_HOME || join9(homedir3(), ".local", "share"), "opencode");
 }
 function sessionPath3(repo, number, environ) {
   return sessionRecordPath(opencodeData(environ), repo, number);
@@ -110612,7 +110842,7 @@ function transcriptPath(repo, number, environ) {
   return sessionPath3(repo, number, environ).replace(/\.json$/, ".transcript.json");
 }
 function stateDirs3(environ) {
-  return [join8(opencodeData(environ), "review-sessions")];
+  return [join9(opencodeData(environ), "review-sessions")];
 }
 function childEnvironment(environ, rql) {
   const env = { ...environ };
@@ -110656,7 +110886,7 @@ async function sessionExists(sessionId, rt, env) {
 }
 async function restoreSession(sessionId, transcript, rt, env) {
   if (await sessionExists(sessionId, rt, env)) return sessionId;
-  if (!existsSync8(transcript)) return null;
+  if (!existsSync9(transcript)) return null;
   try {
     const imported = await capture(rt, ["session", "import", transcript, "--directory", rt.cwd(), "--standalone"], env);
     const id = /Imported session: ([A-Za-z0-9][A-Za-z0-9_-]*)/.exec(imported.text)?.[1] ?? sessionId;
@@ -110671,7 +110901,7 @@ async function keepSession(sessionId, transcript, rt, env) {
     const exported = await capture(rt, ["session", "export", sessionId, "--standalone"], env);
     if (exported.code === 0 && exported.stdout.trim()) {
       mkdirSync3(dirname5(transcript), { recursive: true });
-      writeFileSync7(transcript, exported.stdout, "utf8");
+      writeFileSync8(transcript, exported.stdout, "utf8");
     } else {
       rt.emit("::warning::The opencode session could not be exported; the next review on another runner starts a new one.");
     }
@@ -110714,14 +110944,17 @@ async function execReview3(args, prompt, path16, previous, resume, rt, held = fa
           if (state3.status === "completed") calls += 1;
         }
         if (event.type === "text" && typeof part.text === "string" && part.text.trim()) text2 = part.text;
-        if (event.type === "error") failed = true;
+        if (event.type === "error") {
+          failed = true;
+          stopped(rt, "opencode", isObject2(event.error) ? event.error.message : void 0);
+        }
       });
     } finally {
       closeSync3(events2);
     }
     const code = await exited(child2) || (failed ? 1 : 0);
     const completed = code === 0 && text2 !== "";
-    if (text2) writeFileSync7(args.record, text2, "utf8");
+    if (text2) writeFileSync8(args.record, text2, "utf8");
     if (completed && current !== null) {
       current.head = args.head;
       writeJson(path16, current);
@@ -110746,7 +110979,7 @@ async function reviewTurn3(args, prompt, path16, previous, resume, rt) {
 }
 async function run4(args, rt) {
   const path16 = sessionPath3(args.repo, args.pr, rt.environ);
-  const existed = existsSync8(path16);
+  const existed = existsSync9(path16);
   let previous = null;
   let broken = false;
   if (existed) {
@@ -110766,7 +110999,7 @@ async function run4(args, rt) {
   const transcript = transcriptPath(args.repo, args.pr, rt.environ);
   const env = childEnvironment(rt.environ);
   try {
-    writeFileSync7(args.events, "", "utf8");
+    writeFileSync8(args.events, "", "utf8");
     if (continuing) {
       const held = await restoreSession(previous.session_id, transcript, rt, env);
       if (held === null) {
@@ -110774,14 +111007,14 @@ async function run4(args, rt) {
         session = "lost";
       } else {
         previous = { ...previous, session_id: held };
-        const prompt2 = readFileSync9(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
+        const prompt2 = readFileSync10(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
         [code2, completed, calls] = await reviewTurn3(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
-    const prompt = readFileSync9(args.first, "utf8");
+    const prompt = readFileSync10(args.first, "utf8");
     let code;
     [code, , calls] = await reviewTurn3(args, prompt, path16, previous, false, rt);
     return code;
@@ -110791,7 +111024,7 @@ async function run4(args, rt) {
     return 1;
   } finally {
     try {
-      const kept = existsSync8(path16) ? readSession(path16) : null;
+      const kept = existsSync9(path16) ? readSession(path16) : null;
       if (kept) await keepSession(kept.session_id, transcript, rt, env);
     } catch (error2) {
       if (!isOsError(error2) && !isValueError(error2)) throw error2;
@@ -110828,7 +111061,7 @@ async function prepare3(rt) {
 }
 async function archive3(repo, number, rt) {
   const path16 = sessionPath3(repo, number, rt.environ);
-  if (!existsSync8(path16)) {
+  if (!existsSync9(path16)) {
     rt.emit(`No opencode review session to archive for ${repo}#${number}.`);
     return 0;
   }
@@ -110867,7 +111100,7 @@ function createOpencodeAdapter(deps = {}) {
 // src/actions/review.ts
 var PACK = (() => {
   let directory = import.meta.dirname;
-  while (!existsSync9(join9(directory, "kata", "SKILL.md")) && dirname6(directory) !== directory) directory = dirname6(directory);
+  while (!existsSync10(join10(directory, "kata", "SKILL.md")) && dirname6(directory) !== directory) directory = dirname6(directory);
   return directory;
 })();
 function adapterFor(agent, workspace) {
@@ -110875,7 +111108,7 @@ function adapterFor(agent, workspace) {
   if (agent === "codex") return createCodexAdapter({ cwd: workspace });
   if (agent === "opencode") return createOpencodeAdapter({ cwd: workspace });
   const path16 = resolve3(workspace, agent);
-  if (!existsSync9(path16)) throw new Error(`The agent input is '${agent}'. Use claude, codex, opencode, or the path of an adapter script in the checkout.`);
+  if (!existsSync10(path16)) throw new Error(`The agent input is '${agent}'. Use claude, codex, opencode, or the path of an adapter script in the checkout.`);
   return createExternalAdapter(path16, { cwd: workspace });
 }
 function newestSession(listed) {
@@ -110891,13 +111124,13 @@ async function restoreSession2(github, token, name, directories, temp) {
     info("No earlier session for this pull request; the reviewer starts a new one.");
     return;
   }
-  const into = join9(temp, "session-restore");
-  rmSync(into, { recursive: true, force: true });
+  const into = join10(temp, "session-restore");
+  rmSync2(into, { recursive: true, force: true });
   await new DefaultArtifactClient().downloadArtifact(newest.id, {
     path: into,
     findBy: { token, workflowRunId: newest.runId, repositoryOwner: repo.owner, repositoryName: repo.name }
   });
-  info(`Restored ${unpackState(join9(into, "session.json.gz"), directories)} session file(s) from artifact ${newest.id}.`);
+  info(`Restored ${unpackState(join10(into, "session.json.gz"), directories)} session file(s) from artifact ${newest.id}.`);
 }
 function servedCount(output) {
   for (const line of output.split(/\r?\n/)) {
@@ -110936,7 +111169,7 @@ async function upload(name, files, root, retentionDays) {
   }, (attempt, error2) => warning(`Uploading ${name} failed on attempt ${attempt} of ${UPLOAD_ATTEMPTS}; trying again. ${String(error2)}`));
 }
 function listFiles(directory) {
-  return readdirSync3(directory, { recursive: true, encoding: "utf8" }).map((name) => join9(directory, name)).filter((path16) => statSync3(path16).isFile());
+  return readdirSync4(directory, { recursive: true, encoding: "utf8" }).map((name) => join10(directory, name)).filter((path16) => statSync3(path16).isFile());
 }
 async function review(environ = process.env) {
   const pr = environ.REVIEW_PR;
@@ -110950,7 +111183,7 @@ async function review(environ = process.env) {
   const extra = getInput("redact");
   const workspace = environ.REVIEW_WORKSPACE || environ.GITHUB_WORKSPACE || process.cwd();
   const temp = environ.RUNNER_TEMP ?? "/tmp";
-  const folder = join9(temp, "review");
+  const folder = join10(temp, "review");
   const { full: repo } = repository(environ);
   const name = adapterName(agent);
   const artifact = `review-${pr}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
@@ -110962,10 +111195,10 @@ async function review(environ = process.env) {
   };
   announce();
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) setSecret(secret);
-  const kata = realpathSync(getInput("kata") ? resolve3(workspace, getInput("kata")) : join9(PACK, "kata"));
-  const templates = getInput("prompts") ? resolve3(workspace, getInput("prompts")) : join9(PACK, "prompts");
-  for (const file of [...["SKILL.md", "does-it-work.md", "record.md"].map((f) => join9(kata, f)), ...["first.md", "again.md", "environment.md"].map((f) => join9(templates, f))]) {
-    if (!existsSync9(file)) throw new Error(`${file} is missing.`);
+  const kata = realpathSync(getInput("kata") ? resolve3(workspace, getInput("kata")) : join10(PACK, "kata"));
+  const templates = getInput("prompts") ? resolve3(workspace, getInput("prompts")) : join10(PACK, "prompts");
+  for (const file of [...["SKILL.md", "does-it-work.md", "record.md"].map((f) => join10(kata, f)), ...["first.md", "again.md", "environment.md"].map((f) => join10(templates, f))]) {
+    if (!existsSync10(file)) throw new Error(`${file} is missing.`);
   }
   const adapter = adapterFor(agent, workspace);
   const directories = await adapter.stateDirs();
@@ -110984,13 +111217,13 @@ async function review(environ = process.env) {
       });
     }
     const context5 = await gather2(github, repo, Number(pr));
-    writeFileSync8(join9(folder, "context.json"), `${JSON.stringify(context5, null, 2)}
+    writeFileSync9(join10(folder, "context.json"), `${JSON.stringify(context5, null, 2)}
 `);
-    writeFileSync8(join9(folder, "pull-request.md"), brief(context5));
-    const pull = JSON.parse(readFileSync10(join9(folder, "pr.json"), "utf8"));
-    mkdirSync4(join9(temp, "scratch"), { recursive: true });
+    writeFileSync9(join10(folder, "pull-request.md"), brief(context5));
+    const pull = JSON.parse(readFileSync11(join10(folder, "pr.json"), "utf8"));
+    mkdirSync4(join10(temp, "scratch"), { recursive: true });
     const hostFailed = environ.REVIEW_HOST_FAILED ?? "";
-    const diagnosis = join9(folder, "host-diagnosis.md");
+    const diagnosis = join10(folder, "host-diagnosis.md");
     const hostLogs = (environ.REVIEW_HOST_LOGS ?? "").split("\n").filter(Boolean);
     prompts(templates, folder, {
       host: hostFailed ? hostFailedPrompt(hostFailed, hostLogs.length ? hostLogs : ["no log"], workspace, diagnosis) : "",
@@ -111001,9 +111234,9 @@ async function review(environ = process.env) {
       head_sha: environ.REVIEW_HEAD_SHA ?? "",
       kata,
       question: openingQuestion(kata),
-      brief: join9(folder, "pull-request.md"),
-      answer: join9(folder, "answer.md"),
-      scratch: join9(temp, "scratch"),
+      brief: join10(folder, "pull-request.md"),
+      answer: join10(folder, "answer.md"),
+      scratch: join10(temp, "scratch"),
       instructions: getInput("instructions")
     });
     if (hostFailed) {
@@ -111021,12 +111254,12 @@ async function review(environ = process.env) {
       repo,
       pr: Number(pr),
       head: environ.REVIEW_HEAD_SHA ?? "",
-      first: join9(folder, "first.md"),
-      again: join9(folder, "again.md"),
-      schema: join9(PACK, "kata", "record.schema.json"),
-      record: join9(folder, "record.json"),
-      events: join9(folder, "events.jsonl"),
-      sight: join9(folder, "session.json"),
+      first: join10(folder, "first.md"),
+      again: join10(folder, "again.md"),
+      schema: join10(PACK, "kata", "record.schema.json"),
+      record: join10(folder, "record.json"),
+      events: join10(folder, "events.jsonl"),
+      sight: join10(folder, "session.json"),
       // `none` keeps no session, so one left on a persistent runner is not continued either.
       fresh: environ.REVIEW_FRESH === "true" || store === "none",
       ...model ? { model } : {},
@@ -111037,7 +111270,7 @@ async function review(environ = process.env) {
     const strict = (getInput("require-repoql") || "fail") !== "warn";
     const impaired = getInput("impaired").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (hostFailed) impaired.push(hostFailedImpaired(hostFailed, readDiagnosis(diagnosis)));
-    const gated = gate(join9(folder, "session.json"));
+    const gated = gate(join10(folder, "session.json"));
     if (!gated.ok && hostFailed) {
       warning("The reviewer made no successful repoql call after rql failed to start; the review will say so.");
       impaired.push(NO_REPOQL);
@@ -111051,7 +111284,7 @@ async function review(environ = process.env) {
       warning("The re-review made no successful repoql tool call; the review will say so.");
       impaired.push(gated.impaired);
     }
-    if (environ.REVIEW_OBSERVER && !hostFailed && repoqlCalls(join9(folder, "session.json")) > 0) {
+    if (environ.REVIEW_OBSERVER && !hostFailed && repoqlCalls(join10(folder, "session.json")) > 0) {
       const served = await servedSince(servedBefore, environ.REVIEW_OBSERVER, environ.REVIEW_OBSERVER_RQL || "rql");
       info(`tool requests the reviewed host served: ${served - servedBefore} of ${served}`);
       if (served <= servedBefore) {
@@ -111070,16 +111303,16 @@ async function review(environ = process.env) {
       throw new Error(`The host serving the checkout is no longer the one the setup action launched (pid ${environ.REVIEW_HOST_PID}): pid ${servingPid(status) || "none"} answers now. The review may have read another host's index.`);
     }
     const sight2 = sight(
-      join9(folder, "session.json"),
+      join10(folder, "session.json"),
       environ.REVIEW_RQL_VERSION ?? "unknown",
       model || agent,
       runUrl(environ),
       environ.REVIEW_COMMAND || "/review",
       impaired
     );
-    writeFileSync8(join9(folder, "sight.json"), `${JSON.stringify(sight2)}
+    writeFileSync9(join10(folder, "sight.json"), `${JSON.stringify(sight2)}
 `);
-    const raw = existsSync9(join9(folder, "record.json")) ? readFileSync10(join9(folder, "record.json"), "utf8") : "";
+    const raw = existsSync10(join10(folder, "record.json")) ? readFileSync11(join10(folder, "record.json"), "utf8") : "";
     let record = null;
     try {
       record = JSON.parse(raw);
@@ -111087,36 +111320,36 @@ async function review(environ = process.env) {
       record = null;
     }
     const plan = render(record, context5, sight2, raw);
-    writeFileSync8(join9(folder, "plan.json"), `${JSON.stringify(plan, null, 2)}
+    writeFileSync9(join10(folder, "plan.json"), `${JSON.stringify(plan, null, 2)}
 `);
     setOutput("verdict", plan.verdict);
     rendered = true;
   } finally {
     announce();
-    const secrets = secretsOf({ ...environ, GH_TOKEN: token }, extra);
+    const secrets = [...secretsOf({ ...environ, GH_TOKEN: token }, extra), ...adapter.secrets?.() ?? []];
     if (store === "artifact" && directories.length) {
       try {
-        const packed = join9(temp, "session-out", "session.json.gz");
+        const packed = join10(temp, "session-out", "session.json.gz");
         const hits2 = packState(packed, directories, secrets, "/", adapter.holds?.(repo, Number(pr)));
         if (hits2) warning(`Redacted ${hits2} credential occurrence(s) from the reviewer's session.`);
-        await upload(`review-session-${name}-${pr}`, [packed], join9(temp, "session-out"), Number(getInput("session-retention-days") || "30"));
+        await upload(`review-session-${name}-${pr}`, [packed], join10(temp, "session-out"), Number(getInput("session-retention-days") || "30"));
       } catch (error2) {
         warning(`The reviewer's session could not be kept; the next review starts a new one. ${String(error2)}`);
       }
     }
-    const scrubbed = join9(temp, "review-upload");
-    rmSync(scrubbed, { recursive: true, force: true });
+    const scrubbed = join10(temp, "review-upload");
+    rmSync2(scrubbed, { recursive: true, force: true });
     const hits = snapshot2([folder], scrubbed, secrets);
     if (hits) warning(`Redacted ${hits} credential occurrence(s) from the review's files.`);
-    redact([join9(folder, "plan.json"), join9(folder, "record.json")], secrets);
+    redact([join10(folder, "plan.json"), join10(folder, "record.json")], secrets);
     let lost = "";
     try {
-      await upload(artifact, listFiles(join9(scrubbed, "review")), join9(scrubbed, "review"), 14);
+      await upload(artifact, listFiles(join10(scrubbed, "review")), join10(scrubbed, "review"), 14);
     } catch (error2) {
       lost = `The review could not be uploaded as the artifact ${artifact}, after ${UPLOAD_ATTEMPTS} attempts. ${String(error2)}`;
     }
     if (rendered) {
-      const plan = JSON.parse(readFileSync10(join9(folder, "plan.json"), "utf8"));
+      const plan = JSON.parse(readFileSync11(join10(folder, "plan.json"), "utf8"));
       await summary.addRaw(markdown(plan)).write();
     }
     if (lost && rendered) throw new Error(`${lost} The publish action has nothing to post; the review is in this run's summary.`);
@@ -111183,9 +111416,9 @@ async function publish2(environ = process.env) {
     const name = getInput("artifact") || `review-${pr}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
     const client2 = new DefaultArtifactClient();
     const { artifact } = await client2.getArtifact(name);
-    const into = join10(environ.RUNNER_TEMP ?? "/tmp", "handoff");
+    const into = join11(environ.RUNNER_TEMP ?? "/tmp", "handoff");
     await client2.downloadArtifact(artifact.id, { path: into });
-    const planned = JSON.parse(readFileSync11(join10(into, "plan.json"), "utf8"));
+    const planned = JSON.parse(readFileSync12(join11(into, "plan.json"), "utf8"));
     const plan = getInput("approve") === "false" ? withoutApproval(reviewOf(pr, planned)) : reviewOf(pr, planned);
     const code = await publish(github, repo, Number(pr), plan, { environ, emit: (line) => info(line) });
     if (code !== 0) throw new Error(`Publishing the review exited ${code}.`);
@@ -111245,9 +111478,9 @@ async function archive4(environ = process.env) {
 
 // src/actions/setup.ts
 import { spawn as spawn3 } from "node:child_process";
-import { closeSync as closeSync6, existsSync as existsSync12, mkdirSync as mkdirSync5, openSync as openSync6, readFileSync as readFileSync12, writeFileSync as writeFileSync11 } from "node:fs";
+import { closeSync as closeSync6, existsSync as existsSync13, mkdirSync as mkdirSync5, openSync as openSync6, readFileSync as readFileSync13, writeFileSync as writeFileSync12 } from "node:fs";
 import { homedir as homedir5 } from "node:os";
-import { join as join15, resolve as resolve5 } from "node:path";
+import { join as join16, resolve as resolve5 } from "node:path";
 
 // node_modules/@actions/cache/lib/cache.js
 import * as path15 from "path";
@@ -112341,7 +112574,7 @@ var AST = class {
         this.#uflag = this.#uflag || uflag;
         return re;
       }).join("");
-      let start2 = "";
+      let start3 = "";
       if (this.isStart()) {
         if (typeof this.#parts[0] === "string") {
           const dotTravAllowed = this.#parts.length === 1 && justDots.has(this.#parts[0]);
@@ -112354,7 +112587,7 @@ var AST = class {
               src.startsWith("\\.\\.") && aps.has(src.charAt(4))
             );
             const needNoDot = !dot && !allowDot && aps.has(src.charAt(0));
-            start2 = needNoTrav ? startNoTraversal : needNoDot ? startNoDot : "";
+            start3 = needNoTrav ? startNoTraversal : needNoDot ? startNoDot : "";
           }
         }
       }
@@ -112362,7 +112595,7 @@ var AST = class {
       if (this.isEnd() && this.#root.#filledNegs && this.#parent?.type === "!") {
         end = "(?:$|\\/)";
       }
-      const final2 = start2 + src + end;
+      const final2 = start3 + src + end;
       return [
         final2,
         unescape(src),
@@ -112371,7 +112604,7 @@ var AST = class {
       ];
     }
     const repeated2 = this.type === "*" || this.type === "+";
-    const start = this.type === "!" ? "(?:(?!(?:" : "(?:";
+    const start2 = this.type === "!" ? "(?:(?!(?:" : "(?:";
     let body3 = this.#partsToRegExp(dot);
     if (this.isStart() && this.isEnd() && !body3 && this.type !== "!") {
       const s = this.toString();
@@ -112396,7 +112629,7 @@ var AST = class {
         // !() must match something,but !(x) can match ''
         "))" + (this.isStart() && !dot && !allowDot ? startNoDot : "") + star + ")"
       ) : this.type === "@" ? ")" : this.type === "?" ? ")?" : this.type === "+" && bodyDotAllowed ? ")" : this.type === "*" && bodyDotAllowed ? `)?` : `)${this.type}`;
-      final = start + body3 + close;
+      final = start2 + body3 + close;
     }
     return [
       final,
@@ -113547,7 +113780,7 @@ var SearchState = class {
 };
 
 // node_modules/@actions/glob/lib/internal-globber.js
-var __awaiter20 = function(thisArg, _arguments, P, generator) {
+var __awaiter21 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -113648,7 +113881,7 @@ var DefaultGlobber = class _DefaultGlobber {
     return this.searchPaths.slice();
   }
   glob() {
-    return __awaiter20(this, void 0, void 0, function* () {
+    return __awaiter21(this, void 0, void 0, function* () {
       var _a2, e_1, _b, _c;
       const result = [];
       try {
@@ -113730,7 +113963,7 @@ var DefaultGlobber = class _DefaultGlobber {
    * Constructs a DefaultGlobber
    */
   static create(patterns, options) {
-    return __awaiter20(this, void 0, void 0, function* () {
+    return __awaiter21(this, void 0, void 0, function* () {
       const result = new _DefaultGlobber(options);
       if (IS_WINDOWS7) {
         patterns = patterns.replace(/\r\n/g, "\n");
@@ -113749,7 +113982,7 @@ var DefaultGlobber = class _DefaultGlobber {
     });
   }
   static stat(item, options, traversalChain) {
-    return __awaiter20(this, void 0, void 0, function* () {
+    return __awaiter21(this, void 0, void 0, function* () {
       let stats;
       if (options.followSymbolicLinks) {
         try {
@@ -113784,7 +114017,7 @@ var DefaultGlobber = class _DefaultGlobber {
 };
 
 // node_modules/@actions/glob/lib/glob.js
-var __awaiter21 = function(thisArg, _arguments, P, generator) {
+var __awaiter22 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -113812,7 +114045,7 @@ var __awaiter21 = function(thisArg, _arguments, P, generator) {
   });
 };
 function create(patterns, options) {
-  return __awaiter21(this, void 0, void 0, function* () {
+  return __awaiter22(this, void 0, void 0, function* () {
     return yield DefaultGlobber.create(patterns, options);
   });
 }
@@ -113852,7 +114085,7 @@ var CacheFileSizeLimit = 10 * Math.pow(1024, 3);
 var CacheReadDeniedMessagePrefix = "cache read denied:";
 
 // node_modules/@actions/cache/lib/internal/cacheUtils.js
-var __awaiter22 = function(thisArg, _arguments, P, generator) {
+var __awaiter23 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -113900,7 +114133,7 @@ var __asyncValues2 = function(o) {
 };
 var versionSalt = "1.0";
 function createTempDirectory() {
-  return __awaiter22(this, void 0, void 0, function* () {
+  return __awaiter23(this, void 0, void 0, function* () {
     const IS_WINDOWS9 = process.platform === "win32";
     let tempDirectory = process.env["RUNNER_TEMP"] || "";
     if (!tempDirectory) {
@@ -113925,7 +114158,7 @@ function getArchiveFileSizeInBytes(filePath) {
   return fs9.statSync(filePath).size;
 }
 function resolvePaths(patterns) {
-  return __awaiter22(this, void 0, void 0, function* () {
+  return __awaiter23(this, void 0, void 0, function* () {
     var _a2, e_1, _b, _c;
     var _d;
     const paths = [];
@@ -113959,12 +114192,12 @@ function resolvePaths(patterns) {
   });
 }
 function unlinkFile(filePath) {
-  return __awaiter22(this, void 0, void 0, function* () {
+  return __awaiter23(this, void 0, void 0, function* () {
     return util3.promisify(fs9.unlink)(filePath);
   });
 }
 function getVersion(app_1) {
-  return __awaiter22(this, arguments, void 0, function* (app, additionalArgs = []) {
+  return __awaiter23(this, arguments, void 0, function* (app, additionalArgs = []) {
     let versionOutput = "";
     additionalArgs.push("--version");
     debug(`Checking ${app} ${additionalArgs.join(" ")}`);
@@ -113986,7 +114219,7 @@ function getVersion(app_1) {
   });
 }
 function getCompressionMethod() {
-  return __awaiter22(this, void 0, void 0, function* () {
+  return __awaiter23(this, void 0, void 0, function* () {
     const versionOutput = yield getVersion("zstd", ["--quiet"]);
     const version5 = semver.clean(versionOutput);
     debug(`zstd version: ${version5}`);
@@ -114001,7 +114234,7 @@ function getCacheFileName(compressionMethod) {
   return compressionMethod === CompressionMethod.Gzip ? CacheFilename.Gzip : CacheFilename.Zstd;
 }
 function getGnuTarPathOnWindows() {
-  return __awaiter22(this, void 0, void 0, function* () {
+  return __awaiter23(this, void 0, void 0, function* () {
     if (fs9.existsSync(GnuTarPathOnWindows)) {
       return GnuTarPathOnWindows;
     }
@@ -131791,7 +132024,7 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
       if (!res.etag) {
         throw new RangeError(`File download response doesn't contain valid etag header`);
       }
-      return new BlobDownloadResponse2(wrappedRes, async (start) => {
+      return new BlobDownloadResponse2(wrappedRes, async (start2) => {
         const updatedDownloadOptions = {
           leaseAccessConditions: options.conditions,
           modifiedAccessConditions: {
@@ -131802,8 +132035,8 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
             ifTags: options.conditions?.tagConditions
           },
           range: rangeToString2({
-            count: offset + res.contentLength - start,
-            offset: start
+            count: offset + res.contentLength - start2,
+            offset: start2
           }),
           rangeGetContentMD5: options.rangeGetContentMD5,
           rangeGetContentCRC64: options.rangeGetContentCrc64,
@@ -133374,11 +133607,11 @@ var BlockBlobClient2 = class _BlockBlobClient extends BlobClient2 {
       for (let i = 0; i < numBlocks; i++) {
         batch.addOperation(async () => {
           const blockID = generateBlockID2(blockIDPrefix, i);
-          const start = blockSize * i;
-          const end = i === numBlocks - 1 ? size : start + blockSize;
-          const contentLength3 = end - start;
+          const start2 = blockSize * i;
+          const end = i === numBlocks - 1 ? size : start2 + blockSize;
+          const contentLength3 = end - start2;
           blockList.push(blockID);
-          await this.stageBlock(blockID, bodyFactory(start, contentLength3), contentLength3, {
+          await this.stageBlock(blockID, bodyFactory(start2, contentLength3), contentLength3, {
             abortSignal: options.abortSignal,
             conditions: options.conditions,
             encryptionScope: options.encryptionScope,
@@ -134276,7 +134509,7 @@ var RateLimitError = class extends Error {
 };
 
 // node_modules/@actions/cache/lib/internal/uploadUtils.js
-var __awaiter23 = function(thisArg, _arguments, P, generator) {
+var __awaiter24 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -134383,7 +134616,7 @@ var UploadProgress = class {
   }
 };
 function uploadCacheArchiveSDK(signedUploadURL, archivePath, options) {
-  return __awaiter23(this, void 0, void 0, function* () {
+  return __awaiter24(this, void 0, void 0, function* () {
     var _a2;
     const blobClient = new BlobClient2(signedUploadURL);
     const blockBlobClient = blobClient.getBlockBlobClient();
@@ -134420,7 +134653,7 @@ import * as stream4 from "stream";
 import * as util5 from "util";
 
 // node_modules/@actions/cache/lib/internal/requestUtils.js
-var __awaiter24 = function(thisArg, _arguments, P, generator) {
+var __awaiter25 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -134471,12 +134704,12 @@ function isRetryableStatusCode(statusCode) {
   return retryableStatusCodes.includes(statusCode);
 }
 function sleep2(milliseconds) {
-  return __awaiter24(this, void 0, void 0, function* () {
+  return __awaiter25(this, void 0, void 0, function* () {
     return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
   });
 }
 function retry2(name_1, method_1, getStatusCode_1) {
-  return __awaiter24(this, arguments, void 0, function* (name, method, getStatusCode, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay, onError = void 0) {
+  return __awaiter25(this, arguments, void 0, function* (name, method, getStatusCode, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay, onError = void 0) {
     let errorMessage = "";
     let attempt = 1;
     while (attempt <= maxAttempts) {
@@ -134514,7 +134747,7 @@ function retry2(name_1, method_1, getStatusCode_1) {
   });
 }
 function retryTypedResponse(name_1, method_1) {
-  return __awaiter24(this, arguments, void 0, function* (name, method, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay) {
+  return __awaiter25(this, arguments, void 0, function* (name, method, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay) {
     return yield retry2(
       name,
       method,
@@ -134539,13 +134772,13 @@ function retryTypedResponse(name_1, method_1) {
   });
 }
 function retryHttpClientResponse(name_1, method_1) {
-  return __awaiter24(this, arguments, void 0, function* (name, method, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay) {
+  return __awaiter25(this, arguments, void 0, function* (name, method, maxAttempts = DefaultRetryAttempts, delay4 = DefaultRetryDelay) {
     return yield retry2(name, method, (response) => response.message.statusCode, maxAttempts, delay4);
   });
 }
 
 // node_modules/@actions/cache/lib/internal/downloadUtils.js
-var __awaiter25 = function(thisArg, _arguments, P, generator) {
+var __awaiter26 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -134573,7 +134806,7 @@ var __awaiter25 = function(thisArg, _arguments, P, generator) {
   });
 };
 function pipeResponseToStream(response, output) {
-  return __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
     const pipeline2 = util5.promisify(stream4.pipeline);
     yield pipeline2(response.message, output);
   });
@@ -134674,10 +134907,10 @@ var DownloadProgress = class {
   }
 };
 function downloadCacheHttpClient(archiveLocation, archivePath) {
-  return __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
     const writeStream = fs11.createWriteStream(archivePath);
     const httpClient2 = new HttpClient("actions/cache");
-    const downloadResponse = yield retryHttpClientResponse("downloadCache", () => __awaiter25(this, void 0, void 0, function* () {
+    const downloadResponse = yield retryHttpClientResponse("downloadCache", () => __awaiter26(this, void 0, void 0, function* () {
       return httpClient2.get(archiveLocation);
     }));
     downloadResponse.message.socket.setTimeout(SocketTimeout, () => {
@@ -134698,7 +134931,7 @@ function downloadCacheHttpClient(archiveLocation, archivePath) {
   });
 }
 function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options) {
-  return __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
     var _a2;
     const archiveDescriptor = yield fs11.promises.open(archivePath, "w");
     const httpClient2 = new HttpClient("actions/cache", void 0, {
@@ -134706,7 +134939,7 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
       keepAlive: true
     });
     try {
-      const res = yield retryHttpClientResponse("downloadCacheMetadata", () => __awaiter25(this, void 0, void 0, function* () {
+      const res = yield retryHttpClientResponse("downloadCacheMetadata", () => __awaiter26(this, void 0, void 0, function* () {
         return yield httpClient2.request("HEAD", archiveLocation, null, {});
       }));
       const lengthHeader = res.message.headers["content-length"];
@@ -134723,7 +134956,7 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
         const count = Math.min(blockSize, length - offset);
         downloads.push({
           offset,
-          promiseGetter: () => __awaiter25(this, void 0, void 0, function* () {
+          promiseGetter: () => __awaiter26(this, void 0, void 0, function* () {
             return yield downloadSegmentRetry(httpClient2, archiveLocation, offset, count);
           })
         });
@@ -134736,7 +134969,7 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
       const progressFn = progress.onProgress();
       const activeDownloads = [];
       let nextDownload;
-      const waitAndWrite = () => __awaiter25(this, void 0, void 0, function* () {
+      const waitAndWrite = () => __awaiter26(this, void 0, void 0, function* () {
         const segment = yield Promise.race(Object.values(activeDownloads));
         yield archiveDescriptor.write(segment.buffer, 0, segment.count, segment.offset);
         actives--;
@@ -134761,7 +134994,7 @@ function downloadCacheHttpClientConcurrent(archiveLocation, archivePath, options
   });
 }
 function downloadSegmentRetry(httpClient2, archiveLocation, offset, count) {
-  return __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
     const retries = 5;
     let failures = 0;
     while (true) {
@@ -134782,8 +135015,8 @@ function downloadSegmentRetry(httpClient2, archiveLocation, offset, count) {
   });
 }
 function downloadSegment(httpClient2, archiveLocation, offset, count) {
-  return __awaiter25(this, void 0, void 0, function* () {
-    const partRes = yield retryHttpClientResponse("downloadCachePart", () => __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
+    const partRes = yield retryHttpClientResponse("downloadCachePart", () => __awaiter26(this, void 0, void 0, function* () {
       return yield httpClient2.get(archiveLocation, {
         Range: `bytes=${offset}-${offset + count - 1}`
       });
@@ -134799,7 +135032,7 @@ function downloadSegment(httpClient2, archiveLocation, offset, count) {
   });
 }
 function downloadCacheStorageSDK(archiveLocation, archivePath, options) {
-  return __awaiter25(this, void 0, void 0, function* () {
+  return __awaiter26(this, void 0, void 0, function* () {
     var _a2;
     const client2 = new BlockBlobClient2(archiveLocation, void 0, {
       retryOptions: {
@@ -134844,7 +135077,7 @@ function downloadCacheStorageSDK(archiveLocation, archivePath, options) {
     }
   });
 }
-var promiseWithTimeout = (timeoutMs, promise) => __awaiter25(void 0, void 0, void 0, function* () {
+var promiseWithTimeout = (timeoutMs, promise) => __awaiter26(void 0, void 0, void 0, function* () {
   let timeoutHandle;
   const timeoutPromise = new Promise((resolve6) => {
     timeoutHandle = setTimeout(() => resolve6("timeout"), timeoutMs);
@@ -134969,7 +135202,7 @@ function getUserAgentString3() {
 }
 
 // node_modules/@actions/cache/lib/internal/cacheHttpClient.js
-var __awaiter26 = function(thisArg, _arguments, P, generator) {
+var __awaiter27 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -135022,12 +135255,12 @@ function createHttpClient() {
   return new HttpClient(getUserAgentString3(), [bearerCredentialHandler], getRequestOptions());
 }
 function getCacheEntry(keys, paths, options) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     var _a2;
     const httpClient2 = createHttpClient();
     const version5 = getCacheVersion(paths, options === null || options === void 0 ? void 0 : options.compressionMethod, options === null || options === void 0 ? void 0 : options.enableCrossOsArchive);
     const resource = `cache?keys=${encodeURIComponent(keys.join(","))}&version=${version5}`;
-    const response = yield retryTypedResponse("getCacheEntry", () => __awaiter26(this, void 0, void 0, function* () {
+    const response = yield retryTypedResponse("getCacheEntry", () => __awaiter27(this, void 0, void 0, function* () {
       return httpClient2.getJson(getCacheApiUrl(resource));
     }));
     if (response.statusCode === 204) {
@@ -135055,9 +135288,9 @@ function getCacheEntry(keys, paths, options) {
   });
 }
 function printCachesListForDiagnostics(key, httpClient2, version5) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const resource = `caches?key=${encodeURIComponent(key)}`;
-    const response = yield retryTypedResponse("listCache", () => __awaiter26(this, void 0, void 0, function* () {
+    const response = yield retryTypedResponse("listCache", () => __awaiter27(this, void 0, void 0, function* () {
       return httpClient2.getJson(getCacheApiUrl(resource));
     }));
     if (response.statusCode === 200) {
@@ -135074,7 +135307,7 @@ Other caches with similar key:`);
   });
 }
 function downloadCache(archiveLocation, archivePath, options) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const archiveUrl = new URL2(archiveLocation);
     const downloadOptions = getDownloadOptions(options);
     if (archiveUrl.hostname.endsWith(".blob.core.windows.net")) {
@@ -135091,7 +135324,7 @@ function downloadCache(archiveLocation, archivePath, options) {
   });
 }
 function reserveCache(key, paths, options) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const httpClient2 = createHttpClient();
     const version5 = getCacheVersion(paths, options === null || options === void 0 ? void 0 : options.compressionMethod, options === null || options === void 0 ? void 0 : options.enableCrossOsArchive);
     const reserveCacheRequest = {
@@ -135099,23 +135332,23 @@ function reserveCache(key, paths, options) {
       version: version5,
       cacheSize: options === null || options === void 0 ? void 0 : options.cacheSize
     };
-    const response = yield retryTypedResponse("reserveCache", () => __awaiter26(this, void 0, void 0, function* () {
+    const response = yield retryTypedResponse("reserveCache", () => __awaiter27(this, void 0, void 0, function* () {
       return httpClient2.postJson(getCacheApiUrl("caches"), reserveCacheRequest);
     }));
     return response;
   });
 }
-function getContentRange(start, end) {
-  return `bytes ${start}-${end}/*`;
+function getContentRange(start2, end) {
+  return `bytes ${start2}-${end}/*`;
 }
-function uploadChunk(httpClient2, resourceUrl, openStream, start, end) {
-  return __awaiter26(this, void 0, void 0, function* () {
-    debug(`Uploading chunk of size ${end - start + 1} bytes at offset ${start} with content range: ${getContentRange(start, end)}`);
+function uploadChunk(httpClient2, resourceUrl, openStream, start2, end) {
+  return __awaiter27(this, void 0, void 0, function* () {
+    debug(`Uploading chunk of size ${end - start2 + 1} bytes at offset ${start2} with content range: ${getContentRange(start2, end)}`);
     const additionalHeaders = {
       "Content-Type": "application/octet-stream",
-      "Content-Range": getContentRange(start, end)
+      "Content-Range": getContentRange(start2, end)
     };
-    const uploadChunkResponse = yield retryHttpClientResponse(`uploadChunk (start: ${start}, end: ${end})`, () => __awaiter26(this, void 0, void 0, function* () {
+    const uploadChunkResponse = yield retryHttpClientResponse(`uploadChunk (start: ${start2}, end: ${end})`, () => __awaiter27(this, void 0, void 0, function* () {
       return httpClient2.sendStream("PATCH", resourceUrl, openStream(), additionalHeaders);
     }));
     if (!isSuccessStatusCode(uploadChunkResponse.message.statusCode)) {
@@ -135124,7 +135357,7 @@ function uploadChunk(httpClient2, resourceUrl, openStream, start, end) {
   });
 }
 function uploadFile(httpClient2, cacheId, archivePath, options) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const fileSize = getArchiveFileSizeInBytes(archivePath);
     const resourceUrl = getCacheApiUrl(`caches/${cacheId.toString()}`);
     const fd = fs12.openSync(archivePath, "r");
@@ -135135,20 +135368,20 @@ function uploadFile(httpClient2, cacheId, archivePath, options) {
     debug("Awaiting all uploads");
     let offset = 0;
     try {
-      yield Promise.all(parallelUploads.map(() => __awaiter26(this, void 0, void 0, function* () {
+      yield Promise.all(parallelUploads.map(() => __awaiter27(this, void 0, void 0, function* () {
         while (offset < fileSize) {
           const chunkSize = Math.min(fileSize - offset, maxChunkSize);
-          const start = offset;
+          const start2 = offset;
           const end = offset + chunkSize - 1;
           offset += maxChunkSize;
           yield uploadChunk(httpClient2, resourceUrl, () => fs12.createReadStream(archivePath, {
             fd,
-            start,
+            start: start2,
             end,
             autoClose: false
           }).on("error", (error2) => {
             throw new Error(`Cache upload failed because file read failed with ${error2.message}`);
-          }), start, end);
+          }), start2, end);
         }
       })));
     } finally {
@@ -135158,15 +135391,15 @@ function uploadFile(httpClient2, cacheId, archivePath, options) {
   });
 }
 function commitCache(httpClient2, cacheId, filesize) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const commitCacheRequest = { size: filesize };
-    return yield retryTypedResponse("commitCache", () => __awaiter26(this, void 0, void 0, function* () {
+    return yield retryTypedResponse("commitCache", () => __awaiter27(this, void 0, void 0, function* () {
       return httpClient2.postJson(getCacheApiUrl(`caches/${cacheId.toString()}`), commitCacheRequest);
     }));
   });
 }
 function saveCache(cacheId, archivePath, signedUploadURL, options) {
-  return __awaiter26(this, void 0, void 0, function* () {
+  return __awaiter27(this, void 0, void 0, function* () {
     const uploadOptions = getUploadOptions(options);
     if (uploadOptions.useAzureSdk) {
       if (!signedUploadURL) {
@@ -135866,7 +136099,7 @@ function maskSecretUrls2(body3) {
 }
 
 // node_modules/@actions/cache/lib/internal/shared/cacheTwirpClient.js
-var __awaiter27 = function(thisArg, _arguments, P, generator) {
+var __awaiter28 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -135916,14 +136149,14 @@ var CacheServiceClient = class {
   // This function satisfies the Rpc interface. It is compatible with the JSON
   // JSON generated client.
   request(service, method, contentType3, data) {
-    return __awaiter27(this, void 0, void 0, function* () {
+    return __awaiter28(this, void 0, void 0, function* () {
       const url3 = new URL(`/twirp/${service}/${method}`, this.baseUrl).href;
       debug(`[Request] ${method} ${url3}`);
       const headers = {
         "Content-Type": contentType3
       };
       try {
-        const { body: body3 } = yield this.retryableRequest(() => __awaiter27(this, void 0, void 0, function* () {
+        const { body: body3 } = yield this.retryableRequest(() => __awaiter28(this, void 0, void 0, function* () {
           return this.httpClient.post(url3, JSON.stringify(data), headers);
         }));
         return body3;
@@ -135933,7 +136166,7 @@ var CacheServiceClient = class {
     });
   }
   retryableRequest(operation) {
-    return __awaiter27(this, void 0, void 0, function* () {
+    return __awaiter28(this, void 0, void 0, function* () {
       let attempt = 0;
       let errorMessage = "";
       let rawBody = "";
@@ -136016,7 +136249,7 @@ var CacheServiceClient = class {
     return retryableStatusCodes.includes(statusCode);
   }
   sleep(milliseconds) {
-    return __awaiter27(this, void 0, void 0, function* () {
+    return __awaiter28(this, void 0, void 0, function* () {
       return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
     });
   }
@@ -136038,9 +136271,9 @@ function internalCacheTwirpClient(options) {
 }
 
 // node_modules/@actions/cache/lib/internal/tar.js
-import { existsSync as existsSync11, writeFileSync as writeFileSync10 } from "fs";
+import { existsSync as existsSync12, writeFileSync as writeFileSync11 } from "fs";
 import * as path14 from "path";
-var __awaiter28 = function(thisArg, _arguments, P, generator) {
+var __awaiter29 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -136069,14 +136302,14 @@ var __awaiter28 = function(thisArg, _arguments, P, generator) {
 };
 var IS_WINDOWS8 = process.platform === "win32";
 function getTarPath() {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     switch (process.platform) {
       case "win32": {
         const gnuTar = yield getGnuTarPathOnWindows();
         const systemTar = SystemTarPathOnWindows;
         if (gnuTar) {
           return { path: gnuTar, type: ArchiveToolType.GNU };
-        } else if (existsSync11(systemTar)) {
+        } else if (existsSync12(systemTar)) {
           return { path: systemTar, type: ArchiveToolType.BSD };
         }
         break;
@@ -136102,7 +136335,7 @@ function getTarPath() {
   });
 }
 function getTarArgs(tarPath_1, compressionMethod_1, type_1) {
-  return __awaiter28(this, arguments, void 0, function* (tarPath, compressionMethod, type, archivePath = "") {
+  return __awaiter29(this, arguments, void 0, function* (tarPath, compressionMethod, type, archivePath = "") {
     const args = [`"${tarPath.path}"`];
     const cacheFileName = getCacheFileName(compressionMethod);
     const tarFile = "cache.tar";
@@ -136133,7 +136366,7 @@ function getTarArgs(tarPath_1, compressionMethod_1, type_1) {
   });
 }
 function getCommands(compressionMethod_1, type_1) {
-  return __awaiter28(this, arguments, void 0, function* (compressionMethod, type, archivePath = "") {
+  return __awaiter29(this, arguments, void 0, function* (compressionMethod, type, archivePath = "") {
     let args;
     const tarPath = yield getTarPath();
     const tarArgs = yield getTarArgs(tarPath, compressionMethod, type, archivePath);
@@ -136158,7 +136391,7 @@ function quoteAbsolutePath(filePath) {
   return `"${path14.resolve(filePath).replace(new RegExp(`\\${path14.sep}`, "g"), "/")}"`;
 }
 function getDecompressionProgram(tarPath, compressionMethod, archivePath) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     const BSD_TAR_ZSTD = tarPath.type === ArchiveToolType.BSD && compressionMethod !== CompressionMethod.Gzip && IS_WINDOWS8;
     switch (compressionMethod) {
       case CompressionMethod.Zstd:
@@ -136178,7 +136411,7 @@ function getDecompressionProgram(tarPath, compressionMethod, archivePath) {
   });
 }
 function getCompressionProgram(tarPath, compressionMethod) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     const cacheFileName = getCacheFileName(compressionMethod);
     const BSD_TAR_ZSTD = tarPath.type === ArchiveToolType.BSD && compressionMethod !== CompressionMethod.Gzip && IS_WINDOWS8;
     switch (compressionMethod) {
@@ -136203,7 +136436,7 @@ function getCompressionProgram(tarPath, compressionMethod) {
   });
 }
 function execCommands(commands, cwd) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     for (const command of commands) {
       try {
         yield exec(command, void 0, {
@@ -136217,7 +136450,7 @@ function execCommands(commands, cwd) {
   });
 }
 function execReadCommands(archivePath, compressionMethod, type) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     const { commands, requiresTempDirectory } = yield getCommands(compressionMethod, type, archivePath);
     const tempDirectory = requiresTempDirectory ? yield createTempDirectory() : void 0;
     try {
@@ -136234,27 +136467,27 @@ function execReadCommands(archivePath, compressionMethod, type) {
   });
 }
 function listTar(archivePath, compressionMethod) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     yield execReadCommands(archivePath, compressionMethod, "list");
   });
 }
 function extractTar(archivePath, compressionMethod) {
-  return __awaiter28(this, void 0, void 0, function* () {
+  return __awaiter29(this, void 0, void 0, function* () {
     const workingDirectory = getWorkingDirectory();
     yield mkdirP(workingDirectory);
     yield execReadCommands(archivePath, compressionMethod, "extract");
   });
 }
 function createTar(archiveFolder, sourceDirectories, compressionMethod) {
-  return __awaiter28(this, void 0, void 0, function* () {
-    writeFileSync10(path14.join(archiveFolder, ManifestFilename), sourceDirectories.join("\n"));
+  return __awaiter29(this, void 0, void 0, function* () {
+    writeFileSync11(path14.join(archiveFolder, ManifestFilename), sourceDirectories.join("\n"));
     const { commands } = yield getCommands(compressionMethod, "create");
     yield execCommands(commands, archiveFolder);
   });
 }
 
 // node_modules/@actions/cache/lib/cache.js
-var __awaiter29 = function(thisArg, _arguments, P, generator) {
+var __awaiter30 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function(resolve6) {
       resolve6(value);
@@ -136333,7 +136566,7 @@ function checkKey(key) {
   }
 }
 function restoreCache(paths_1, primaryKey_1, restoreKeys_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
     const cacheServiceVersion = getCacheServiceVersion();
     debug(`Cache service version: ${cacheServiceVersion}`);
     checkPaths(paths);
@@ -136353,7 +136586,7 @@ function restoreCache(paths_1, primaryKey_1, restoreKeys_1, options_1) {
   });
 }
 function restoreCacheV1(paths_1, primaryKey_1, restoreKeys_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
     var _a2;
     restoreKeys = restoreKeys || [];
     const keys = [primaryKey, ...restoreKeys];
@@ -136421,7 +136654,7 @@ function restoreCacheV1(paths_1, primaryKey_1, restoreKeys_1, options_1) {
   });
 }
 function restoreCacheV2(paths_1, primaryKey_1, restoreKeys_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, primaryKey, restoreKeys, options, enableCrossOsArchive = false) {
     var _a2;
     options = Object.assign(Object.assign({}, options), { useAzureSdk: true });
     restoreKeys = restoreKeys || [];
@@ -136503,7 +136736,7 @@ function restoreCacheV2(paths_1, primaryKey_1, restoreKeys_1, options_1) {
   });
 }
 function saveCache2(paths_1, key_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
     const cacheServiceVersion = getCacheServiceVersion();
     debug(`Cache service version: ${cacheServiceVersion}`);
     checkPaths(paths);
@@ -136524,7 +136757,7 @@ function saveCache2(paths_1, key_1, options_1) {
   });
 }
 function saveCacheV1(paths_1, key_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
     var _a2, _b, _c, _d, _e, _f;
     const compressionMethod = yield getCompressionMethod();
     let cacheId = -1;
@@ -136591,7 +136824,7 @@ function saveCacheV1(paths_1, key_1, options_1) {
   });
 }
 function saveCacheV2(paths_1, key_1, options_1) {
-  return __awaiter29(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
+  return __awaiter30(this, arguments, void 0, function* (paths, key, options, enableCrossOsArchive = false) {
     var _a2;
     options = Object.assign(Object.assign({}, options), { uploadChunkSize: 64 * 1024 * 1024, uploadConcurrency: 8, useAzureSdk: true });
     const compressionMethod = yield getCompressionMethod();
@@ -136692,7 +136925,7 @@ async function git(args, cwd, secret) {
 }
 async function checkout(workspace, server, repo, sha, token) {
   mkdirSync5(workspace, { recursive: true });
-  if (!existsSync12(join15(workspace, ".git"))) {
+  if (!existsSync13(join16(workspace, ".git"))) {
     await git(["init", "--quiet"], workspace);
     await git(["remote", "add", "origin", `${server}/${repo}`], workspace);
   } else {
@@ -136718,12 +136951,12 @@ async function installRql(version5) {
   const installed = await run("bash", ["-s"], { input: await response.text(), env });
   process.stdout.write(installed.stdout + installed.stderr);
   if (installed.code !== 0) throw new Error("The rql installer failed. Its output is above.");
-  const bin = join15(homedir5(), ".local", "bin");
+  const bin = join16(homedir5(), ".local", "bin");
   addPath(bin);
-  return join15(bin, "rql");
+  return join16(bin, "rql");
 }
 function launch(command, args, cwd, log2, env) {
-  writeFileSync11(log2, "");
+  writeFileSync12(log2, "");
   const out = openSync6(log2, "a");
   const child2 = spawn3(command, args, { cwd, env, detached: true, stdio: ["ignore", out, out] });
   closeSync6(out);
@@ -136747,10 +136980,10 @@ async function waitForHost(probe, exited2, timeoutMs, intervalMs, now = Date.now
   }
 }
 async function launchObserved(rql, observerRql, workspace, temp, env) {
-  const observer = join15(temp, "observer");
+  const observer = join16(temp, "observer");
   mkdirSync5(observer, { recursive: true });
   await run(observerRql, ["init", "--path", observer]);
-  const observerLog = join15(temp, "rql-observer.log");
+  const observerLog = join16(temp, "rql-observer.log");
   const host = launch(observerRql, ["serve", "--path", observer], observer, observerLog, env);
   const started2 = Date.now();
   const outcome = await waitForHost(
@@ -136760,7 +136993,7 @@ async function launchObserved(rql, observerRql, workspace, temp, env) {
     2e3
   );
   if (outcome !== "ready") {
-    info(readFileSync12(observerLog, "utf8"));
+    info(readFileSync13(observerLog, "utf8"));
     throw new HostDidNotStart(
       outcome === "exited" ? "The observer host exited before it answered. Its log is above." : `The observer host did not answer within ${OBSERVER_START_MS / 6e4} minutes. Its log is above.`
     );
@@ -136770,24 +137003,24 @@ async function launchObserved(rql, observerRql, workspace, temp, env) {
   saveState("observer-rql", observerRql);
   exportVariable("REVIEW_OBSERVER", observer);
   exportVariable("REVIEW_OBSERVER_RQL", observerRql);
-  const log2 = join15(temp, "rql-host.log");
+  const log2 = join16(temp, "rql-host.log");
   const watched = launch(observerRql, ["watch", "--cwd", workspace, "--", rql, "serve", "--path", workspace], observer, log2, env);
   let pid = 0;
   for (let attempt = 0; attempt < 30 && !pid; attempt++) {
-    pid = watchedPid(readFileSync12(log2, "utf8"));
+    pid = watchedPid(readFileSync13(log2, "utf8"));
     if (!pid) {
       if (watched.exited()) break;
       await sleep(1e3);
     }
   }
   if (!pid) {
-    info(readFileSync12(log2, "utf8"));
+    info(readFileSync13(log2, "utf8"));
     throw new HostDidNotStart("rql watch exited before it reported the host it started. Its log is above.");
   }
   return { pid, watchPid: watched.child.pid ?? 0, exited: watched.exited, log: log2 };
 }
 function launchPlain(rql, workspace, temp, env) {
-  const log2 = join15(temp, "rql-host.log");
+  const log2 = join16(temp, "rql-host.log");
   const host = launch(rql, ["serve", "--path", workspace], workspace, log2, env);
   return { pid: host.child.pid ?? 0, exited: host.exited, log: log2 };
 }
@@ -136803,7 +137036,7 @@ async function serve(launched, rql, workspace, timeoutMinutes) {
     status = await hostStatus(rql, workspace);
     if (servingPid(status) === String(pid)) break;
     if (launched.exited()) {
-      info(readFileSync12(launched.log, "utf8"));
+      info(readFileSync13(launched.log, "utf8"));
       const other = servingPid(status);
       if (other) throw new Error(`The host this step launched (pid ${pid}) exited, and pid ${other} answers for the checkout. Stop the other host on the runner, then run the review again.`);
       throw new HostDidNotStart("The host exited before it answered for the checkout. Its log is above.");
@@ -136841,7 +137074,7 @@ async function serve(launched, rql, workspace, timeoutMinutes) {
   }
 }
 async function verifyCheckout(workspace, head) {
-  if (!existsSync12(join15(workspace, ".git"))) {
+  if (!existsSync13(join16(workspace, ".git"))) {
     throw new Error(`There is no git checkout at ${workspace}. Check the pull request out there first, or leave checkout on.`);
   }
   const actual = (await run("git", ["rev-parse", "HEAD"], { cwd: workspace })).stdout.trim();
@@ -136857,7 +137090,7 @@ async function setup(environ = process.env) {
   const ownCheckout = getInput("checkout") !== "false";
   const root = environ.GITHUB_WORKSPACE ?? process.cwd();
   const workspace = resolve5(root, getInput("path") || ".");
-  const temp = join15(environ.RUNNER_TEMP ?? "/tmp", "review");
+  const temp = join16(environ.RUNNER_TEMP ?? "/tmp", "review");
   const { full: repo } = repository(environ);
   mkdirSync5(temp, { recursive: true });
   if (!prInput) throw new Error("No pull request to review. Pass the setup action a pr input, or run it on a pull_request or issue_comment event.");
@@ -136866,7 +137099,7 @@ async function setup(environ = process.env) {
   const pull = await read(github, `repos/${repo}/pulls/${pr}`);
   const headRepo = pull.head.repo?.full_name ?? "(a deleted fork)";
   if (headRepo !== repo) throw new Error(`Pull request #${pr} comes from ${headRepo}; the reviewer only reviews branches of ${repo}.`);
-  writeFileSync11(join15(temp, "pr.json"), JSON.stringify(pull));
+  writeFileSync12(join16(temp, "pr.json"), JSON.stringify(pull));
   let fresh = getInput("fresh") === "true";
   const comment = environ.GITHUB_EVENT_NAME === "issue_comment" ? eventPayload(environ).comment?.body ?? "" : "";
   if (new RegExp(`^${command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+fresh`).test(comment)) fresh = true;
@@ -136892,7 +137125,7 @@ async function setup(environ = process.env) {
   }
   await git(["rev-parse", "--verify", "--quiet", `origin/${base}`], workspace);
   saveState("workspace", workspace);
-  const index = join15(workspace, INDEX);
+  const index = join16(workspace, INDEX);
   const key = `repoql-index-${environ.RUNNER_OS}-${environ.GITHUB_RUN_ID}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
   saveState("index-key", cacheIndex ? key : "");
   if (cacheIndex) {
@@ -136909,7 +137142,7 @@ async function setup(environ = process.env) {
   const observe = getInput("observe") === "true";
   const installed = !given || observe ? await group("Install rql", () => installRql(getInput("rql-version"))) : "";
   const rql = given ? resolve5(root, given) : installed;
-  if (!existsSync12(rql)) throw new Error(`The rql input names ${rql}, which does not exist.`);
+  if (!existsSync13(rql)) throw new Error(`The rql input names ${rql}, which does not exist.`);
   const version5 = (await run(rql, ["--version"])).stdout.trim();
   if (!version5) throw new Error(`${rql} --version printed nothing; it is not an rql that can serve the review.`);
   info(version5);
@@ -136926,7 +137159,7 @@ async function setup(environ = process.env) {
     } catch (error2) {
       if (!(error2 instanceof HostDidNotStart)) throw error2;
       const failed = error2.message.replace(/\s*Its log is above\.$/, "");
-      const logs = ["rql-host.log", "rql-observer.log"].map((name) => join15(temp, name)).filter((path16) => existsSync12(path16));
+      const logs = ["rql-host.log", "rql-observer.log"].map((name) => join16(temp, name)).filter((path16) => existsSync13(path16));
       warning(`rql did not start, so the review runs without it and the reviewer is asked why: ${failed}`);
       exportVariable("REVIEW_HOST_FAILED", failed);
       exportVariable("REVIEW_HOST_LOGS", logs.join("\n"));
@@ -136934,7 +137167,7 @@ async function setup(environ = process.env) {
     }
   });
 }
-async function stopped(pid, seconds) {
+async function stopped2(pid, seconds) {
   const alive = () => {
     try {
       process.kill(pid, 0);
@@ -136957,19 +137190,19 @@ async function setupPost() {
   const watchPid = Number(getState("watch-pid") || "0");
   const key = getState("index-key");
   let whole = true;
-  if (watchPid > 0) await stopped(watchPid, 45);
-  if (pid > 0 && !await stopped(pid, 60)) {
+  if (watchPid > 0) await stopped2(watchPid, 45);
+  if (pid > 0 && !await stopped2(pid, 60)) {
     warning("The rql host did not stop within a minute; its index is not cached.");
     whole = false;
   }
   const reviewerHost = Number(process.env.REVIEW_REVIEWER_HOST_PID || "0");
-  if (getState("host-failed") === "true" && reviewerHost > 0 && !await stopped(reviewerHost, 60)) {
+  if (getState("host-failed") === "true" && reviewerHost > 0 && !await stopped2(reviewerHost, 60)) {
     warning(`The rql host the reviewer started (pid ${reviewerHost}) did not stop within a minute.`);
   }
   const observer = getState("observer");
   if (observer) await run(getState("observer-rql") || "rql", ["host", "stop"], { cwd: observer });
-  const index = workspace ? join15(workspace, INDEX) : "";
-  if (whole && key && index && existsSync12(index)) {
+  const index = workspace ? join16(workspace, INDEX) : "";
+  if (whole && key && index && existsSync13(index)) {
     try {
       await saveCache2([index], key);
       info(`Kept the RepoQL index as ${key}.`);
@@ -136977,7 +137210,7 @@ async function setupPost() {
       warning(`The RepoQL index could not be cached: ${String(error2)}`);
     }
   }
-  if (getState("checked-out") === "true" && workspace && existsSync12(join15(workspace, ".git"))) {
+  if (getState("checked-out") === "true" && workspace && existsSync13(join16(workspace, ".git"))) {
     const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
     await run("git", ["config", "--local", "--unset-all", `http.${server}/.extraheader`], { cwd: workspace });
   }

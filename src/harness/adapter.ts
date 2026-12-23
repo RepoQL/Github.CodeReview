@@ -45,6 +45,8 @@ export interface Adapter {
    */
   holds?(repo: string, pr: number): (file: string) => boolean;
   run(args: RunArgs): Promise<number>;
+  /** The credentials the agent was given while it ran, which no environment variable holds, to scrub from what is uploaded. */
+  secrets?(): string[];
   archive(repo: string, pr: number): Promise<number>;
 }
 
@@ -263,6 +265,15 @@ function keepRecord(path: string, text: string): boolean {
   if (!validRecord(record)) return false;
   writeJson(path, record);
   return true;
+}
+
+/**
+ * Say in the job's log why an agent stopped: a refused key, no credit left, a rule that does not match. Its words can
+ * carry the change's, so they are kept to one line, where a second could be a workflow command.
+ */
+export function stopped(rt: Runtime, agent: string, reason: unknown): void {
+  const text = typeof reason === "string" ? reason.trim().slice(0, 2000) : "";
+  if (text) rt.emit(`::warning::${agent} stopped: ${text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
 }
 
 export function unlinkMissingOk(path: string): void {

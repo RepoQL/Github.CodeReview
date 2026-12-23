@@ -38,6 +38,7 @@ import {
   sessionFiles,
   sessionRecordPath,
   started,
+  stopped,
   unlinkMissingOk,
   waitExit,
   withRecord,
@@ -203,7 +204,10 @@ async function execReview(
         }
         // Each text event is a whole block; the record is the last one.
         if (event.type === "text" && typeof part.text === "string" && part.text.trim()) text = part.text;
-        if (event.type === "error") failed = true;
+        if (event.type === "error") {
+          failed = true;
+          stopped(rt, "opencode", isObject(event.error) ? event.error.message : undefined);
+        }
       });
     } finally {
       closeSync(events);

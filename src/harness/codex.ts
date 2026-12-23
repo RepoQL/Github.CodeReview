@@ -34,6 +34,7 @@ import {
   sessionFiles,
   sessionRecordPath,
   started,
+  stopped,
   unlinkMissingOk,
   waitExit,
   withRecord,
@@ -253,6 +254,8 @@ async function execReview(
           writeJson(path, current);
         } else if (event.type === "turn.completed") {
           completed = true;
+        } else if (event.type === "turn.failed") {
+          stopped(rt, "Codex", isObject(event.error) ? event.error.message : undefined);
         } else if (isRepoqlCall(event)) {
           calls += 1;
         }

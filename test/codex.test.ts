@@ -311,8 +311,10 @@ describe("codex session", () => {
   });
 
   it("failed new turn still leaves session", async () => {
-    const runner = new FakeCodex([{ events: newEvents.slice(0, 1), code: 9 }]);
+    const failed = { type: "turn.failed", error: { message: "401 Unauthorized: Incorrect API key" } };
+    const runner = new FakeCodex([{ events: [newEvents[0]!, failed], code: 9 }]);
     expect(await runSession(runner)).toBe(9);
+    expect(messages).toContain("::warning::Codex stopped: 401 Unauthorized: Incorrect API key");
     expect(read(path)).toEqual({ session_id: newId, head: null });
     expect(read(sight)).toEqual({ session: "new", last_head: null, repoql_calls: 0 });
   });
