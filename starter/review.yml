@@ -76,18 +76,6 @@ jobs:
           fresh: ${{ inputs.fresh || 'false' }}
       # CHANGE: set up whatever the reviewer needs to build and test the
       # change, as your CI does (a toolchain, dependencies), here.
-      #
-      # CHANGE: to review with coverage and scanner findings, uncomment this.
-      # It takes reports from your CI's artifact on the same commit, waiting
-      # for it up to a limit. Without a workflow and artifact, it reads files an
-      # earlier step in this job wrote. The review goes on without reports that
-      # never arrive, and says so.
-      # - uses: RepoQL/Github.CodeReview/reports@v1
-      #   with:
-      #     workflow: ci.yml
-      #     artifact: test-reports
-      #     coverage: '**/coverage.cobertura.xml'
-      #     sarif: '**/*.sarif'
       - uses: RepoQL/Github.CodeReview/review@v1
         id: review
         with:

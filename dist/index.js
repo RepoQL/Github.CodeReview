@@ -2160,9 +2160,9 @@ var require_dispatcher_base = __commonJS({
       }
       close(callback) {
         if (callback === void 0) {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve6, reject) => {
             this.close((err, data) => {
-              return err ? reject(err) : resolve7(data);
+              return err ? reject(err) : resolve6(data);
             });
           });
         }
@@ -2200,12 +2200,12 @@ var require_dispatcher_base = __commonJS({
           err = null;
         }
         if (callback === void 0) {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve6, reject) => {
             this.destroy(err, (err2, data) => {
               return err2 ? (
                 /* istanbul ignore next: should never error */
                 reject(err2)
-              ) : resolve7(data);
+              ) : resolve6(data);
             });
           });
         }
@@ -4472,8 +4472,8 @@ var require_util2 = __commonJS({
     function createDeferredPromise() {
       let res;
       let rej;
-      const promise = new Promise((resolve7, reject) => {
-        res = resolve7;
+      const promise = new Promise((resolve6, reject) => {
+        res = resolve6;
         rej = reject;
       });
       return { promise, resolve: res, reject: rej };
@@ -6724,12 +6724,12 @@ upgrade: ${upgrade}\r
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve7, reject) => {
+      const waitForDrain = () => new Promise((resolve6, reject) => {
         assert4(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve7;
+          callback = resolve6;
         }
       });
       socket.on("close", onDrain).on("drain", onDrain);
@@ -7399,12 +7399,12 @@ var require_client_h2 = __commonJS({
           cb();
         }
       }
-      const waitForDrain = () => new Promise((resolve7, reject) => {
+      const waitForDrain = () => new Promise((resolve6, reject) => {
         assert4(callback === null);
         if (socket[kError]) {
           reject(socket[kError]);
         } else {
-          callback = resolve7;
+          callback = resolve6;
         }
       });
       h2stream.on("close", onDrain).on("drain", onDrain);
@@ -7883,16 +7883,16 @@ var require_client = __commonJS({
         return this[kNeedDrain] < 2;
       }
       async [kClose]() {
-        return new Promise((resolve7) => {
+        return new Promise((resolve6) => {
           if (this[kSize]) {
-            this[kClosedResolve] = resolve7;
+            this[kClosedResolve] = resolve6;
           } else {
-            resolve7(null);
+            resolve6(null);
           }
         });
       }
       async [kDestroy](err) {
-        return new Promise((resolve7) => {
+        return new Promise((resolve6) => {
           const requests = this[kQueue].splice(this[kPendingIdx]);
           for (let i = 0; i < requests.length; i++) {
             const request2 = requests[i];
@@ -7903,7 +7903,7 @@ var require_client = __commonJS({
               this[kClosedResolve]();
               this[kClosedResolve] = null;
             }
-            resolve7(null);
+            resolve6(null);
           };
           if (this[kHTTPContext]) {
             this[kHTTPContext].destroy(err, callback);
@@ -7954,7 +7954,7 @@ var require_client = __commonJS({
         });
       }
       try {
-        const socket = await new Promise((resolve7, reject) => {
+        const socket = await new Promise((resolve6, reject) => {
           client2[kConnector]({
             host,
             hostname,
@@ -7966,7 +7966,7 @@ var require_client = __commonJS({
             if (err) {
               reject(err);
             } else {
-              resolve7(socket2);
+              resolve6(socket2);
             }
           });
         });
@@ -8302,8 +8302,8 @@ var require_pool_base = __commonJS({
         if (this[kQueue].isEmpty()) {
           await Promise.all(this[kClients].map((c) => c.close()));
         } else {
-          await new Promise((resolve7) => {
-            this[kClosedResolve] = resolve7;
+          await new Promise((resolve6) => {
+            this[kClosedResolve] = resolve6;
           });
         }
       }
@@ -9572,7 +9572,7 @@ var require_readable = __commonJS({
         if (this._readableState.closeEmitted) {
           return null;
         }
-        return await new Promise((resolve7, reject) => {
+        return await new Promise((resolve6, reject) => {
           if (this[kContentLength] > limit) {
             this.destroy(new AbortError3());
           }
@@ -9585,7 +9585,7 @@ var require_readable = __commonJS({
             if (signal?.aborted) {
               reject(signal.reason ?? new AbortError3());
             } else {
-              resolve7(null);
+              resolve6(null);
             }
           }).on("error", noop3).on("data", function(chunk) {
             limit -= chunk.length;
@@ -9604,7 +9604,7 @@ var require_readable = __commonJS({
     }
     async function consume(stream5, type) {
       assert4(!stream5[kConsume]);
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         if (isUnusable(stream5)) {
           const rState = stream5._readableState;
           if (rState.destroyed && rState.closeEmitted === false) {
@@ -9621,7 +9621,7 @@ var require_readable = __commonJS({
             stream5[kConsume] = {
               type,
               stream: stream5,
-              resolve: resolve7,
+              resolve: resolve6,
               reject,
               length: 0,
               body: []
@@ -9691,18 +9691,18 @@ var require_readable = __commonJS({
       return buffer3;
     }
     function consumeEnd(consume2) {
-      const { type, body: body3, resolve: resolve7, stream: stream5, length } = consume2;
+      const { type, body: body3, resolve: resolve6, stream: stream5, length } = consume2;
       try {
         if (type === "text") {
-          resolve7(chunksDecode(body3, length));
+          resolve6(chunksDecode(body3, length));
         } else if (type === "json") {
-          resolve7(JSON.parse(chunksDecode(body3, length)));
+          resolve6(JSON.parse(chunksDecode(body3, length)));
         } else if (type === "arrayBuffer") {
-          resolve7(chunksConcat(body3, length).buffer);
+          resolve6(chunksConcat(body3, length).buffer);
         } else if (type === "blob") {
-          resolve7(new Blob(body3, { type: stream5[kContentType] }));
+          resolve6(new Blob(body3, { type: stream5[kContentType] }));
         } else if (type === "bytes") {
-          resolve7(chunksConcat(body3, length));
+          resolve6(chunksConcat(body3, length));
         }
         consumeFinish(consume2);
       } catch (err) {
@@ -9959,9 +9959,9 @@ var require_api_request = __commonJS({
     };
     function request2(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           request2.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve7(data);
+            return err ? reject(err) : resolve6(data);
           });
         });
       }
@@ -10184,9 +10184,9 @@ var require_api_stream = __commonJS({
     };
     function stream5(opts, factory, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           stream5.call(this, opts, factory, (err, data) => {
-            return err ? reject(err) : resolve7(data);
+            return err ? reject(err) : resolve6(data);
           });
         });
       }
@@ -10471,9 +10471,9 @@ var require_api_upgrade = __commonJS({
     };
     function upgrade(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           upgrade.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve7(data);
+            return err ? reject(err) : resolve6(data);
           });
         });
       }
@@ -10565,9 +10565,9 @@ var require_api_connect = __commonJS({
     };
     function connect(opts, callback) {
       if (callback === void 0) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           connect.call(this, opts, (err, data) => {
-            return err ? reject(err) : resolve7(data);
+            return err ? reject(err) : resolve6(data);
           });
         });
       }
@@ -14430,7 +14430,7 @@ var require_fetch = __commonJS({
       function dispatch({ body: body3 }) {
         const url3 = requestCurrentURL(request2);
         const agent = fetchParams.controller.dispatcher;
-        return new Promise((resolve7, reject) => agent.dispatch(
+        return new Promise((resolve6, reject) => agent.dispatch(
           {
             path: url3.pathname + url3.search,
             origin: url3.origin,
@@ -14506,7 +14506,7 @@ var require_fetch = __commonJS({
               }
               this.body = new Readable9({ read: resume });
               const onError = this.onError.bind(this);
-              resolve7({
+              resolve6({
                 status,
                 statusText,
                 headersList,
@@ -14549,7 +14549,7 @@ var require_fetch = __commonJS({
               for (let i = 0; i < rawHeaders.length; i += 2) {
                 headersList.append(bufferToLowerCasedHeaderName(rawHeaders[i]), rawHeaders[i + 1].toString("latin1"), true);
               }
-              resolve7({
+              resolve6({
                 status,
                 statusText: STATUS_CODES[status],
                 headersList,
@@ -18290,8 +18290,8 @@ var require_util8 = __commonJS({
       return true;
     }
     function delay4(ms) {
-      return new Promise((resolve7) => {
-        setTimeout(resolve7, ms).unref();
+      return new Promise((resolve6) => {
+        setTimeout(resolve6, ms).unref();
       });
     }
     module.exports = {
@@ -22407,8 +22407,8 @@ var require_deferred = __commonJS({
        */
       constructor(preventUnhandledRejectionWarning = true) {
         this._state = DeferredState.PENDING;
-        this._promise = new Promise((resolve7, reject) => {
-          this._resolve = resolve7;
+        this._promise = new Promise((resolve6, reject) => {
+          this._resolve = resolve6;
           this._reject = reject;
         });
         if (preventUnhandledRejectionWarning) {
@@ -22623,11 +22623,11 @@ var require_unary_call = __commonJS({
     "use strict";
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -22643,7 +22643,7 @@ var require_unary_call = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -22692,11 +22692,11 @@ var require_server_streaming_call = __commonJS({
     "use strict";
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -22712,7 +22712,7 @@ var require_server_streaming_call = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -22762,11 +22762,11 @@ var require_client_streaming_call = __commonJS({
     "use strict";
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -22782,7 +22782,7 @@ var require_client_streaming_call = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -22831,11 +22831,11 @@ var require_duplex_streaming_call = __commonJS({
     "use strict";
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -22851,7 +22851,7 @@ var require_duplex_streaming_call = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -22899,11 +22899,11 @@ var require_test_transport = __commonJS({
     "use strict";
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -22919,7 +22919,7 @@ var require_test_transport = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -23116,11 +23116,11 @@ var require_test_transport = __commonJS({
       responseTrailer: "test"
     };
     function delay4(ms, abort) {
-      return (v) => new Promise((resolve7, reject) => {
+      return (v) => new Promise((resolve6, reject) => {
         if (abort === null || abort === void 0 ? void 0 : abort.aborted) {
           reject(new rpc_error_1.RpcError("user cancel", "CANCELLED"));
         } else {
-          const id = setTimeout(() => resolve7(v), ms);
+          const id = setTimeout(() => resolve6(v), ms);
           if (abort) {
             abort.addEventListener("abort", (ev) => {
               clearTimeout(id);
@@ -24174,8 +24174,8 @@ var require_helpers = __commonJS({
     function req(url3, opts = {}) {
       const href = typeof url3 === "string" ? url3 : url3.href;
       const req2 = (href.startsWith("https:") ? https3 : http3).request(url3, opts);
-      const promise = new Promise((resolve7, reject) => {
-        req2.once("response", resolve7).once("error", reject).end();
+      const promise = new Promise((resolve6, reject) => {
+        req2.once("response", resolve6).once("error", reject).end();
       });
       req2.then = promise.then.bind(promise);
       return req2;
@@ -24352,7 +24352,7 @@ var require_parse_proxy_response = __commonJS({
     var debug_1 = __importDefault(require_src());
     var debug2 = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
     function parseProxyResponse(socket) {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         let buffersLength = 0;
         const buffers = [];
         function read2() {
@@ -24418,7 +24418,7 @@ var require_parse_proxy_response = __commonJS({
           }
           debug2("got proxy server response: %o %o", firstLine, headers);
           cleanup();
-          resolve7({
+          resolve6({
             connect: {
               statusCode,
               statusText,
@@ -25708,9 +25708,9 @@ var require_readdir_glob = __commonJS({
     var fs13 = __require("fs");
     var { EventEmitter: EventEmitter5 } = __require("events");
     var { Minimatch: Minimatch2 } = require_minimatch();
-    var { resolve: resolve7 } = __require("path");
+    var { resolve: resolve6 } = __require("path");
     function readdir2(dir, strict) {
-      return new Promise((resolve8, reject) => {
+      return new Promise((resolve7, reject) => {
         fs13.readdir(dir, { withFileTypes: true }, (err, files) => {
           if (err) {
             switch (err.code) {
@@ -25718,7 +25718,7 @@ var require_readdir_glob = __commonJS({
                 if (strict) {
                   reject(err);
                 } else {
-                  resolve8([]);
+                  resolve7([]);
                 }
                 break;
               case "ENOTSUP":
@@ -25728,7 +25728,7 @@ var require_readdir_glob = __commonJS({
               case "ENAMETOOLONG":
               // Filename too long
               case "UNKNOWN":
-                resolve8([]);
+                resolve7([]);
                 break;
               case "ELOOP":
               // Too many levels of symbolic links
@@ -25737,30 +25737,30 @@ var require_readdir_glob = __commonJS({
                 break;
             }
           } else {
-            resolve8(files);
+            resolve7(files);
           }
         });
       });
     }
     function stat2(file, followSymlinks) {
-      return new Promise((resolve8, reject) => {
+      return new Promise((resolve7, reject) => {
         const statFunc = followSymlinks ? fs13.stat : fs13.lstat;
         statFunc(file, (err, stats) => {
           if (err) {
             switch (err.code) {
               case "ENOENT":
                 if (followSymlinks) {
-                  resolve8(stat2(file, false));
+                  resolve7(stat2(file, false));
                 } else {
-                  resolve8(null);
+                  resolve7(null);
                 }
                 break;
               default:
-                resolve8(null);
+                resolve7(null);
                 break;
             }
           } else {
-            resolve8(stats);
+            resolve7(stats);
           }
         });
       });
@@ -25850,7 +25850,7 @@ var require_readdir_glob = __commonJS({
             (skip) => new Minimatch2(skip, { dot: true })
           );
         }
-        this.iterator = explore(resolve7(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
+        this.iterator = explore(resolve6(cwd || "."), this.options.follow, this.options.stat, this._shouldSkipDirectory.bind(this));
         this.paused = false;
         this.inactive = false;
         this.aborted = false;
@@ -26017,10 +26017,10 @@ var require_async = __commonJS({
           if (typeof args[arity - 1] === "function") {
             return asyncFn.apply(this, args);
           }
-          return new Promise((resolve7, reject2) => {
+          return new Promise((resolve6, reject2) => {
             args[arity - 1] = (err, ...cbArgs) => {
               if (err) return reject2(err);
-              resolve7(cbArgs.length > 1 ? cbArgs : cbArgs[0]);
+              resolve6(cbArgs.length > 1 ? cbArgs : cbArgs[0]);
             };
             asyncFn.apply(this, args);
           });
@@ -26266,13 +26266,13 @@ var require_async = __commonJS({
       var applyEachSeries = applyEach$1(mapSeries$1);
       const PROMISE_SYMBOL = Symbol("promiseCallback");
       function promiseCallback() {
-        let resolve7, reject2;
+        let resolve6, reject2;
         function callback(err, ...args) {
           if (err) return reject2(err);
-          resolve7(args.length > 1 ? args : args[0]);
+          resolve6(args.length > 1 ? args : args[0]);
         }
         callback[PROMISE_SYMBOL] = new Promise((res, rej) => {
-          resolve7 = res, reject2 = rej;
+          resolve6 = res, reject2 = rej;
         });
         return callback;
       }
@@ -26619,8 +26619,8 @@ var require_async = __commonJS({
             });
           }
           if (rejectOnError || !callback) {
-            return new Promise((resolve7, reject2) => {
-              res = resolve7;
+            return new Promise((resolve6, reject2) => {
+              res = resolve6;
               rej = reject2;
             });
           }
@@ -26659,10 +26659,10 @@ var require_async = __commonJS({
         }
         const eventMethod = (name) => (handler2) => {
           if (!handler2) {
-            return new Promise((resolve7, reject2) => {
+            return new Promise((resolve6, reject2) => {
               once2(name, (err, data) => {
                 if (err) return reject2(err);
-                resolve7(data);
+                resolve6(data);
               });
             });
           }
@@ -28854,7 +28854,7 @@ var require_BufferList = __commonJS({
         this.head = this.tail = null;
         this.length = 0;
       };
-      BufferList.prototype.join = function join17(s) {
+      BufferList.prototype.join = function join16(s) {
         if (this.length === 0) return "";
         var p = this.head;
         var ret = "" + p.data;
@@ -32561,25 +32561,25 @@ var require_util10 = __commonJS({
         };
       },
       createDeferredPromise: function() {
-        let resolve7;
+        let resolve6;
         let reject;
         const promise = new Promise((res, rej) => {
-          resolve7 = res;
+          resolve6 = res;
           reject = rej;
         });
         return {
           promise,
-          resolve: resolve7,
+          resolve: resolve6,
           reject
         };
       },
       promisify(fn) {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           fn((err, ...args) => {
             if (err) {
               return reject(err);
             }
-            return resolve7(...args);
+            return resolve6(...args);
           });
         });
       },
@@ -33393,7 +33393,7 @@ var require_end_of_stream = __commonJS({
         validateBoolean(opts.cleanup, "cleanup");
         autoCleanup = opts.cleanup;
       }
-      return new Promise2((resolve7, reject) => {
+      return new Promise2((resolve6, reject) => {
         const cleanup = eos(stream5, opts, (err) => {
           if (autoCleanup) {
             cleanup();
@@ -33401,7 +33401,7 @@ var require_end_of_stream = __commonJS({
           if (err) {
             reject(err);
           } else {
-            resolve7();
+            resolve6();
           }
         });
       });
@@ -34568,7 +34568,7 @@ var require_readable3 = __commonJS({
         error2 = this.readableEnded ? null : new AbortError3();
         this.destroy(error2);
       }
-      return new Promise2((resolve7, reject) => eos(this, (err) => err && err !== error2 ? reject(err) : resolve7(null)));
+      return new Promise2((resolve6, reject) => eos(this, (err) => err && err !== error2 ? reject(err) : resolve6(null)));
     };
     Readable9.prototype.push = function(chunk, encoding) {
       return readableAddChunk(this, chunk, encoding, false);
@@ -35112,12 +35112,12 @@ var require_readable3 = __commonJS({
     }
     async function* createAsyncIterator(stream5, options) {
       let callback = nop;
-      function next(resolve7) {
+      function next(resolve6) {
         if (this === stream5) {
           callback();
           callback = nop;
         } else {
-          callback = resolve7;
+          callback = resolve6;
         }
       }
       stream5.on("readable", next);
@@ -36169,7 +36169,7 @@ var require_duplexify = __commonJS({
       );
     };
     function fromAsyncGen(fn) {
-      let { promise, resolve: resolve7 } = createDeferredPromise();
+      let { promise, resolve: resolve6 } = createDeferredPromise();
       const ac = new AbortController2();
       const signal = ac.signal;
       const value = fn(
@@ -36184,7 +36184,7 @@ var require_duplexify = __commonJS({
               throw new AbortError3(void 0, {
                 cause: signal.reason
               });
-            ({ promise, resolve: resolve7 } = createDeferredPromise());
+            ({ promise, resolve: resolve6 } = createDeferredPromise());
             yield chunk;
           }
         })(),
@@ -36195,8 +36195,8 @@ var require_duplexify = __commonJS({
       return {
         value,
         write(chunk, encoding, cb) {
-          const _resolve = resolve7;
-          resolve7 = null;
+          const _resolve = resolve6;
+          resolve6 = null;
           _resolve({
             chunk,
             done: false,
@@ -36204,8 +36204,8 @@ var require_duplexify = __commonJS({
           });
         },
         final(cb) {
-          const _resolve = resolve7;
-          resolve7 = null;
+          const _resolve = resolve6;
+          resolve6 = null;
           _resolve({
             done: true,
             cb
@@ -36656,7 +36656,7 @@ var require_pipeline = __commonJS({
           callback();
         }
       };
-      const wait = () => new Promise2((resolve7, reject) => {
+      const wait = () => new Promise2((resolve6, reject) => {
         if (error2) {
           reject(error2);
         } else {
@@ -36664,7 +36664,7 @@ var require_pipeline = __commonJS({
             if (error2) {
               reject(error2);
             } else {
-              resolve7();
+              resolve6();
             }
           };
         }
@@ -37308,8 +37308,8 @@ var require_operators = __commonJS({
                 next = null;
               }
               if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
-                await new Promise2((resolve7) => {
-                  resume = resolve7;
+                await new Promise2((resolve6) => {
+                  resume = resolve6;
                 });
               }
             }
@@ -37343,8 +37343,8 @@ var require_operators = __commonJS({
               queue.shift();
               maybeResume();
             }
-            await new Promise2((resolve7) => {
-              next = resolve7;
+            await new Promise2((resolve6) => {
+              next = resolve6;
             });
           }
         } finally {
@@ -37602,7 +37602,7 @@ var require_promises = __commonJS({
     var { finished } = require_end_of_stream();
     require_stream2();
     function pipeline2(...streams) {
-      return new Promise2((resolve7, reject) => {
+      return new Promise2((resolve6, reject) => {
         let signal;
         let end;
         const lastArg = streams[streams.length - 1];
@@ -37617,7 +37617,7 @@ var require_promises = __commonJS({
             if (err) {
               reject(err);
             } else {
-              resolve7(value);
+              resolve6(value);
             }
           },
           {
@@ -42641,10 +42641,10 @@ var require_commonjs5 = __commonJS({
        * Return a void Promise that resolves once the stream ends.
        */
       async promise() {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve6, reject) => {
           this.on(DESTROYED, () => reject(new Error("stream destroyed")));
           this.on("error", (er) => reject(er));
-          this.on("end", () => resolve7());
+          this.on("end", () => resolve6());
         });
       }
       /**
@@ -42668,7 +42668,7 @@ var require_commonjs5 = __commonJS({
             return Promise.resolve({ done: false, value: res });
           if (this[EOF])
             return stop2();
-          let resolve7;
+          let resolve6;
           let reject;
           const onerr = (er) => {
             this.off("data", ondata);
@@ -42682,19 +42682,19 @@ var require_commonjs5 = __commonJS({
             this.off("end", onend);
             this.off(DESTROYED, ondestroy);
             this.pause();
-            resolve7({ value, done: !!this[EOF] });
+            resolve6({ value, done: !!this[EOF] });
           };
           const onend = () => {
             this.off("error", onerr);
             this.off("data", ondata);
             this.off(DESTROYED, ondestroy);
             stop2();
-            resolve7({ done: true, value: void 0 });
+            resolve6({ done: true, value: void 0 });
           };
           const ondestroy = () => onerr(new Error("stream destroyed"));
           return new Promise((res2, rej) => {
             reject = rej;
-            resolve7 = res2;
+            resolve6 = res2;
             this.once(DESTROYED, ondestroy);
             this.once("error", onerr);
             this.once("end", onend);
@@ -43710,9 +43710,9 @@ var require_commonjs6 = __commonJS({
         if (this.#asyncReaddirInFlight) {
           await this.#asyncReaddirInFlight;
         } else {
-          let resolve7 = () => {
+          let resolve6 = () => {
           };
-          this.#asyncReaddirInFlight = new Promise((res) => resolve7 = res);
+          this.#asyncReaddirInFlight = new Promise((res) => resolve6 = res);
           try {
             for (const e of await this.#fs.promises.readdir(fullpath, {
               withFileTypes: true
@@ -43725,7 +43725,7 @@ var require_commonjs6 = __commonJS({
             children.provisional = 0;
           }
           this.#asyncReaddirInFlight = void 0;
-          resolve7();
+          resolve6();
         }
         return children.slice(0, children.provisional);
       }
@@ -45657,7 +45657,7 @@ var require_commonjs7 = __commonJS({
     exports2.glob = exports2.sync = exports2.iterate = exports2.iterateSync = exports2.stream = exports2.streamSync = exports2.Ignore = exports2.hasMagic = exports2.Glob = exports2.unescape = exports2.escape = void 0;
     exports2.globStreamSync = globStreamSync;
     exports2.globStream = globStream;
-    exports2.globSync = globSync2;
+    exports2.globSync = globSync;
     exports2.globIterateSync = globIterateSync;
     exports2.globIterate = globIterate;
     var minimatch_1 = require_commonjs3();
@@ -45688,7 +45688,7 @@ var require_commonjs7 = __commonJS({
     function globStream(pattern, options = {}) {
       return new glob_js_1.Glob(pattern, options).stream();
     }
-    function globSync2(pattern, options = {}) {
+    function globSync(pattern, options = {}) {
       return new glob_js_1.Glob(pattern, options).walkSync();
     }
     async function glob_(pattern, options = {}) {
@@ -45706,13 +45706,13 @@ var require_commonjs7 = __commonJS({
     exports2.iterate = Object.assign(globIterate, {
       sync: globIterateSync
     });
-    exports2.sync = Object.assign(globSync2, {
+    exports2.sync = Object.assign(globSync, {
       stream: globStreamSync,
       iterate: globIterateSync
     });
     exports2.glob = Object.assign(glob_, {
       glob: glob_,
-      globSync: globSync2,
+      globSync,
       sync: exports2.sync,
       globStream,
       stream: exports2.stream,
@@ -46494,11 +46494,11 @@ var require_core = __commonJS({
         this._finalize();
       }
       var self2 = this;
-      return new Promise(function(resolve7, reject) {
+      return new Promise(function(resolve6, reject) {
         var errored;
         self2._module.on("end", function() {
           if (!errored) {
-            resolve7();
+            resolve6();
           }
         });
         self2._module.on("error", function(err) {
@@ -49010,8 +49010,8 @@ var require_streamx = __commonJS({
             return this;
           },
           next() {
-            return new Promise(function(resolve7, reject) {
-              promiseResolve = resolve7;
+            return new Promise(function(resolve6, reject) {
+              promiseResolve = resolve6;
               promiseReject = reject;
               const data = stream5.read();
               if (data !== null) ondata(data);
@@ -49044,11 +49044,11 @@ var require_streamx = __commonJS({
         }
         function destroy2(err) {
           stream5.destroy(err);
-          return new Promise((resolve7, reject) => {
-            if (stream5._duplexState & DESTROYED) return resolve7({ value: void 0, done: true });
+          return new Promise((resolve6, reject) => {
+            if (stream5._duplexState & DESTROYED) return resolve6({ value: void 0, done: true });
             stream5.once("close", function() {
               if (err) reject(err);
-              else resolve7({ value: void 0, done: true });
+              else resolve6({ value: void 0, done: true });
             });
           });
         }
@@ -49092,8 +49092,8 @@ var require_streamx = __commonJS({
         const writes = pending + (ws._duplexState & WRITE_WRITING ? 1 : 0);
         if (writes === 0) return Promise.resolve(true);
         if (state3.drains === null) state3.drains = [];
-        return new Promise((resolve7) => {
-          state3.drains.push({ writes, resolve: resolve7 });
+        return new Promise((resolve6) => {
+          state3.drains.push({ writes, resolve: resolve6 });
         });
       }
       write(data) {
@@ -49198,10 +49198,10 @@ var require_streamx = __commonJS({
       cb(null);
     }
     function pipelinePromise(...streams) {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         return pipeline2(...streams, (err) => {
           if (err) return reject(err);
-          resolve7();
+          resolve6();
         });
       });
     }
@@ -49871,16 +49871,16 @@ var require_extract = __commonJS({
           entryCallback = null;
           cb(err);
         }
-        function onnext(resolve7, reject) {
+        function onnext(resolve6, reject) {
           if (error2) {
             return reject(error2);
           }
           if (entryStream) {
-            resolve7({ value: entryStream, done: false });
+            resolve6({ value: entryStream, done: false });
             entryStream = null;
             return;
           }
-          promiseResolve = resolve7;
+          promiseResolve = resolve6;
           promiseReject = reject;
           consumeCallback(null);
           if (extract._finished && promiseResolve) {
@@ -49908,11 +49908,11 @@ var require_extract = __commonJS({
         function destroy2(err) {
           extract.destroy(err);
           consumeCallback(err);
-          return new Promise((resolve7, reject) => {
-            if (extract.destroyed) return resolve7({ value: void 0, done: true });
+          return new Promise((resolve6, reject) => {
+            if (extract.destroyed) return resolve6({ value: void 0, done: true });
             extract.once("close", function() {
               if (err) reject(err);
-              else resolve7({ value: void 0, done: true });
+              else resolve6({ value: void 0, done: true });
             });
           });
         }
@@ -50799,11 +50799,11 @@ var require_lib2 = __commonJS({
     })();
     var __awaiter30 = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve7) {
-          resolve7(value);
+        return value instanceof P ? value : new P(function(resolve6) {
+          resolve6(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve7, reject) {
+      return new (P || (P = Promise))(function(resolve6, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -50819,7 +50819,7 @@ var require_lib2 = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -50906,26 +50906,26 @@ var require_lib2 = __commonJS({
       }
       readBody() {
         return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve7) => __awaiter30(this, void 0, void 0, function* () {
+          return new Promise((resolve6) => __awaiter30(this, void 0, void 0, function* () {
             let output = Buffer.alloc(0);
             this.message.on("data", (chunk) => {
               output = Buffer.concat([output, chunk]);
             });
             this.message.on("end", () => {
-              resolve7(output.toString());
+              resolve6(output.toString());
             });
           }));
         });
       }
       readBodyBuffer() {
         return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve7) => __awaiter30(this, void 0, void 0, function* () {
+          return new Promise((resolve6) => __awaiter30(this, void 0, void 0, function* () {
             const chunks = [];
             this.message.on("data", (chunk) => {
               chunks.push(chunk);
             });
             this.message.on("end", () => {
-              resolve7(Buffer.concat(chunks));
+              resolve6(Buffer.concat(chunks));
             });
           }));
         });
@@ -51133,14 +51133,14 @@ var require_lib2 = __commonJS({
        */
       requestRaw(info2, data) {
         return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve7, reject) => {
+          return new Promise((resolve6, reject) => {
             function callbackForResult(err, res) {
               if (err) {
                 reject(err);
               } else if (!res) {
                 reject(new Error("Unknown error"));
               } else {
-                resolve7(res);
+                resolve6(res);
               }
             }
             this.requestRawWithCallback(info2, data, callbackForResult);
@@ -51384,12 +51384,12 @@ var require_lib2 = __commonJS({
         return __awaiter30(this, void 0, void 0, function* () {
           retryNumber = Math.min(ExponentialBackoffCeiling2, retryNumber);
           const ms = ExponentialBackoffTimeSlice2 * Math.pow(2, retryNumber);
-          return new Promise((resolve7) => setTimeout(() => resolve7(), ms));
+          return new Promise((resolve6) => setTimeout(() => resolve6(), ms));
         });
       }
       _processResponse(res, options) {
         return __awaiter30(this, void 0, void 0, function* () {
-          return new Promise((resolve7, reject) => __awaiter30(this, void 0, void 0, function* () {
+          return new Promise((resolve6, reject) => __awaiter30(this, void 0, void 0, function* () {
             const statusCode = res.message.statusCode || 0;
             const response = {
               statusCode,
@@ -51397,7 +51397,7 @@ var require_lib2 = __commonJS({
               headers: {}
             };
             if (statusCode === HttpCodes2.NotFound) {
-              resolve7(response);
+              resolve6(response);
             }
             function dateTimeDeserializer(key, value) {
               if (typeof value === "string") {
@@ -51436,7 +51436,7 @@ var require_lib2 = __commonJS({
               err.result = response.result;
               reject(err);
             } else {
-              resolve7(response);
+              resolve6(response);
             }
           }));
         });
@@ -59940,8 +59940,8 @@ var require_light = __commonJS({
           return this.Promise.resolve();
         }
         yieldLoop(t = 0) {
-          return new this.Promise(function(resolve7, reject) {
-            return setTimeout(resolve7, t);
+          return new this.Promise(function(resolve6, reject) {
+            return setTimeout(resolve6, t);
           });
         }
         computePenalty() {
@@ -60152,15 +60152,15 @@ var require_light = __commonJS({
           return this._queue.length === 0;
         }
         async _tryToRun() {
-          var args, cb, error2, reject, resolve7, returned, task;
+          var args, cb, error2, reject, resolve6, returned, task;
           if (this._running < 1 && this._queue.length > 0) {
             this._running++;
-            ({ task, args, resolve: resolve7, reject } = this._queue.shift());
+            ({ task, args, resolve: resolve6, reject } = this._queue.shift());
             cb = await (async function() {
               try {
                 returned = await task(...args);
                 return function() {
-                  return resolve7(returned);
+                  return resolve6(returned);
                 };
               } catch (error1) {
                 error2 = error1;
@@ -60175,13 +60175,13 @@ var require_light = __commonJS({
           }
         }
         schedule(task, ...args) {
-          var promise, reject, resolve7;
-          resolve7 = reject = null;
+          var promise, reject, resolve6;
+          resolve6 = reject = null;
           promise = new this.Promise(function(_resolve, _reject) {
-            resolve7 = _resolve;
+            resolve6 = _resolve;
             return reject = _reject;
           });
-          this._queue.push({ task, args, resolve: resolve7, reject });
+          this._queue.push({ task, args, resolve: resolve6, reject });
           this._tryToRun();
           return promise;
         }
@@ -60582,14 +60582,14 @@ var require_light = __commonJS({
                 counts = this._states.counts;
                 return counts[0] + counts[1] + counts[2] + counts[3] === at;
               };
-              return new this.Promise((resolve7, reject) => {
+              return new this.Promise((resolve6, reject) => {
                 if (finished()) {
-                  return resolve7();
+                  return resolve6();
                 } else {
                   return this.on("done", () => {
                     if (finished()) {
                       this.removeAllListeners("done");
-                      return resolve7();
+                      return resolve6();
                     }
                   });
                 }
@@ -60682,9 +60682,9 @@ var require_light = __commonJS({
               options = parser$5.load(options, this.jobDefaults);
             }
             task = (...args2) => {
-              return new this.Promise(function(resolve7, reject) {
+              return new this.Promise(function(resolve6, reject) {
                 return fn(...args2, function(...args3) {
-                  return (args3[0] != null ? reject : resolve7)(args3);
+                  return (args3[0] != null ? reject : resolve6)(args3);
                 });
               });
             };
@@ -63073,11 +63073,11 @@ var tunnel = __toESM(require_tunnel2(), 1);
 var import_undici = __toESM(require_undici(), 1);
 var __awaiter = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -63093,7 +63093,7 @@ var __awaiter = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -63166,26 +63166,26 @@ var HttpClientResponse = class {
   }
   readBody() {
     return __awaiter(this, void 0, void 0, function* () {
-      return new Promise((resolve7) => __awaiter(this, void 0, void 0, function* () {
+      return new Promise((resolve6) => __awaiter(this, void 0, void 0, function* () {
         let output = Buffer.alloc(0);
         this.message.on("data", (chunk) => {
           output = Buffer.concat([output, chunk]);
         });
         this.message.on("end", () => {
-          resolve7(output.toString());
+          resolve6(output.toString());
         });
       }));
     });
   }
   readBodyBuffer() {
     return __awaiter(this, void 0, void 0, function* () {
-      return new Promise((resolve7) => __awaiter(this, void 0, void 0, function* () {
+      return new Promise((resolve6) => __awaiter(this, void 0, void 0, function* () {
         const chunks = [];
         this.message.on("data", (chunk) => {
           chunks.push(chunk);
         });
         this.message.on("end", () => {
-          resolve7(Buffer.concat(chunks));
+          resolve6(Buffer.concat(chunks));
         });
       }));
     });
@@ -63388,14 +63388,14 @@ var HttpClient = class {
    */
   requestRaw(info2, data) {
     return __awaiter(this, void 0, void 0, function* () {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         function callbackForResult(err, res) {
           if (err) {
             reject(err);
           } else if (!res) {
             reject(new Error("Unknown error"));
           } else {
-            resolve7(res);
+            resolve6(res);
           }
         }
         this.requestRawWithCallback(info2, data, callbackForResult);
@@ -63639,12 +63639,12 @@ var HttpClient = class {
     return __awaiter(this, void 0, void 0, function* () {
       retryNumber = Math.min(ExponentialBackoffCeiling, retryNumber);
       const ms = ExponentialBackoffTimeSlice * Math.pow(2, retryNumber);
-      return new Promise((resolve7) => setTimeout(() => resolve7(), ms));
+      return new Promise((resolve6) => setTimeout(() => resolve6(), ms));
     });
   }
   _processResponse(res, options) {
     return __awaiter(this, void 0, void 0, function* () {
-      return new Promise((resolve7, reject) => __awaiter(this, void 0, void 0, function* () {
+      return new Promise((resolve6, reject) => __awaiter(this, void 0, void 0, function* () {
         const statusCode = res.message.statusCode || 0;
         const response = {
           statusCode,
@@ -63652,7 +63652,7 @@ var HttpClient = class {
           headers: {}
         };
         if (statusCode === HttpCodes.NotFound) {
-          resolve7(response);
+          resolve6(response);
         }
         function dateTimeDeserializer(key, value) {
           if (typeof value === "string") {
@@ -63691,7 +63691,7 @@ var HttpClient = class {
           err.result = response.result;
           reject(err);
         } else {
-          resolve7(response);
+          resolve6(response);
         }
       }));
     });
@@ -63702,11 +63702,11 @@ var lowercaseKeys = (obj) => Object.keys(obj).reduce((c, k) => (c[k.toLowerCase(
 // node_modules/@actions/http-client/lib/auth.js
 var __awaiter2 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -63722,7 +63722,7 @@ var __awaiter2 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -63755,11 +63755,11 @@ import { EOL as EOL3 } from "os";
 import { constants, promises } from "fs";
 var __awaiter3 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -63775,7 +63775,7 @@ var __awaiter3 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -64053,11 +64053,11 @@ import * as fs2 from "fs";
 import * as path from "path";
 var __awaiter4 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -64073,7 +64073,7 @@ var __awaiter4 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -64177,11 +64177,11 @@ function isUnixExecutable(stats) {
 // node_modules/@actions/io/lib/io.js
 var __awaiter5 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -64197,7 +64197,7 @@ var __awaiter5 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -64296,11 +64296,11 @@ function findInPath(tool) {
 import { setTimeout as setTimeout2 } from "timers";
 var __awaiter6 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -64316,7 +64316,7 @@ var __awaiter6 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -64535,7 +64535,7 @@ var ToolRunner = class extends events.EventEmitter {
         this.toolPath = path3.resolve(process.cwd(), this.options.cwd || process.cwd(), this.toolPath);
       }
       this.toolPath = yield which(this.toolPath, true);
-      return new Promise((resolve7, reject) => __awaiter6(this, void 0, void 0, function* () {
+      return new Promise((resolve6, reject) => __awaiter6(this, void 0, void 0, function* () {
         this._debug(`exec tool: ${this.toolPath}`);
         this._debug("arguments:");
         for (const arg of this.args) {
@@ -64618,7 +64618,7 @@ var ToolRunner = class extends events.EventEmitter {
           if (error2) {
             reject(error2);
           } else {
-            resolve7(exitCode);
+            resolve6(exitCode);
           }
         });
         if (this.options.input) {
@@ -64741,11 +64741,11 @@ var ExecState = class _ExecState extends events.EventEmitter {
 // node_modules/@actions/exec/lib/exec.js
 var __awaiter7 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -64761,7 +64761,7 @@ var __awaiter7 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -64786,11 +64786,11 @@ var arch = os4.arch();
 // node_modules/@actions/core/lib/core.js
 var __awaiter8 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -64806,7 +64806,7 @@ var __awaiter8 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -66865,11 +66865,11 @@ function maskSecretUrls(body3) {
 // node_modules/@actions/artifact/lib/internal/shared/artifact-twirp-client.js
 var __awaiter9 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -66885,7 +66885,7 @@ var __awaiter9 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -67023,7 +67023,7 @@ var ArtifactHttpClient = class {
   }
   sleep(milliseconds) {
     return __awaiter9(this, void 0, void 0, function* () {
-      return new Promise((resolve7) => setTimeout(resolve7, milliseconds));
+      return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
     });
   }
   getExponentialRetryTimeMilliseconds(attempt) {
@@ -67929,9 +67929,9 @@ function isStreamComplete(stream5) {
   if (stream5.readable === false) {
     return Promise.resolve();
   }
-  return new Promise((resolve7) => {
+  return new Promise((resolve6) => {
     const handler2 = () => {
-      resolve7();
+      resolve6();
       stream5.removeListener("close", handler2);
       stream5.removeListener("end", handler2);
       stream5.removeListener("error", handler2);
@@ -68086,8 +68086,8 @@ var NodeHttpClient = class {
       headers: request2.headers.toJSON({ preserveCase: true }),
       ...request2.requestOverrides
     };
-    return new Promise((resolve7, reject) => {
-      const req = isInsecure ? http2.request(options, resolve7) : https2.request(options, resolve7);
+    return new Promise((resolve6, reject) => {
+      const req = isInsecure ? http2.request(options, resolve6) : https2.request(options, resolve6);
       req.once("error", (err) => {
         reject(new RestError(err.message, { code: err.code ?? RestError.REQUEST_SEND_ERROR, request: request2 }));
       });
@@ -68171,7 +68171,7 @@ function getDecodedResponseStream(stream5, headers) {
   return stream5;
 }
 function streamToText(stream5) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const buffer3 = [];
     stream5.on("data", (chunk) => {
       if (Buffer.isBuffer(chunk)) {
@@ -68181,7 +68181,7 @@ function streamToText(stream5) {
       }
     });
     stream5.on("end", () => {
-      resolve7(Buffer.concat(buffer3).toString("utf8"));
+      resolve6(Buffer.concat(buffer3).toString("utf8"));
     });
     stream5.on("error", (e) => {
       if (e && e?.name === "AbortError") {
@@ -68276,7 +68276,7 @@ function calculateRetryDelay(retryAttempt, config) {
 // node_modules/@typespec/ts-http-runtime/dist/esm/util/helpers.js
 var StandardAbortMessage = "The operation was aborted.";
 function delay(delayInMs, value, options) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     let timer = void 0;
     let onAborted = void 0;
     const rejectOnAbort = () => {
@@ -68299,7 +68299,7 @@ function delay(delayInMs, value, options) {
     }
     timer = setTimeout(() => {
       removeListeners();
-      resolve7(value);
+      resolve6(value);
     }, delayInMs);
     if (options?.abortSignal) {
       options.abortSignal.addEventListener("abort", onAborted);
@@ -69054,7 +69054,7 @@ var AbortError2 = class extends Error {
 // node_modules/@azure/core-util/dist/esm/createAbortablePromise.js
 function createAbortablePromise(buildPromise, options) {
   const { cleanupBeforeAbort, abortSignal, abortErrorMsg } = options ?? {};
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     function rejectOnAbort() {
       reject(new AbortError2(abortErrorMsg ?? "The operation was aborted."));
     }
@@ -69072,7 +69072,7 @@ function createAbortablePromise(buildPromise, options) {
     try {
       buildPromise((x) => {
         removeListeners();
-        resolve7(x);
+        resolve6(x);
       }, (x) => {
         removeListeners();
         reject(x);
@@ -69089,8 +69089,8 @@ var StandardAbortMessage2 = "The delay was aborted.";
 function delay2(timeInMs, options) {
   let token;
   const { abortSignal, abortErrorMsg } = options ?? {};
-  return createAbortablePromise((resolve7) => {
-    token = setTimeout(resolve7, timeInMs);
+  return createAbortablePromise((resolve6) => {
+    token = setTimeout(resolve6, timeInMs);
   }, {
     cleanupBeforeAbort: () => clearTimeout(token),
     abortSignal,
@@ -77153,7 +77153,7 @@ var BufferScheduler = class {
    *
    */
   async do() {
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve6, reject) => {
       this.readable.on("data", (data) => {
         data = typeof data === "string" ? Buffer.from(data, this.encoding) : data;
         this.appendUnresolvedData(data);
@@ -77181,11 +77181,11 @@ var BufferScheduler = class {
         if (this.isStreamEnd && this.executingOutgoingHandlers === 0) {
           if (this.unresolvedLength > 0 && this.unresolvedLength < this.bufferSize) {
             const buffer3 = this.shiftBufferFromUnresolvedDataArray();
-            this.outgoingHandler(() => buffer3.getReadableStream(), buffer3.size, this.offset).then(resolve7).catch(reject);
+            this.outgoingHandler(() => buffer3.getReadableStream(), buffer3.size, this.offset).then(resolve6).catch(reject);
           } else if (this.unresolvedLength >= this.bufferSize) {
             return;
           } else {
-            resolve7();
+            resolve6();
           }
         }
       });
@@ -77300,8 +77300,8 @@ var NativeCRC64 = (() => {
     NativeCRC642 = NativeCRC642 || {};
     var Module = typeof NativeCRC642 != "undefined" ? NativeCRC642 : {};
     var readyPromiseResolve, readyPromiseReject;
-    Module["ready"] = new Promise(function(resolve7, reject) {
-      readyPromiseResolve = resolve7;
+    Module["ready"] = new Promise(function(resolve6, reject) {
+      readyPromiseResolve = resolve6;
       readyPromiseReject = reject;
     });
     ["_malloc", "_free", "_emscripten_bind_VoidPtr___destroy___0", "_emscripten_bind_Crc64Hash_Crc64Hash_0", "_emscripten_bind_Crc64Hash_OnAppend_2", "_emscripten_bind_Crc64Hash_OnFinal_3", "_emscripten_bind_Crc64Hash___destroy___0", "_fflush", "onRuntimeInitialized"].forEach((prop) => {
@@ -80347,7 +80347,7 @@ function getURLQueries(url3) {
   return queries;
 }
 async function delay3(timeInMs, aborter, abortError) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     let timeout;
     const abortHandler = () => {
       if (timeout !== void 0) {
@@ -80359,7 +80359,7 @@ async function delay3(timeInMs, aborter, abortError) {
       if (aborter !== void 0) {
         aborter.removeEventListener("abort", abortHandler);
       }
-      resolve7();
+      resolve6();
     };
     timeout = setTimeout(resolveHandler, timeInMs);
     if (aborter !== void 0) {
@@ -98938,7 +98938,7 @@ var AvroReadableFromStream = class extends AvroReadable {
       this._position += chunk.length;
       return this.toUint8Array(chunk);
     } else {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         const cleanUp = () => {
           this._readable.removeListener("readable", readableCallback);
           this._readable.removeListener("error", rejectCallback);
@@ -98953,7 +98953,7 @@ var AvroReadableFromStream = class extends AvroReadable {
           if (callbackChunk) {
             this._position += callbackChunk.length;
             cleanUp();
-            resolve7(this.toUint8Array(callbackChunk));
+            resolve6(this.toUint8Array(callbackChunk));
           }
         };
         const rejectCallback = () => {
@@ -99599,8 +99599,8 @@ var Poller = class {
     this.stopped = true;
     this.pollProgressCallbacks = [];
     this.operation = operation;
-    this.promise = new Promise((resolve7, reject) => {
-      this.resolve = resolve7;
+    this.promise = new Promise((resolve6, reject) => {
+      this.resolve = resolve6;
       this.reject = reject;
     });
     this.promise.catch(() => {
@@ -100005,8 +100005,8 @@ var Batch = class {
       return Promise.resolve();
     }
     this.parallelExecute();
-    return new Promise((resolve7, reject) => {
-      this.emitter.on("finish", resolve7);
+    return new Promise((resolve6, reject) => {
+      this.emitter.on("finish", resolve6);
       this.emitter.on("error", (error2) => {
         this.state = BatchStates.Error;
         reject(error2);
@@ -100053,12 +100053,12 @@ import util2 from "node:util";
 async function streamToBuffer(stream5, buffer3, offset, end, encoding) {
   let pos = 0;
   const count = end - offset;
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const timeout = setTimeout(() => reject(new Error(`The operation cannot be completed in timeout.`)), REQUEST_TIMEOUT);
     stream5.on("readable", () => {
       if (pos >= count) {
         clearTimeout(timeout);
-        resolve7();
+        resolve6();
         return;
       }
       let chunk;
@@ -100071,7 +100071,7 @@ async function streamToBuffer(stream5, buffer3, offset, end, encoding) {
         pos += chunkLength;
         if (pos >= count) {
           clearTimeout(timeout);
-          resolve7();
+          resolve6();
           return;
         }
       }
@@ -100081,7 +100081,7 @@ async function streamToBuffer(stream5, buffer3, offset, end, encoding) {
       if (pos < count) {
         reject(new Error(`Stream drains before getting enough data needed. Data read: ${pos}, data need: ${count}`));
       }
-      resolve7();
+      resolve6();
     });
     stream5.on("error", (msg) => {
       clearTimeout(timeout);
@@ -100090,7 +100090,7 @@ async function streamToBuffer(stream5, buffer3, offset, end, encoding) {
   });
 }
 async function readStreamToLocalFile(rs, file) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const ws = fs4.createWriteStream(file);
     rs.on("error", (err) => {
       reject(err);
@@ -100098,7 +100098,7 @@ async function readStreamToLocalFile(rs, file) {
     ws.on("error", (err) => {
       reject(err);
     });
-    ws.on("close", resolve7);
+    ws.on("close", resolve6);
     rs.pipe(ws);
   });
 }
@@ -101031,7 +101031,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
    * @returns The SAS URI consisting of the URI to the resource represented by this client, followed by the generated SAS token.
    */
   generateSasUrl(options) {
-    return new Promise((resolve7) => {
+    return new Promise((resolve6) => {
       if (!(this.credential instanceof StorageSharedKeyCredential)) {
         throw new RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
       }
@@ -101042,7 +101042,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
         versionId: this._versionId,
         ...options
       }, this.credential).toString();
-      resolve7(appendToURLQuery(this.url, sas));
+      resolve6(appendToURLQuery(this.url, sas));
     });
   }
   /**
@@ -101081,7 +101081,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
    * @returns The SAS URI consisting of the URI to the resource represented by this client, followed by the generated SAS token.
    */
   generateUserDelegationSasUrl(options, userDelegationKey) {
-    return new Promise((resolve7) => {
+    return new Promise((resolve6) => {
       const sas = generateBlobSASQueryParameters({
         containerName: this._containerName,
         blobName: this._name,
@@ -101089,7 +101089,7 @@ var BlobClient = class _BlobClient extends StorageClient2 {
         versionId: this._versionId,
         ...options
       }, userDelegationKey, this.accountName).toString();
-      resolve7(appendToURLQuery(this.url, sas));
+      resolve6(appendToURLQuery(this.url, sas));
     });
   }
   /**
@@ -102822,11 +102822,11 @@ import * as crypto2 from "crypto";
 import * as stream from "stream";
 var __awaiter10 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -102842,7 +102842,7 @@ var __awaiter10 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -102853,7 +102853,7 @@ function uploadToBlobStorage(authenticatedUploadURL, uploadStream, contentType3)
     let lastProgressTime = Date.now();
     const abortController = new AbortController();
     const chunkTimer = (interval) => __awaiter10(this, void 0, void 0, function* () {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         const timer = setInterval(() => {
           if (Date.now() - lastProgressTime > interval) {
             reject(new Error("Upload progress stalled."));
@@ -102861,7 +102861,7 @@ function uploadToBlobStorage(authenticatedUploadURL, uploadStream, contentType3)
         }, interval);
         abortController.signal.addEventListener("abort", () => {
           clearInterval(timer);
-          resolve7();
+          resolve6();
         });
       });
     });
@@ -102923,11 +102923,11 @@ import * as fs5 from "fs";
 import { realpath } from "fs/promises";
 var __awaiter11 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -102943,7 +102943,7 @@ var __awaiter11 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -102985,11 +102985,11 @@ function createRawFileUploadStream(filePath) {
 // node_modules/@actions/artifact/lib/internal/upload/zip.js
 var __awaiter12 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -103005,7 +103005,7 @@ var __awaiter12 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -103134,11 +103134,11 @@ function getMimeType(filePath) {
 // node_modules/@actions/artifact/lib/internal/upload/upload-artifact.js
 var __awaiter13 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -103154,7 +103154,7 @@ var __awaiter13 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -103299,11 +103299,11 @@ var httpClient = __toESM(require_lib2(), 1);
 var import_undici2 = __toESM(require_undici(), 1);
 var __awaiter14 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -103319,7 +103319,7 @@ var __awaiter14 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -107412,11 +107412,11 @@ function getOctokit(token, options, ...additionalPlugins) {
 var import_unzip_stream = __toESM(require_unzip(), 1);
 var __awaiter15 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -107432,7 +107432,7 @@ var __awaiter15 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -107465,7 +107465,7 @@ function streamExtract(url3, directory, skipDecompress) {
       } catch (error2) {
         retryCount++;
         debug(`Failed to download artifact after ${retryCount} retries due to ${error2.message}. Retrying in 5 seconds...`);
-        yield new Promise((resolve7) => setTimeout(resolve7, 5e3));
+        yield new Promise((resolve6) => setTimeout(resolve6, 5e3));
       }
     }
     throw new Error(`Artifact download failed after ${retryCount} retries.`);
@@ -107495,7 +107495,7 @@ function streamExtractExternal(url_1, directory_1) {
     debug(`Content-Type: ${contentType3}, mimeType: ${mimeType}, urlEndsWithZip: ${urlEndsWithZip}, isZip: ${isZip}, skipDecompress: ${skipDecompress}`);
     debug(`Content-Disposition: ${contentDisposition}, fileName: ${fileName}`);
     let sha256Digest = void 0;
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve6, reject) => {
       const timerFn = () => {
         const timeoutError = new Error(`Blob storage chunk did not respond in ${timeout}ms`);
         response.message.destroy(timeoutError);
@@ -107520,7 +107520,7 @@ function streamExtractExternal(url_1, directory_1) {
           sha256Digest = hashStream.read();
           info(`SHA256 digest of downloaded artifact is ${sha256Digest}`);
         }
-        resolve7({ sha256Digest: `sha256:${sha256Digest}` });
+        resolve6({ sha256Digest: `sha256:${sha256Digest}` });
       };
       if (isZip && !skipDecompress) {
         passThrough.pipe(import_unzip_stream.default.Extract({ path: directory })).on("close", onClose).on("error", onError);
@@ -107751,11 +107751,11 @@ retry.VERSION = VERSION8;
 // node_modules/@actions/artifact/lib/internal/find/get-artifact.js
 var __awaiter16 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -107771,7 +107771,7 @@ var __awaiter16 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -107854,11 +107854,11 @@ function getArtifactInternal(artifactName) {
 // node_modules/@actions/artifact/lib/internal/delete/delete-artifact.js
 var __awaiter17 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -107874,7 +107874,7 @@ var __awaiter17 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -107939,11 +107939,11 @@ function deleteArtifactInternal(artifactName) {
 // node_modules/@actions/artifact/lib/internal/find/list-artifacts.js
 var __awaiter18 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -107959,7 +107959,7 @@ var __awaiter18 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -108076,11 +108076,11 @@ function filterLatest(artifacts) {
 // node_modules/@actions/artifact/lib/internal/client.js
 var __awaiter19 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -108096,7 +108096,7 @@ var __awaiter19 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -108220,7 +108220,7 @@ If the error persists, please check whether Actions and API requests are operati
 var client = new DefaultArtifactClient();
 
 // src/github-client.ts
-var sleep = (milliseconds) => new Promise((resolve7) => setTimeout(resolve7, milliseconds));
+var sleep = (milliseconds) => new Promise((resolve6) => setTimeout(resolve6, milliseconds));
 var GitHubError = class extends Error {
   constructor(method, path16, response) {
     super(`${method} ${path16} returned ${response.status}: ${response.text.slice(0, 2e3)}`);
@@ -108596,14 +108596,14 @@ function replyFor(kind, item, thread) {
   const states = thread.states ?? [];
   const marked = states.length > 0 && states.at(-1) === state3;
   let body3 = "";
-  let resolve7 = false;
+  let resolve6 = false;
   let unresolve = false;
   const marker3 = stateMarker(item);
   const comments = thread.comments ?? [];
   if (state3 !== "open") {
     if (!marked) {
       body3 = blocks2(closingWords(kind, item), marker3);
-      resolve7 = true;
+      resolve6 = true;
     } else if (!thread.resolved && comments.length && comments.at(-1).is_reviewer) {
       return { root_comment_id: thread.root_comment_id, thread_node_id: thread.node_id, body: null, resolve: true, unresolve: false };
     }
@@ -108616,7 +108616,7 @@ function replyFor(kind, item, thread) {
     }
   }
   if (!body3) return null;
-  return { root_comment_id: thread.root_comment_id, thread_node_id: thread.node_id, body: body3, resolve: resolve7, unresolve };
+  return { root_comment_id: thread.root_comment_id, thread_node_id: thread.node_id, body: body3, resolve: resolve6, unresolve };
 }
 function stateGroup(kind, item) {
   if (item.state === "open") {
@@ -108716,8 +108716,6 @@ function sightLine(context5, sight2, stated, effective) {
   const words = SESSION_WORDS[sight2.session];
   const command = Object.hasOwn(sight2, "command") ? sight2.command : "/review";
   let text2 = `<sub>Reviewed \`${context5.head_sha.slice(0, 9)}\` \xB7 session ${words} \xB7 rql ${sight2.rql} \xB7 ${sight2.model} \xB7 [run](${sight2.run_url}) \xB7 comment \`${command} fresh\` for a second opinion`;
-  const reports = (sight2.reports ?? []).filter(present);
-  if (reports.length) text2 += ` \xB7 reports: ${reports.join("; ")}`;
   if (stated !== null && stated !== effective) {
     text2 += ` \xB7 verdict stated as ${stated}, published as ${effective}`;
   }
@@ -108885,10 +108883,6 @@ function prompts(templates, out, given) {
   values.instructions = instructions ? `
 ${instructions}
 ` : "";
-  const reports = (values.reports ?? "").trim();
-  values.reports = reports ? `
-${reports}
-` : "";
   const host = (values.host ?? "").trim();
   values.host = host ? `${host}
 
@@ -108951,9 +108945,9 @@ function readDiagnosis(path16) {
     return "";
   }
 }
-function sight(sessionSight, rql, model, runUrl2, command, impaired, reports = []) {
+function sight(sessionSight, rql, model, runUrl2, command, impaired) {
   const session = readSessionSight(sessionSight)?.session ?? "new";
-  return { session, rql, model, run_url: runUrl2, command, impaired: impaired.filter((text2) => text2), reports };
+  return { session, rql, model, run_url: runUrl2, command, impaired: impaired.filter((text2) => text2) };
 }
 function opensDecision(text2) {
   return trailingMarkers(text2).some(([kind]) => kind === "decision");
@@ -108974,11 +108968,11 @@ function usableSecrets(secrets) {
   return [...new Set(secrets.filter((secret) => secret && secret.length >= 8))].sort((a, b) => b.length - a.length);
 }
 function scrub(bytes, secrets) {
-  const usable2 = usableSecrets(secrets);
+  const usable = usableSecrets(secrets);
   let hits = 0;
   if (bytes.includes(0)) {
     const masked = Buffer.from(bytes);
-    for (const secret of usable2) {
+    for (const secret of usable) {
       const needle = Buffer.from(secret, "utf8");
       for (let at = masked.indexOf(needle); at !== -1; at = masked.indexOf(needle, at + needle.length)) {
         masked.fill(42, at, at + needle.length);
@@ -108988,7 +108982,7 @@ function scrub(bytes, secrets) {
     return { bytes: masked, hits };
   }
   let text2 = bytes.toString("utf8");
-  for (const secret of usable2) {
+  for (const secret of usable) {
     const parts = text2.split(secret);
     hits += parts.length - 1;
     text2 = parts.join("[REDACTED]");
@@ -109556,7 +109550,7 @@ async function main2(argv, io) {
 import { spawn as spawn2 } from "node:child_process";
 import { readFileSync as readFileSync5 } from "node:fs";
 function run(command, args, options = {}) {
-  return new Promise((resolve7) => {
+  return new Promise((resolve6) => {
     let stdout = "";
     let stderr = "";
     const child2 = spawn2(command, args, {
@@ -109566,8 +109560,8 @@ function run(command, args, options = {}) {
     });
     child2.stdout?.setEncoding("utf8").on("data", (chunk) => stdout += chunk);
     child2.stderr?.setEncoding("utf8").on("data", (chunk) => stderr += chunk);
-    child2.on("error", (error2) => resolve7({ code: 127, stdout, stderr: stderr + String(error2) }));
-    child2.on("close", (code) => resolve7({ code: code ?? 1, stdout, stderr }));
+    child2.on("error", (error2) => resolve6({ code: 127, stdout, stderr: stderr + String(error2) }));
+    child2.on("close", (code) => resolve6({ code: code ?? 1, stdout, stderr }));
     if (options.input !== void 0) child2.stdin?.end(options.input);
   });
 }
@@ -109621,7 +109615,7 @@ function repository(environ = process.env) {
 
 // src/actions/review.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync4, readdirSync as readdirSync3, readFileSync as readFileSync10, realpathSync, rmSync, statSync as statSync3, writeFileSync as writeFileSync8 } from "node:fs";
-import { dirname as dirname6, join as join9, resolve as resolve4 } from "node:path";
+import { dirname as dirname6, join as join9, resolve as resolve3 } from "node:path";
 
 // src/harness/claude.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
@@ -109739,10 +109733,10 @@ function unlinkMissingOk(path16) {
 function started(child2) {
   child2.on("error", () => {
   });
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const onSpawn = () => {
       child2.off("error", onError);
-      resolve7();
+      resolve6();
     };
     const onError = (error2) => {
       child2.off("spawn", onSpawn);
@@ -109763,17 +109757,17 @@ function exitCodeOf(child2) {
 function waitExit(child2, ms = Infinity) {
   if (!running(child2)) return Promise.resolve(true);
   if (ms <= 0) return Promise.resolve(false);
-  return new Promise((resolve7) => {
+  return new Promise((resolve6) => {
     let timer;
     const onExit = () => {
       if (timer) clearTimeout(timer);
-      resolve7(true);
+      resolve6(true);
     };
     child2.once("exit", onExit);
     if (ms !== Infinity) {
       timer = setTimeout(() => {
         child2.off("exit", onExit);
-        resolve7(!running(child2));
+        resolve6(!running(child2));
       }, ms);
     }
   });
@@ -109791,14 +109785,14 @@ function splitlines2(text2) {
   return lines;
 }
 function forEachLine(stream5, onLine) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     let buffered = "";
     let carriage = false;
     let settled = false;
     const settle = (error2) => {
       if (settled) return;
       settled = true;
-      if (error2 === void 0) resolve7();
+      if (error2 === void 0) resolve6();
       else reject(error2);
     };
     const drain = () => {
@@ -109843,10 +109837,10 @@ function collect(stream5) {
   if (!stream5) return { done: Promise.resolve(), text: () => text2 };
   stream5.setEncoding("utf8");
   stream5.on("data", (chunk) => text2 += chunk);
-  const done = new Promise((resolve7) => {
-    stream5.once("end", resolve7);
-    stream5.once("close", resolve7);
-    stream5.once("error", () => resolve7());
+  const done = new Promise((resolve6) => {
+    stream5.once("end", resolve6);
+    stream5.once("close", resolve6);
+    stream5.once("error", () => resolve6());
   });
   return { done, text: () => universalNewlines(text2) };
 }
@@ -109991,7 +109985,7 @@ async function compact(sessionId, rt) {
     let timer;
     const inTime = await Promise.race([
       communicated.then(() => true),
-      new Promise((resolve7) => timer = setTimeout(() => resolve7(false), rt.timeouts.compact))
+      new Promise((resolve6) => timer = setTimeout(() => resolve6(false), rt.timeouts.compact))
     ]);
     clearTimeout(timer);
     if (!inTime) {
@@ -110255,11 +110249,11 @@ var Messages = class {
   /** The next message, or nothing when none arrived within `ms`. */
   async get(ms) {
     if (!this.items.length) {
-      await new Promise((resolve7) => {
-        const timer = setTimeout(resolve7, ms);
+      await new Promise((resolve6) => {
+        const timer = setTimeout(resolve6, ms);
         this.wake = () => {
           clearTimeout(timer);
-          resolve7();
+          resolve6();
         };
       });
       this.wake = void 0;
@@ -110853,163 +110847,6 @@ function createOpencodeAdapter(deps = {}) {
   };
 }
 
-// src/reports.ts
-import { globSync } from "node:fs";
-import { resolve as resolve3 } from "node:path";
-var POLL_MS = 3e4;
-async function waitForArtifact(github, repo, workflow, head, artifact, waitMinutes, waiter) {
-  const deadline = waiter.now() + waitMinutes * 6e4;
-  const path16 = `repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?head_sha=${head}&per_page=20`;
-  for (; ; ) {
-    const response = await github.request("GET", path16);
-    if (response.status === 404) return { missing: `there is no workflow named ${workflow}` };
-    const runs = response.ok ? response.data.workflow_runs ?? [] : [];
-    const newest = [...runs].sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
-    if (newest) {
-      const listed = await github.paginate(`repos/${repo}/actions/runs/${newest.id}/artifacts?per_page=100`, "artifacts");
-      const held = listed.find((candidate) => candidate.name === artifact && !candidate.expired);
-      if (held) return { runId: newest.id, artifactId: held.id };
-      if (newest.status === "completed") {
-        return { missing: `${workflow} finished (${newest.conclusion ?? "no conclusion"}) on this commit without an artifact named ${artifact}` };
-      }
-    }
-    if (waiter.now() >= deadline) {
-      return {
-        missing: newest ? `${workflow} had not produced ${artifact} after ${waitMinutes} minutes` : `${workflow} had not started on this commit after ${waitMinutes} minutes`
-      };
-    }
-    waiter.log(newest ? `Waiting for ${artifact} from ${workflow} run ${newest.id}.` : `Waiting for ${workflow} to start on this commit.`);
-    await waiter.sleep(POLL_MS);
-  }
-}
-function matchReports(base, patterns) {
-  const lines = patterns.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const files = lines.flatMap((pattern) => globSync(pattern, { cwd: base }).map(String));
-  return [...new Set(files)].filter((file) => !file.split(/[\\/]/).includes("node_modules")).sort();
-}
-function importUri(kind, absolute, suite, index, count) {
-  const path16 = encodeURI(absolute);
-  if (kind === "sarif") return `sarif://${path16}`;
-  const name = count > 1 ? `${suite}-${index + 1}` : suite;
-  return `coverage://${path16}?suite=${encodeURIComponent(name)}`;
-}
-var EARLIER_REPORTS_SQL = "SELECT DISTINCT kind, source FROM Annotations WHERE kind IN ('coverage', 'lint') ORDER BY kind, source";
-function earlierReports(jsonl) {
-  const earlier = [];
-  for (const line of jsonl.split(/\r?\n/)) {
-    let row;
-    try {
-      row = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (typeof row?.source !== "string" || !row.source) continue;
-    if (row.kind === "coverage") earlier.push({ kind: "coverage", name: row.source.replace(/^coverage:/, "") });
-    else if (row.kind === "lint") earlier.push({ kind: "sarif", name: row.source });
-  }
-  return earlier;
-}
-function clearingReport(earlier) {
-  if (earlier.kind === "coverage") return "SF:.review-agent/no-report\nDA:1,0\nend_of_record\n";
-  return JSON.stringify({ version: "2.1.0", runs: [{ tool: { driver: { name: earlier.name } }, results: [] }] });
-}
-function isChanged(reported, changed) {
-  const path16 = reported.replace(/\\/g, "/").replace(/^\.\//, "");
-  if (!path16) return false;
-  if (changed.has(path16)) return true;
-  for (let slash = path16.indexOf("/"); slash !== -1; slash = path16.indexOf("/", slash + 1)) {
-    if (changed.has(path16.slice(slash + 1))) return true;
-  }
-  for (const file of changed) if (file.endsWith(`/${path16}`)) return true;
-  return false;
-}
-function changedCoverage(text2, changed) {
-  let kept = 0;
-  if (/<coverage[\s>]/.test(text2) && /<class[\s>]/.test(text2)) {
-    const cut = text2.replace(/<class\b[^>]*?\bfilename="([^"]*)"[^>]*?(?:\/>|>[\s\S]*?<\/class>)\s*/g, (whole, file) => {
-      if (!isChanged(file, changed)) return "";
-      kept += 1;
-      return whole;
-    });
-    return { text: cut, kept };
-  }
-  if (/^SF:/m.test(text2) && /^end_of_record/m.test(text2)) {
-    const records = text2.split(/^end_of_record[ \t]*\r?\n?/m).filter((record) => record.trim());
-    const held = records.filter((record) => {
-      const file = /^SF:(.*)$/m.exec(record)?.[1]?.trim();
-      return file !== void 0 && isChanged(file, changed);
-    });
-    kept = held.length;
-    return { text: held.map((record) => `${record}end_of_record
-`).join(""), kept };
-  }
-  return null;
-}
-function importEntry(kind, file, code, output) {
-  const lines = output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const first = (lines[0] ?? "").replace(/^Imported /, "");
-  if (code !== 0) return { kind, file, status: "failed", summary: lines[0] ?? `rql import exited ${code}` };
-  let resolved = 0;
-  let unresolved = 0;
-  for (const line of lines) {
-    const counts = /(\d+) resolved to indexed files, (\d+) unresolved/.exec(line);
-    if (counts) {
-      resolved += Number(counts[1]);
-      unresolved += Number(counts[2]);
-    }
-  }
-  if (resolved === 0 && unresolved > 0) return { kind, file, status: "unresolved", summary: "none of its paths are in this checkout" };
-  return { kind, file, status: "imported", summary: first };
-}
-function absoluteIn(base, file) {
-  return resolve3(base, file);
-}
-var usable = (reports) => reports.entries.filter((entry) => entry.status === "imported");
-function reportsPrompt(reports) {
-  if (!reports) return "";
-  const parts = [];
-  const imported = usable(reports);
-  if (imported.length) {
-    parts.push(`Reports for this change, from ${reports.source}, are imported into RepoQL:`);
-    for (const entry of imported) parts.push(`  ${entry.kind}: ${entry.summary}`);
-    parts.push("They describe this change, and may have been produced on it merged with its base.");
-  }
-  if (imported.some((entry) => entry.kind === "coverage")) {
-    parts.push(
-      "",
-      "Coverage is imported for the files this change touches. Read it line by line on each one with",
-      "`read(<file> => coverage: content)`: a plain",
-      "`=> coverage` answers per symbol, and calls a symbol covered when any line of it ran. Hold new or changed",
-      "lines that no test ran against what the change claims. A file with no coverage data is unknown, not",
-      "uncovered, because a run may have covered only part of the repository."
-    );
-  }
-  if (imported.some((entry) => entry.kind === "sarif")) {
-    parts.push(
-      "",
-      "Read scanner findings on the changed files with `read(<file> => lint)`. A finding is a lead, not proof:",
-      "establish it against the code before you raise it, and leave findings the change did not touch alone."
-    );
-  }
-  const gaps = [...reports.missing ? [reports.missing] : [], ...reports.entries.filter((entry) => entry.status !== "imported").map(gap)];
-  if (gaps.length) {
-    parts.push("", "Reports that were asked for are not available, so list them under what you did not check:");
-    for (const text2 of gaps) parts.push(`  ${text2}`);
-  }
-  return parts.join("\n").trim();
-}
-function gap(entry) {
-  return `${entry.file}: ${entry.summary}`;
-}
-function reportsSight(reports) {
-  if (!reports) return [];
-  return [
-    ...usable(reports).map((entry) => entry.summary),
-    ...reports.entries.filter((entry) => entry.status !== "imported").map((entry) => `no report from ${gap(entry)}`),
-    ...reports.missing ? [`no reports: ${reports.missing}`] : []
-  ];
-}
-
 // src/actions/review.ts
 var PACK = (() => {
   let directory = import.meta.dirname;
@@ -111020,7 +110857,7 @@ function adapterFor(agent, workspace) {
   if (agent === "claude") return createClaudeAdapter({ cwd: workspace });
   if (agent === "codex") return createCodexAdapter({ cwd: workspace });
   if (agent === "opencode") return createOpencodeAdapter({ cwd: workspace });
-  const path16 = resolve4(workspace, agent);
+  const path16 = resolve3(workspace, agent);
   if (!existsSync9(path16)) throw new Error(`The agent input is '${agent}'. Use claude, codex, opencode, or the path of an adapter script in the checkout.`);
   return createExternalAdapter(path16, { cwd: workspace });
 }
@@ -111070,14 +110907,6 @@ async function servedSince(before, observer, rql) {
   }
   return served;
 }
-function readReports(path16) {
-  if (!path16) return null;
-  try {
-    return JSON.parse(readFileSync10(path16, "utf8"));
-  } catch {
-    return null;
-  }
-}
 var UPLOAD_ATTEMPTS = 3;
 async function upload(name, files, root, retentionDays) {
   const client2 = new DefaultArtifactClient();
@@ -111116,12 +110945,11 @@ async function review(environ = process.env) {
   };
   announce();
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) setSecret(secret);
-  const kata = realpathSync(getInput("kata") ? resolve4(workspace, getInput("kata")) : join9(PACK, "kata"));
-  const templates = getInput("prompts") ? resolve4(workspace, getInput("prompts")) : join9(PACK, "prompts");
+  const kata = realpathSync(getInput("kata") ? resolve3(workspace, getInput("kata")) : join9(PACK, "kata"));
+  const templates = getInput("prompts") ? resolve3(workspace, getInput("prompts")) : join9(PACK, "prompts");
   for (const file of [join9(kata, "SKILL.md"), join9(kata, "record.md"), ...["first.md", "again.md", "environment.md"].map((f) => join9(templates, f))]) {
     if (!existsSync9(file)) throw new Error(`${file} is missing.`);
   }
-  const reports = readReports(environ.REVIEW_REPORTS);
   const adapter = adapterFor(agent, workspace);
   const directories = await adapter.stateDirs();
   const github = githubFromEnvironment(environ, token);
@@ -111157,8 +110985,7 @@ async function review(environ = process.env) {
       kata,
       brief: join9(folder, "pull-request.md"),
       scratch: join9(temp, "scratch"),
-      instructions: getInput("instructions"),
-      reports: reportsPrompt(reports)
+      instructions: getInput("instructions")
     });
     if (hostFailed) {
       const other = servingPid(await hostStatus(rql, workspace));
@@ -111229,8 +111056,7 @@ async function review(environ = process.env) {
       model || agent,
       runUrl(environ),
       environ.REVIEW_COMMAND || "/review",
-      impaired,
-      reportsSight(reports)
+      impaired
     );
     writeFileSync8(join9(folder, "sight.json"), `${JSON.stringify(sight2)}
 `);
@@ -111396,122 +111222,11 @@ async function archive4(environ = process.env) {
   info(`Deleted ${deleted} session artifact(s) for #${pr}.`);
 }
 
-// src/actions/reports.ts
-import { mkdirSync as mkdirSync5, readFileSync as readFileSync12, rmSync as rmSync2, writeFileSync as writeFileSync9 } from "node:fs";
-import { basename as basename7, join as join11 } from "node:path";
-async function fetchArtifact(environ, token, workflow, artifact, waitMinutes) {
-  const repo = repository(environ);
-  const found = await waitForArtifact(githubFromEnvironment(environ, token), repo.full, workflow, environ.REVIEW_HEAD_SHA ?? "", artifact, waitMinutes, {
-    now: () => Date.now(),
-    sleep,
-    log: (line) => info(line)
-  });
-  if ("missing" in found) return found;
-  const base = join11(environ.RUNNER_TEMP ?? "/tmp", "review-reports");
-  rmSync2(base, { recursive: true, force: true });
-  mkdirSync5(base, { recursive: true });
-  await new DefaultArtifactClient().downloadArtifact(found.artifactId, {
-    path: base,
-    findBy: { token, workflowRunId: found.runId, repositoryOwner: repo.owner, repositoryName: repo.name }
-  });
-  return { base };
-}
-async function clearEarlier(rql, workspace, temp) {
-  const listed = await run(rql, ["query", EARLIER_REPORTS_SQL, "--jsonl"], { cwd: workspace });
-  const failure = (kind, file, summary2) => ({ kind, file, status: "failed", summary: summary2 });
-  if (listed.code !== 0) return [failure("coverage", "earlier reports", "they could not be listed, so they may still show in coverage or lint")];
-  const entries = [];
-  for (const [index, earlier] of earlierReports(listed.stdout).entries()) {
-    const file = join11(temp, `clear-${index}.${earlier.kind === "coverage" ? "info" : "sarif"}`);
-    writeFileSync9(file, clearingReport(earlier));
-    const ran = await run(rql, ["import", importUri(earlier.kind, file, earlier.name, 0, 1)], { cwd: workspace });
-    if (ran.code === 0) info(`Cleared the earlier ${earlier.kind} report ${earlier.name}.`);
-    else entries.push(failure(earlier.kind, `the earlier report ${earlier.name}`, "it could not be cleared, so it may still show in coverage or lint"));
-  }
-  return entries;
-}
-async function changedFiles(workspace, baseRef) {
-  const diff = await run("git", ["diff", "--name-only", "--diff-filter=d", `origin/${baseRef}...HEAD`], { cwd: workspace });
-  return diff.code === 0 ? new Set(diff.stdout.split("\n").map((line) => line.trim()).filter(Boolean)) : null;
-}
-async function importAll(rql, workspace, base, kind, patterns, suite, changed, temp) {
-  const files = matchReports(base, patterns);
-  const entries = [];
-  for (const [index, file] of files.entries()) {
-    let absolute = absoluteIn(base, file);
-    if (kind === "coverage" && changed) {
-      const cut = changedCoverage(readFileSync12(absolute, "utf8"), changed);
-      if (cut && cut.kept === 0) {
-        info(`coverage ${file}: none of the changed files are in it.`);
-        entries.push({ kind, file, status: "unresolved", summary: "none of the changed files are in it" });
-        continue;
-      }
-      if (cut) {
-        absolute = join11(temp, `${index}-${basename7(file)}`);
-        writeFileSync9(absolute, cut.text);
-        info(`coverage ${file}: kept ${cut.kept} entries for the changed files.`);
-      }
-    }
-    const uri = importUri(kind, absolute, suite, index, files.length);
-    const ran = await run(rql, ["import", uri], { cwd: workspace });
-    const entry = importEntry(kind, file, ran.code, ran.stdout + ran.stderr);
-    info(`${kind} ${file}: ${entry.status}: ${entry.summary}`);
-    entries.push(entry);
-  }
-  return entries;
-}
-async function reportsAction(environ = process.env) {
-  const rql = environ.REVIEW_RQL;
-  if (!environ.REVIEW_PR || !rql) {
-    throw new Error("Run the RepoQL review setup action earlier in this job: the reports action imports into the rql it serves.");
-  }
-  const coverage = getInput("coverage");
-  const sarif = getInput("sarif");
-  const clearOnly = getInput("clear-only") === "true";
-  if (clearOnly && (coverage.trim() || sarif.trim())) throw new Error("clear-only imports nothing: give the reports action clear-only, or a coverage or sarif pattern.");
-  if (!clearOnly && !coverage.trim() && !sarif.trim()) throw new Error("Name the reports to import: give the reports action a coverage or a sarif pattern.");
-  const workflow = getInput("workflow");
-  const artifact = getInput("artifact");
-  if (Boolean(workflow) !== Boolean(artifact)) throw new Error("The reports action takes workflow and artifact together, or neither for files in this job.");
-  const workspace = environ.REVIEW_WORKSPACE || environ.GITHUB_WORKSPACE || process.cwd();
-  const reports = { source: workflow ? `${workflow} on this commit` : "this job", entries: [], missing: null };
-  const temp = join11(environ.RUNNER_TEMP ?? "/tmp", "review-reports-cut");
-  rmSync2(temp, { recursive: true, force: true });
-  mkdirSync5(temp, { recursive: true });
-  if (environ.REVIEW_HOST_FAILED) reports.missing = "rql did not start for this review, so no report was imported, and the reports an earlier review left in a kept index could not be cleared: ignore coverage and lint in an index you recover";
-  else try {
-    reports.entries.push(...await clearEarlier(rql, workspace, temp));
-    let base = workspace;
-    if (workflow && !clearOnly) {
-      const fetched = await group("Find the reports", () => fetchArtifact(environ, getInput("token"), workflow, artifact, Number(getInput("wait-minutes") || "20")));
-      if ("missing" in fetched) reports.missing = fetched.missing;
-      else base = fetched.base;
-    }
-    if (!clearOnly && !reports.missing) {
-      const suite = getInput("suite") || "ci";
-      const changed = getInput("changed-files-only") !== "false" ? await changedFiles(workspace, environ.REVIEW_BASE_REF ?? "") : null;
-      reports.entries.push(...await importAll(rql, workspace, base, "coverage", coverage, suite, changed, temp));
-      reports.entries.push(...await importAll(rql, workspace, base, "sarif", sarif, suite, null, temp));
-      if (!reports.entries.some((entry) => !entry.file.includes("earlier report"))) reports.missing = `no file matched the coverage or sarif patterns in ${workflow ? artifact : "the checkout"}`;
-    }
-  } catch (error2) {
-    reports.missing = `the reports could not be fetched: ${error2 instanceof Error ? error2.message : String(error2)}`;
-  }
-  if (reports.missing) warning(`No reports for this review: ${reports.missing}.`);
-  const imported = reports.entries.filter((entry) => entry.status === "imported").length;
-  setOutput("imported", String(imported));
-  const path16 = join11(environ.RUNNER_TEMP ?? "/tmp", "review", "reports.json");
-  mkdirSync5(join11(environ.RUNNER_TEMP ?? "/tmp", "review"), { recursive: true });
-  writeFileSync9(path16, `${JSON.stringify(reports, null, 2)}
-`);
-  exportVariable("REVIEW_REPORTS", path16);
-}
-
 // src/actions/setup.ts
 import { spawn as spawn3 } from "node:child_process";
-import { closeSync as closeSync6, existsSync as existsSync12, mkdirSync as mkdirSync6, openSync as openSync6, readFileSync as readFileSync13, writeFileSync as writeFileSync12 } from "node:fs";
+import { closeSync as closeSync6, existsSync as existsSync12, mkdirSync as mkdirSync5, openSync as openSync6, readFileSync as readFileSync12, writeFileSync as writeFileSync11 } from "node:fs";
 import { homedir as homedir5 } from "node:os";
-import { join as join16, resolve as resolve6 } from "node:path";
+import { join as join15, resolve as resolve5 } from "node:path";
 
 // node_modules/@actions/cache/lib/cache.js
 import * as path15 from "path";
@@ -113600,8 +113315,8 @@ var Path = class {
         let remaining = itemPath;
         let dir = dirname8(remaining);
         while (dir !== remaining) {
-          const basename10 = path10.basename(remaining);
-          this.segments.unshift(basename10);
+          const basename9 = path10.basename(remaining);
+          this.segments.unshift(basename9);
           remaining = dir;
           dir = dirname8(remaining);
         }
@@ -113813,11 +113528,11 @@ var SearchState = class {
 // node_modules/@actions/glob/lib/internal-globber.js
 var __awaiter20 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -113833,7 +113548,7 @@ var __awaiter20 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -113846,14 +113561,14 @@ var __asyncValues = function(o) {
   }, i);
   function verb(n) {
     i[n] = o[n] && function(v) {
-      return new Promise(function(resolve7, reject) {
-        v = o[n](v), settle(resolve7, reject, v.done, v.value);
+      return new Promise(function(resolve6, reject) {
+        v = o[n](v), settle(resolve6, reject, v.done, v.value);
       });
     };
   }
-  function settle(resolve7, reject, d, v) {
+  function settle(resolve6, reject, d, v) {
     Promise.resolve(v).then(function(v2) {
-      resolve7({ value: v2, done: d });
+      resolve6({ value: v2, done: d });
     }, reject);
   }
 };
@@ -114050,11 +113765,11 @@ var DefaultGlobber = class _DefaultGlobber {
 // node_modules/@actions/glob/lib/glob.js
 var __awaiter21 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -114070,7 +113785,7 @@ var __awaiter21 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -114118,11 +113833,11 @@ var CacheReadDeniedMessagePrefix = "cache read denied:";
 // node_modules/@actions/cache/lib/internal/cacheUtils.js
 var __awaiter22 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -114138,7 +113853,7 @@ var __awaiter22 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -114151,14 +113866,14 @@ var __asyncValues2 = function(o) {
   }, i);
   function verb(n) {
     i[n] = o[n] && function(v) {
-      return new Promise(function(resolve7, reject) {
-        v = o[n](v), settle(resolve7, reject, v.done, v.value);
+      return new Promise(function(resolve6, reject) {
+        v = o[n](v), settle(resolve6, reject, v.done, v.value);
       });
     };
   }
-  function settle(resolve7, reject, d, v) {
+  function settle(resolve6, reject, d, v) {
     Promise.resolve(v).then(function(v2) {
-      resolve7({ value: v2, done: d });
+      resolve6({ value: v2, done: d });
     }, reject);
   }
 };
@@ -130975,7 +130690,7 @@ var AvroReadableFromStream2 = class extends AvroReadable2 {
       this._position += chunk.length;
       return this.toUint8Array(chunk);
     } else {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve6, reject) => {
         const cleanUp = () => {
           this._readable.removeListener("readable", readableCallback);
           this._readable.removeListener("error", rejectCallback);
@@ -130990,7 +130705,7 @@ var AvroReadableFromStream2 = class extends AvroReadable2 {
           if (callbackChunk) {
             this._position += callbackChunk.length;
             cleanUp();
-            resolve7(this.toUint8Array(callbackChunk));
+            resolve6(this.toUint8Array(callbackChunk));
           }
         };
         const rejectCallback = () => {
@@ -131726,8 +131441,8 @@ var Batch2 = class {
       return Promise.resolve();
     }
     this.parallelExecute();
-    return new Promise((resolve7, reject) => {
-      this.emitter.on("finish", resolve7);
+    return new Promise((resolve6, reject) => {
+      this.emitter.on("finish", resolve6);
       this.emitter.on("error", (error2) => {
         this.state = BatchStates2.Error;
         reject(error2);
@@ -131774,12 +131489,12 @@ import util4 from "node:util";
 async function streamToBuffer3(stream5, buffer3, offset, end, encoding) {
   let pos = 0;
   const count = end - offset;
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const timeout = setTimeout(() => reject(new Error(`The operation cannot be completed in timeout.`)), REQUEST_TIMEOUT2);
     stream5.on("readable", () => {
       if (pos >= count) {
         clearTimeout(timeout);
-        resolve7();
+        resolve6();
         return;
       }
       let chunk = stream5.read();
@@ -131798,7 +131513,7 @@ async function streamToBuffer3(stream5, buffer3, offset, end, encoding) {
       if (pos < count) {
         reject(new Error(`Stream drains before getting enough data needed. Data read: ${pos}, data need: ${count}`));
       }
-      resolve7();
+      resolve6();
     });
     stream5.on("error", (msg) => {
       clearTimeout(timeout);
@@ -131807,7 +131522,7 @@ async function streamToBuffer3(stream5, buffer3, offset, end, encoding) {
   });
 }
 async function readStreamToLocalFile2(rs, file) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve6, reject) => {
     const ws = fs10.createWriteStream(file);
     rs.on("error", (err) => {
       reject(err);
@@ -131815,7 +131530,7 @@ async function readStreamToLocalFile2(rs, file) {
     ws.on("error", (err) => {
       reject(err);
     });
-    ws.on("close", resolve7);
+    ws.on("close", resolve6);
     rs.pipe(ws);
   });
 }
@@ -132727,7 +132442,7 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
    * @returns The SAS URI consisting of the URI to the resource represented by this client, followed by the generated SAS token.
    */
   generateSasUrl(options) {
-    return new Promise((resolve7) => {
+    return new Promise((resolve6) => {
       if (!(this.credential instanceof StorageSharedKeyCredential)) {
         throw new RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
       }
@@ -132738,7 +132453,7 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
         versionId: this._versionId,
         ...options
       }, this.credential).toString();
-      resolve7(appendToURLQuery2(this.url, sas));
+      resolve6(appendToURLQuery2(this.url, sas));
     });
   }
   /**
@@ -132777,7 +132492,7 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
    * @returns The SAS URI consisting of the URI to the resource represented by this client, followed by the generated SAS token.
    */
   generateUserDelegationSasUrl(options, userDelegationKey) {
-    return new Promise((resolve7) => {
+    return new Promise((resolve6) => {
       const sas = generateBlobSASQueryParameters2({
         containerName: this._containerName,
         blobName: this._name,
@@ -132785,7 +132500,7 @@ var BlobClient2 = class _BlobClient extends StorageClient4 {
         versionId: this._versionId,
         ...options
       }, userDelegationKey, this.accountName).toString();
-      resolve7(appendToURLQuery2(this.url, sas));
+      resolve6(appendToURLQuery2(this.url, sas));
     });
   }
   /**
@@ -134542,11 +134257,11 @@ var RateLimitError = class extends Error {
 // node_modules/@actions/cache/lib/internal/uploadUtils.js
 var __awaiter23 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -134562,7 +134277,7 @@ var __awaiter23 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -134686,11 +134401,11 @@ import * as util5 from "util";
 // node_modules/@actions/cache/lib/internal/requestUtils.js
 var __awaiter24 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -134706,7 +134421,7 @@ var __awaiter24 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -134736,7 +134451,7 @@ function isRetryableStatusCode(statusCode) {
 }
 function sleep2(milliseconds) {
   return __awaiter24(this, void 0, void 0, function* () {
-    return new Promise((resolve7) => setTimeout(resolve7, milliseconds));
+    return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
   });
 }
 function retry2(name_1, method_1, getStatusCode_1) {
@@ -134811,11 +134526,11 @@ function retryHttpClientResponse(name_1, method_1) {
 // node_modules/@actions/cache/lib/internal/downloadUtils.js
 var __awaiter25 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -134831,7 +134546,7 @@ var __awaiter25 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -135110,8 +134825,8 @@ function downloadCacheStorageSDK(archiveLocation, archivePath, options) {
 }
 var promiseWithTimeout = (timeoutMs, promise) => __awaiter25(void 0, void 0, void 0, function* () {
   let timeoutHandle;
-  const timeoutPromise = new Promise((resolve7) => {
-    timeoutHandle = setTimeout(() => resolve7("timeout"), timeoutMs);
+  const timeoutPromise = new Promise((resolve6) => {
+    timeoutHandle = setTimeout(() => resolve6("timeout"), timeoutMs);
   });
   return Promise.race([promise, timeoutPromise]).then((result) => {
     clearTimeout(timeoutHandle);
@@ -135235,11 +134950,11 @@ function getUserAgentString3() {
 // node_modules/@actions/cache/lib/internal/cacheHttpClient.js
 var __awaiter26 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -135255,7 +134970,7 @@ var __awaiter26 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -136132,11 +135847,11 @@ function maskSecretUrls2(body3) {
 // node_modules/@actions/cache/lib/internal/shared/cacheTwirpClient.js
 var __awaiter27 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -136152,7 +135867,7 @@ var __awaiter27 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -136281,7 +135996,7 @@ var CacheServiceClient = class {
   }
   sleep(milliseconds) {
     return __awaiter27(this, void 0, void 0, function* () {
-      return new Promise((resolve7) => setTimeout(resolve7, milliseconds));
+      return new Promise((resolve6) => setTimeout(resolve6, milliseconds));
     });
   }
   getExponentialRetryTimeMilliseconds(attempt) {
@@ -136302,15 +136017,15 @@ function internalCacheTwirpClient(options) {
 }
 
 // node_modules/@actions/cache/lib/internal/tar.js
-import { existsSync as existsSync11, writeFileSync as writeFileSync11 } from "fs";
+import { existsSync as existsSync11, writeFileSync as writeFileSync10 } from "fs";
 import * as path14 from "path";
 var __awaiter28 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -136326,7 +136041,7 @@ var __awaiter28 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -136511,7 +136226,7 @@ function extractTar(archivePath, compressionMethod) {
 }
 function createTar(archiveFolder, sourceDirectories, compressionMethod) {
   return __awaiter28(this, void 0, void 0, function* () {
-    writeFileSync11(path14.join(archiveFolder, ManifestFilename), sourceDirectories.join("\n"));
+    writeFileSync10(path14.join(archiveFolder, ManifestFilename), sourceDirectories.join("\n"));
     const { commands } = yield getCommands(compressionMethod, "create");
     yield execCommands(commands, archiveFolder);
   });
@@ -136520,11 +136235,11 @@ function createTar(archiveFolder, sourceDirectories, compressionMethod) {
 // node_modules/@actions/cache/lib/cache.js
 var __awaiter29 = function(thisArg, _arguments, P, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve7) {
-      resolve7(value);
+    return value instanceof P ? value : new P(function(resolve6) {
+      resolve6(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve7, reject) {
+  return new (P || (P = Promise))(function(resolve6, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -136540,7 +136255,7 @@ var __awaiter29 = function(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve7(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve6(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -136955,8 +136670,8 @@ async function git(args, cwd, secret) {
   return ran.stdout;
 }
 async function checkout(workspace, server, repo, sha, token) {
-  mkdirSync6(workspace, { recursive: true });
-  if (!existsSync12(join16(workspace, ".git"))) {
+  mkdirSync5(workspace, { recursive: true });
+  if (!existsSync12(join15(workspace, ".git"))) {
     await git(["init", "--quiet"], workspace);
     await git(["remote", "add", "origin", `${server}/${repo}`], workspace);
   } else {
@@ -136982,12 +136697,12 @@ async function installRql(version5) {
   const installed = await run("bash", ["-s"], { input: await response.text(), env });
   process.stdout.write(installed.stdout + installed.stderr);
   if (installed.code !== 0) throw new Error("The rql installer failed. Its output is above.");
-  const bin = join16(homedir5(), ".local", "bin");
+  const bin = join15(homedir5(), ".local", "bin");
   addPath(bin);
-  return join16(bin, "rql");
+  return join15(bin, "rql");
 }
 function launch(command, args, cwd, log2, env) {
-  writeFileSync12(log2, "");
+  writeFileSync11(log2, "");
   const out = openSync6(log2, "a");
   const child2 = spawn3(command, args, { cwd, env, detached: true, stdio: ["ignore", out, out] });
   closeSync6(out);
@@ -137011,10 +136726,10 @@ async function waitForHost(probe, exited2, timeoutMs, intervalMs, now = Date.now
   }
 }
 async function launchObserved(rql, observerRql, workspace, temp, env) {
-  const observer = join16(temp, "observer");
-  mkdirSync6(observer, { recursive: true });
+  const observer = join15(temp, "observer");
+  mkdirSync5(observer, { recursive: true });
   await run(observerRql, ["init", "--path", observer]);
-  const observerLog = join16(temp, "rql-observer.log");
+  const observerLog = join15(temp, "rql-observer.log");
   const host = launch(observerRql, ["serve", "--path", observer], observer, observerLog, env);
   const started2 = Date.now();
   const outcome = await waitForHost(
@@ -137024,7 +136739,7 @@ async function launchObserved(rql, observerRql, workspace, temp, env) {
     2e3
   );
   if (outcome !== "ready") {
-    info(readFileSync13(observerLog, "utf8"));
+    info(readFileSync12(observerLog, "utf8"));
     throw new HostDidNotStart(
       outcome === "exited" ? "The observer host exited before it answered. Its log is above." : `The observer host did not answer within ${OBSERVER_START_MS / 6e4} minutes. Its log is above.`
     );
@@ -137034,24 +136749,24 @@ async function launchObserved(rql, observerRql, workspace, temp, env) {
   saveState("observer-rql", observerRql);
   exportVariable("REVIEW_OBSERVER", observer);
   exportVariable("REVIEW_OBSERVER_RQL", observerRql);
-  const log2 = join16(temp, "rql-host.log");
+  const log2 = join15(temp, "rql-host.log");
   const watched = launch(observerRql, ["watch", "--cwd", workspace, "--", rql, "serve", "--path", workspace], observer, log2, env);
   let pid = 0;
   for (let attempt = 0; attempt < 30 && !pid; attempt++) {
-    pid = watchedPid(readFileSync13(log2, "utf8"));
+    pid = watchedPid(readFileSync12(log2, "utf8"));
     if (!pid) {
       if (watched.exited()) break;
       await sleep(1e3);
     }
   }
   if (!pid) {
-    info(readFileSync13(log2, "utf8"));
+    info(readFileSync12(log2, "utf8"));
     throw new HostDidNotStart("rql watch exited before it reported the host it started. Its log is above.");
   }
   return { pid, watchPid: watched.child.pid ?? 0, exited: watched.exited, log: log2 };
 }
 function launchPlain(rql, workspace, temp, env) {
-  const log2 = join16(temp, "rql-host.log");
+  const log2 = join15(temp, "rql-host.log");
   const host = launch(rql, ["serve", "--path", workspace], workspace, log2, env);
   return { pid: host.child.pid ?? 0, exited: host.exited, log: log2 };
 }
@@ -137067,7 +136782,7 @@ async function serve(launched, rql, workspace, timeoutMinutes) {
     status = await hostStatus(rql, workspace);
     if (servingPid(status) === String(pid)) break;
     if (launched.exited()) {
-      info(readFileSync13(launched.log, "utf8"));
+      info(readFileSync12(launched.log, "utf8"));
       const other = servingPid(status);
       if (other) throw new Error(`The host this step launched (pid ${pid}) exited, and pid ${other} answers for the checkout. Stop the other host on the runner, then run the review again.`);
       throw new HostDidNotStart("The host exited before it answered for the checkout. Its log is above.");
@@ -137105,7 +136820,7 @@ async function serve(launched, rql, workspace, timeoutMinutes) {
   }
 }
 async function verifyCheckout(workspace, head) {
-  if (!existsSync12(join16(workspace, ".git"))) {
+  if (!existsSync12(join15(workspace, ".git"))) {
     throw new Error(`There is no git checkout at ${workspace}. Check the pull request out there first, or leave checkout on.`);
   }
   const actual = (await run("git", ["rev-parse", "HEAD"], { cwd: workspace })).stdout.trim();
@@ -137120,17 +136835,17 @@ async function setup(environ = process.env) {
   const cacheIndex = getInput("cache-index") !== "false";
   const ownCheckout = getInput("checkout") !== "false";
   const root = environ.GITHUB_WORKSPACE ?? process.cwd();
-  const workspace = resolve6(root, getInput("path") || ".");
-  const temp = join16(environ.RUNNER_TEMP ?? "/tmp", "review");
+  const workspace = resolve5(root, getInput("path") || ".");
+  const temp = join15(environ.RUNNER_TEMP ?? "/tmp", "review");
   const { full: repo } = repository(environ);
-  mkdirSync6(temp, { recursive: true });
+  mkdirSync5(temp, { recursive: true });
   if (!prInput) throw new Error("No pull request to review. Pass the setup action a pr input, or run it on a pull_request or issue_comment event.");
   const pr = Number(prInput);
   const github = githubFromEnvironment(environ, token);
   const pull = await read(github, `repos/${repo}/pulls/${pr}`);
   const headRepo = pull.head.repo?.full_name ?? "(a deleted fork)";
   if (headRepo !== repo) throw new Error(`Pull request #${pr} comes from ${headRepo}; the reviewer only reviews branches of ${repo}.`);
-  writeFileSync12(join16(temp, "pr.json"), JSON.stringify(pull));
+  writeFileSync11(join15(temp, "pr.json"), JSON.stringify(pull));
   let fresh = getInput("fresh") === "true";
   const comment = environ.GITHUB_EVENT_NAME === "issue_comment" ? eventPayload(environ).comment?.body ?? "" : "";
   if (new RegExp(`^${command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+fresh`).test(comment)) fresh = true;
@@ -137156,7 +136871,7 @@ async function setup(environ = process.env) {
   }
   await git(["rev-parse", "--verify", "--quiet", `origin/${base}`], workspace);
   saveState("workspace", workspace);
-  const index = join16(workspace, INDEX);
+  const index = join15(workspace, INDEX);
   const key = `repoql-index-${environ.RUNNER_OS}-${environ.GITHUB_RUN_ID}-${environ.GITHUB_RUN_ATTEMPT || "1"}`;
   saveState("index-key", cacheIndex ? key : "");
   if (cacheIndex) {
@@ -137172,7 +136887,7 @@ async function setup(environ = process.env) {
   const given = getInput("rql");
   const observe = getInput("observe") === "true";
   const installed = !given || observe ? await group("Install rql", () => installRql(getInput("rql-version"))) : "";
-  const rql = given ? resolve6(root, given) : installed;
+  const rql = given ? resolve5(root, given) : installed;
   if (!existsSync12(rql)) throw new Error(`The rql input names ${rql}, which does not exist.`);
   const version5 = (await run(rql, ["--version"])).stdout.trim();
   if (!version5) throw new Error(`${rql} --version printed nothing; it is not an rql that can serve the review.`);
@@ -137190,7 +136905,7 @@ async function setup(environ = process.env) {
     } catch (error2) {
       if (!(error2 instanceof HostDidNotStart)) throw error2;
       const failed = error2.message.replace(/\s*Its log is above\.$/, "");
-      const logs = ["rql-host.log", "rql-observer.log"].map((name) => join16(temp, name)).filter((path16) => existsSync12(path16));
+      const logs = ["rql-host.log", "rql-observer.log"].map((name) => join15(temp, name)).filter((path16) => existsSync12(path16));
       warning(`rql did not start, so the review runs without it and the reviewer is asked why: ${failed}`);
       exportVariable("REVIEW_HOST_FAILED", failed);
       exportVariable("REVIEW_HOST_LOGS", logs.join("\n"));
@@ -137232,7 +136947,7 @@ async function setupPost() {
   }
   const observer = getState("observer");
   if (observer) await run(getState("observer-rql") || "rql", ["host", "stop"], { cwd: observer });
-  const index = workspace ? join16(workspace, INDEX) : "";
+  const index = workspace ? join15(workspace, INDEX) : "";
   if (whole && key && index && existsSync12(index)) {
     try {
       await saveCache2([index], key);
@@ -137241,7 +136956,7 @@ async function setupPost() {
       warning(`The RepoQL index could not be cached: ${String(error2)}`);
     }
   }
-  if (getState("checked-out") === "true" && workspace && existsSync12(join16(workspace, ".git"))) {
+  if (getState("checked-out") === "true" && workspace && existsSync12(join15(workspace, ".git"))) {
     const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
     await run("git", ["config", "--local", "--unset-all", `http.${server}/.extraheader`], { cwd: workspace });
   }
@@ -137251,7 +136966,6 @@ async function setupPost() {
 var ACTIONS = {
   setup: () => setup(),
   "setup-post": () => setupPost(),
-  reports: () => reportsAction(),
   review: () => review(),
   publish: () => publish2(),
   reply: () => reply(),
@@ -137268,7 +136982,7 @@ async function runAction(name) {
 }
 async function runActionToExit(name) {
   await runAction(name);
-  await Promise.all([process.stdout, process.stderr].map((stream5) => new Promise((resolve7) => stream5.write("", resolve7))));
+  await Promise.all([process.stdout, process.stderr].map((stream5) => new Promise((resolve6) => stream5.write("", resolve6))));
   process.exit(process.exitCode ?? 0);
 }
 var USAGE2 = `usage: review-agent <command> [arguments]

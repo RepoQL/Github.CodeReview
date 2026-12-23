@@ -133,7 +133,6 @@ export interface Sight {
   run_url: string;
   command?: string;
   impaired?: string[];
-  reports?: string[];
 }
 
 export interface InlineComment {
@@ -619,8 +618,6 @@ function sightLine(context: Context, sight: Sight, stated: string | null, effect
     `<sub>Reviewed \`${context.head_sha.slice(0, 9)}\` · session ${words} · rql ${sight.rql} · ` +
     `${sight.model} · [run](${sight.run_url}) · comment \`${command} fresh\` ` +
     "for a second opinion";
-  const reports = (sight.reports ?? []).filter(present);
-  if (reports.length) text += ` · reports: ${reports.join("; ")}`;
   if (stated !== null && stated !== effective) {
     text += ` · verdict stated as ${stated}, published as ${effective}`;
   }

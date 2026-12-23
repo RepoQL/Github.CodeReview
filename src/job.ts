@@ -24,8 +24,6 @@ export function prompts(templates: string, out: string, given: Record<string, st
   const values = { ...given };
   const instructions = (values.instructions ?? "").trim();
   values.instructions = instructions ? `\n${instructions}\n` : "";
-  const reports = (values.reports ?? "").trim();
-  values.reports = reports ? `\n${reports}\n` : "";
   const host = (values.host ?? "").trim();
   values.host = host ? `${host}\n\n` : "";
   values.environment = fill(readFileSync(join(templates, "environment.md"), "utf8"), values).trimEnd();
@@ -118,7 +116,6 @@ export interface Sight {
   run_url: string;
   command: string;
   impaired: string[];
-  reports: string[];
 }
 
 export function sight(
@@ -128,10 +125,9 @@ export function sight(
   runUrl: string,
   command: string,
   impaired: string[],
-  reports: string[] = [],
 ): Sight {
   const session = readSessionSight(sessionSight)?.session ?? "new";
-  return { session, rql, model, run_url: runUrl, command, impaired: impaired.filter((text) => text), reports };
+  return { session, rql, model, run_url: runUrl, command, impaired: impaired.filter((text) => text) };
 }
 
 /** Whether a thread's first comment is a decision the reviewer opened, read only from its trailing markers. */

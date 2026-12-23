@@ -36,4 +36,4 @@ gh is authenticated for this repository, read-only. Use it to read CI results
 and related pull requests when they bear on the change. Do not post to the
 pull request: your final message is the review record, and the workflow
 publishes it.
-{{reports}}{{instructions}}
+{{instructions}}
