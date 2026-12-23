@@ -93,6 +93,12 @@ export function eventPayload(environ: NodeJS.ProcessEnv = process.env): Record<s
   }
 }
 
+/** The pull request the event that started the run is about, or empty when it is about none. */
+export function eventPull(environ: NodeJS.ProcessEnv = process.env): string {
+  const event = eventPayload(environ);
+  return String(event.pull_request?.number ?? event.issue?.number ?? event.inputs?.pr ?? "");
+}
+
 export function runUrl(environ: NodeJS.ProcessEnv = process.env): string {
   return `${environ.GITHUB_SERVER_URL}/${environ.GITHUB_REPOSITORY}/actions/runs/${environ.GITHUB_RUN_ID}/attempts/${environ.GITHUB_RUN_ATTEMPT || "1"}`;
 }
