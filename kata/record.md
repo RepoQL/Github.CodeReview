@@ -5,7 +5,7 @@ tags: ["skill", "code-review", "review-record", "verdict", "finding", "decision"
 
 # The Review Record
 
-A review is one JSON object. A publisher turns it into the review a reader sees, so the same record reads the same way every time. You supply the substance. The publisher supplies the frame.
+A review is one JSON object, and it matches [`record.schema.json`](record.schema.json). Your final message is that object itself. A file, a link to one, or a summary does not reach anyone. A publisher turns it into the review a reader sees, so the same record reads the same way every time. You supply the substance. The publisher supplies the frame.
 
 ## What the publisher adds
 
@@ -14,7 +14,7 @@ Do not write any of these yourself. They would appear twice.
 | The publisher adds | From |
 |--------------------|------|
 | The approval line, and the alert that opens every other verdict | `verdict`, `headline` |
-| The alert on each finding: a warning when it blocks, a note when it does not. The alert holds your `point` and nothing else, except "Do you really need this?" before a complexity finding | `blocks`, `asked`, `point` |
+| The alert on each finding: a warning when it blocks, a note when it does not. The alert holds your `point` and nothing else | `blocks`, `point` |
 | The fold around proof, labelled by how it was established | `proof`, `how` |
 | The suggestion block the author can accept | `suggestion` |
 | "Rests on", with a link to each concept | `rests_on` |
@@ -24,8 +24,6 @@ Do not write any of these yourself. They would appear twice.
 | The words that open a reply: "Fixed.", "Withdrawn.", "Declined.", "Open again.", "Decided: …" | `state`, `answer` |
 | The head reviewed, the session, and which `rql` served the review | the workflow |
 | A comment of their own for the lessons, apart from the review, asking the author to capture each | `lessons` |
-
-A complexity finding whose `point` already begins with bold text is published as written, with no question added. Use that when your own words ask it better: "**Do you really need a fourth?** This change adds the fourth retry helper in this folder."
 
 ## The verdict
 
@@ -38,21 +36,21 @@ A complexity finding whose `point` already begins with bold text is published as
 
 `undetermined` is an honest verdict, and "nothing should hold this" is a different claim. Never approve what you could not establish.
 
+## What you told your colleague
+
+`answer` is what you told them when they asked whether you should have this change, in your own words and as you would say it now. It opens the review.
+
 ## What it rests on
 
-`basis` has five rows, one for each question: `works`, `delivers`, `root`, `spirit`, `simple`.
+`basis` holds what you came to believe about this change that the verdict depends on. There is no set list, because different changes turn on different things. A maintainer who knows only these lines should be able to tell what you thought about, and where they would disagree.
 
-- `result` is `pass`, `fail`, or `unknown`. `how` is `demonstrated`, `reasoned`, or `unchecked`.
-- `detail` is one line: what you ran or read, and what it showed. Counts beat adjectives: "36 of 36 pass in the two classes this change edits".
-- Every row is established against the code as it is now. A result remembered from an earlier review is `unchecked` until you run it again.
-- A `works` pass is `demonstrated` only when the changed behavior was exercised in the running program, wherever that was reasonably possible. With passing tests alone the pass is `reasoned`, and `not_checked` names the live run that was not made.
-- A question fails only when an open finding that blocks fails it. A note does not fail a question, and an approval has no failed row.
-- A finding fails the one question it most belongs to. One defect that also goes against a concept fails `works`, and names the concept in `rests_on`.
-- A change that treats a symptom fails `root`. The path that still reaches the fault is its proof. That path was broken before the change, so the finding does not fail `works`.
+- `belief` is one sentence that could turn out to be wrong.
+- `how` is `demonstrated`, `reasoned`, or `unchecked`, of the code as it is now.
+- `detail` is what you ran, read or weighed, and what it showed.
 
-`not_checked` lists what bears on the change and was not checked, one short line each: a platform, a benchmark, a live call. Leave out what the repository's own checks run on every change. A line such as "the full suite was not run locally; CI passed" does not belong.
+`not_checked` lists what bears on the change and was not checked, where the reader could not have guessed the gap.
 
-`spidey_sense` lists what does not sit right with you and what you could not answer, one short line each. It needs no proof and changes no verdict. It is what remains after you tried to turn the unease into a finding, a note, or a decision. Give an empty array when you have nothing, which is the usual case.
+`spidey_sense` holds what still does not sit right after you have looked into it. It needs no proof and changes no verdict. It is usually empty.
 
 ## Findings
 
@@ -61,7 +59,6 @@ A complexity finding whose `point` already begins with bold text is published as
 | `id` | A short kebab-case name for the defect, such as `login-loses-provider-code`. An earlier finding keeps the id its thread carries |
 | `state` | `open`, `fixed`, `withdrawn`, or `declined` |
 | `blocks` | `true` when the author must act before merge. `false` for a note |
-| `asked` | The one question it fails |
 | `how` | How you established it |
 | `path`, `start_line`, `line` | Where the finding is anchored. See below |
 | `point` | The finding in one sentence. A reader may stop here |
@@ -71,7 +68,7 @@ A complexity finding whose `point` already begins with bold text is published as
 | `rests_on` | The URIs of the concepts or documents the finding rests on. Only those it rests on |
 | `reply` | What you say in the finding's thread this time. See "Reviewing again" |
 
-**Anchoring.** A finding is published as a thread on the lines it names, and a thread can only sit on a line the diff shows: a changed line, or the context around one. Anchor each finding to the changed line that causes it. When the defect shows in code the change did not touch, anchor to the changed line that leads there and link the other place in `body`. Set `path` and `line` to `null` only when no changed line fits; the finding is then published in the review's body. `start_line` is `null` for a single line.
+**Anchoring.** A finding is published as a thread on the lines it names, and a thread can only sit on a line the diff shows: a changed line, or the context around one. Anchor each finding to the changed line that causes it. When the defect shows in code the change did not touch, anchor to the changed line that leads there and link the other place in `body`. A finding can also be about the change as a whole, or about something that is not in it. Set `path` and `line` to `null` for those, and the finding is published in the review's body, where a maintainer reads it first. `start_line` is `null` for a single line.
 
 **Suggestions.** The author accepts a suggestion with one click, and it replaces exactly the anchored lines. Give one only when accepting it finishes the fix. Write the lines as they will read in the file, each with its indentation, the first line included. A fix that reaches other lines or other files is described in `body`.
 
@@ -120,16 +117,15 @@ Each review's lessons are published as one comment on the pull request, so the a
 
 ## An example
 
+This one turned on a single fault. Another review might hold no line of code at all.
+
 ```json
 {
   "verdict": "request_changes",
   "headline": "A refused read names a budget that is refused again.",
   "basis": [
-    { "asked": "works", "result": "fail", "how": "demonstrated", "detail": "a read at the advertised 113 tokens is refused and names 174; 3 of 3 scratch tests fail" },
-    { "asked": "delivers", "result": "pass", "how": "demonstrated", "detail": "both done criteria of the plan, each exercised" },
-    { "asked": "root", "result": "pass", "how": "reasoned", "detail": "the floor is corrected where it is computed, and its two other callers read the same value" },
-    { "asked": "spirit", "result": "pass", "how": "reasoned", "detail": "BudgetContract bears on this change and is kept" },
-    { "asked": "simple", "result": "pass", "how": "reasoned", "detail": "nothing added beyond the plan" }
+    { "belief": "An agent that is refused cannot recover by doing what the refusal says.", "how": "demonstrated", "detail": "a read at the advertised 113 tokens is refused and names 174" },
+    { "belief": "Naming a budget is worth its cost, because the caller has no other way to learn one.", "how": "reasoned", "detail": "the two callers retry with whatever number the refusal gives them, and neither can price a document itself" }
   ],
   "not_checked": ["the multi-hour indexing benchmark"],
   "spidey_sense": [],
@@ -138,7 +134,6 @@ Each review's lessons are published as one comment on the pull request, so the a
       "id": "floor-names-refused-budget",
       "state": "open",
       "blocks": true,
-      "asked": "works",
       "how": "demonstrated",
       "path": "src/Floor.cs",
       "start_line": null,

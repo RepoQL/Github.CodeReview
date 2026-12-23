@@ -14,6 +14,7 @@ import type { Readable } from "node:stream";
 import { parseArgs } from "node:util";
 
 import type { Io } from "../io.js";
+import { validRecord } from "../render.js";
 
 export interface RunArgs {
   repo: string;
@@ -190,6 +191,62 @@ function namesSession(name: string, id: string): boolean {
   const at = name.indexOf(id);
   if (at < 0) return false;
   return !/[A-Za-z0-9]/.test(name[at - 1] ?? "") && !/[A-Za-z0-9_-]/.test(name[at + id.length] ?? "");
+}
+
+/** The record in a final text: the JSON object itself, or one inside a code fence. */
+export function recordFrom(text: string): Record<string, unknown> | null {
+  const trimmed = text.trim();
+  const fenced = /```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(trimmed)?.[1];
+  for (const candidate of [trimmed, fenced]) {
+    if (candidate === undefined) continue;
+    try {
+      const value: unknown = JSON.parse(candidate);
+      if (isObject(value)) return value;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/** One agent turn: its exit code, whether it completed, and the repoql calls it made. */
+export type Turn = [code: number, completed: boolean, calls: number];
+
+/** What the agent is told when its final message is not a record. */
+export const RECORD_AGAIN =
+  "Your final message has to be the review record that record.md describes: one JSON object that matches its schema, and " +
+  "nothing else. The last one was not. Send the whole record again, saying what you have already said.";
+
+function said(path: string): string {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Make sure a finished turn left a record. An agent is not shown the record's shape until it needs it: one that begins
+ * by seeing a verdict and a list of findings sets out to fill them in, and does not stop to ask whether the change
+ * should exist. So nothing holds its final message to the shape, and when it does not fit, `again` asks the same
+ * session for it once more, held to the schema where the agent can be. What cannot be mended is left as it was said.
+ */
+export async function withRecord(path: string, turn: Turn, again: () => Promise<Turn>): Promise<Turn> {
+  const [code, completed, calls] = turn;
+  if (code !== 0) return turn;
+  const first = said(path);
+  if (keepRecord(path, first)) return turn;
+  const [retried, , more] = await again();
+  if (retried !== 0 || !keepRecord(path, said(path))) writeFileSync(path, first, "utf8");
+  return [code, completed, calls + more];
+}
+
+/** Write the record a text holds, bare, and say whether it held one. */
+function keepRecord(path: string, text: string): boolean {
+  const record = recordFrom(text);
+  if (!validRecord(record)) return false;
+  writeJson(path, record);
+  return true;
 }
 
 export function unlinkMissingOk(path: string): void {

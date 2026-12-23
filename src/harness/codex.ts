@@ -17,6 +17,8 @@ import {
   type RunArgs,
   type Runtime,
   type SessionRecord,
+  type Turn,
+  RECORD_AGAIN,
   errorText,
   exited,
   feedPrompt,
@@ -34,6 +36,7 @@ import {
   started,
   unlinkMissingOk,
   waitExit,
+  withRecord,
   writeJson,
 } from "./adapter.js";
 import { CODEX } from "../credentials.js";
@@ -219,11 +222,12 @@ async function execReview(
   previous: SessionRecord | null,
   resume: boolean,
   rt: Runtime,
-): Promise<[number, boolean, number]> {
+  held = false,
+): Promise<Turn> {
   const command = ["exec"];
   if (resume) command.push("resume", previous!.session_id);
   command.push(...args.agentArgs);
-  command.push("--json", "--output-schema", args.schema, "-o", args.record, "-");
+  command.push("--json", ...(held ? ["--output-schema", args.schema] : []), "-o", args.record, "-");
   // A failed child must not leave a preceding run's final message at this path.
   unlinkMissingOk(args.record);
   const child = rt.spawn("codex", command, { cwd: rt.cwd(), stdio: ["pipe", "pipe", "inherit"] });
@@ -267,6 +271,12 @@ async function execReview(
   }
 }
 
+/** Review, and ask the same session for the record when its final message was not one. */
+async function reviewTurn(args: RunArgs, prompt: string, path: string, previous: SessionRecord | null, resume: boolean, rt: Runtime): Promise<Turn> {
+  const turn = await execReview(args, prompt, path, previous, resume, rt);
+  return withRecord(args.record, turn, () => execReview(args, RECORD_AGAIN, path, readSession(path), true, rt, true));
+}
+
 export async function run(args: RunArgs, rt: Runtime): Promise<number> {
   const path = sessionPath(args.repo, args.pr, rt.environ);
   const existed = existsSync(path);
@@ -295,14 +305,14 @@ export async function run(args: RunArgs, rt: Runtime): Promise<number> {
       } else {
         const prompt = readFileSync(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code: number, completed: boolean;
-        [code, completed, calls] = await execReview(args, prompt, path, previous, true, rt);
+        [code, completed, calls] = await reviewTurn(args, prompt, path, previous, true, rt);
         if (code === 0 || completed) return code;
         session = "lost";
       }
     }
     const prompt = readFileSync(args.first, "utf8");
     let code: number;
-    [code, , calls] = await execReview(args, prompt, path, previous, false, rt);
+    [code, , calls] = await reviewTurn(args, prompt, path, previous, false, rt);
     return code;
   } catch (error) {
     if (!isOsError(error)) throw error;

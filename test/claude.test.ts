@@ -188,7 +188,7 @@ describe("claude session", () => {
   let path: string;
   let first: string, again: string, record: string, events: string, sight: string;
   let messages: string[];
-  const schema = join(ROOT, "record.schema.json");
+  const schema = join(ROOT, "kata", "record.schema.json");
 
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), "claude-session-"));
@@ -242,10 +242,9 @@ describe("claude session", () => {
     expect(read(record)).toEqual(fixture("record.json"));
     const command = runner.processes[0]!.command;
     expect(command.slice(0, 3)).toEqual(["claude", "-p", "--session-id"]);
-    const schemaText = readFileSync(schema, "utf8");
     // Python's json.dumps spelling, byte for byte.
     const mcp = '{"mcpServers": {"repoql": {"command": "/opt/rql", "args": ["mcp"]}}}';
-    expect(command.slice(4)).toEqual(["--output-format", "stream-json", "--verbose", "--json-schema", schemaText,
+    expect(command.slice(4)).toEqual(["--output-format", "stream-json", "--verbose",
       "--permission-mode", "bypassPermissions", "--model", "opus", "--strict-mcp-config", "--mcp-config", mcp,
       "--max-turns", "9"]);
     expect(runner.processes[0]!.text).toBe("First review.\n");
@@ -318,8 +317,13 @@ describe("claude session", () => {
 
   it("an unstructured answer is kept as text and a stale record removed", async () => {
     writeFileSync(record, "stale");
-    const runner = new FakeClaude([{ events: [init("new-id"), result(undefined, "I could not finish.")] }]);
+    const says = { events: [init("new-id"), result(undefined, "I could not finish.")] };
+    const runner = new FakeClaude([says, says]);
     expect(await runSession(runner)).toBe(0);
+    // Asked once more, in the same session and held to the schema.
+    const again = runner.processes[1]!.command;
+    expect(again.slice(1, 4)).toEqual(["-p", "--resume", "new-id"]);
+    expect(again[again.indexOf("--json-schema") + 1]).toBe(readFileSync(schema, "utf8"));
     expect(readFileSync(record, "utf8")).toBe("I could not finish.");
     writeFileSync(record, "stale");
     unlinkSync(path);

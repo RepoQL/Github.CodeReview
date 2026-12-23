@@ -86,15 +86,14 @@ Make `ParseHeader` refuse an empty header, or say why it cannot.
 ````markdown
 <details><summary>LGTM :shipit:</summary>
 
-| | Asked | Basis | Detail |
-|---|---|---|---|
-| ✅ | Works | demonstrated | the read tests, a sweep of budgets over 144 file shapes, live reads at each advertised budget |
-| ✅ | Delivers the plan | demonstrated | all three done criteria, each exercised |
-| ✅ | Fixes the cause, not the symptom | reasoned | the budget is corrected where it is computed, and every caller reads that value |
-| ✅ | In the spirit of the repository | reasoned | ActionableErrors and BudgetContract bear on this change |
-| ✅ | No more than it needs | reasoned | nothing added beyond the plan |
-| ⚪ | Not checked | | the multi-hour indexing benchmark |
-| 🕷️ | Spidey sense | | the floor and the ceiling are priced by different code, and I could not tell whether they can cross |
+Yes. A refused read left the caller guessing, and naming a budget that works is the least that ends the guessing.
+
+| | Basis | Detail |
+|---|---|---|
+| Every advertised budget is one that works | demonstrated | the read tests, a sweep of budgets over 144 file shapes, live reads at each advertised budget |
+| The budget is corrected where it is computed | reasoned | every caller reads that value |
+| ⚪ Not checked | | the multi-hour indexing benchmark |
+| 🕷️ Spidey sense | | the floor and the ceiling are priced by different code, and I could not tell whether they can cross |
 
 </details>
 ````

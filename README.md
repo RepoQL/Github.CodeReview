@@ -63,7 +63,7 @@ Most teams only change the first row.
 | The agent, the model, the runner, the triggers | The workflow: `agent`, `model` and `agent-args` on the `review` action. |
 | How the change is checked out, or which rql serves it | `setup`'s `checkout: false` with a checkout of your own, and its `rql` input. Steps between them run before the host starts. |
 | The words the reviewer is given | `prompts`: a directory with your own `first.md`, `again.md` and `environment.md`, starting from [the shipped ones](prompts/). |
-| How the reviewer thinks | `kata`: a directory with your own `SKILL.md` and `record.md`, starting from [the shipped kata](kata/). |
+| How the reviewer thinks | `kata`: a directory with your own `SKILL.md` and `record.md`, starting from [the shipped kata](kata/). `SKILL.md` asks whether you should have the change at all, and leads to the rest only once the reviewer has answered. Keep that order: a reviewer that already knows it is looking for faults looks for faults. |
 
 ### Inputs of the review action
 
@@ -115,7 +115,7 @@ agent-args: |
 
 opencode needs version 2; the adapter installs `@opencode/cli` when it finds none or an older one. It runs with `--standalone`, a private server for each command, and `--auto`, which approves each permission request once. Name its model as `provider/model`, such as `anthropic/claude-sonnet-5-5`, and give the job that provider's key. opencode differs from the other two in three ways:
 
-- **It cannot be held to a schema.** The prompt names the record's schema, and the record is the reviewer's final message. An answer that is not a JSON object is published as `undetermined`.
+- **It cannot be held to a schema.** When its final message is not a record, the adapter asks for one again in words, where the other two are held to the schema.
 - **It compacts a session itself** as the session grows, so the adapter does not ask it to.
 - **Its sessions live in its database, beside its sign-ins.** That database never leaves the runner. After each review the adapter keeps the session's own export, which is JSON text redaction can read whole. When opencode no longer holds the session, as on a fresh hosted runner, the next review imports it before continuing. A sign-in stored with `opencode auth login` on a self-hosted runner is used as it is.
 
@@ -147,7 +147,7 @@ It must:
 
 - Start the agent with the repoql MCP server, `<rql> mcp`, as a stdio server.
 - On the first review of a pull request, send `first.md` as the prompt. On a later one, continue the earlier session and send `again.md` with `{last_head}` replaced by the head it last reviewed. With `--fresh`, start a new session.
-- Ask the agent for a final answer that matches `--schema`, and write it to `--record`. When the answer does not match, write the text anyway; it is published as `undetermined`.
+- Write the agent's final message to `--record`. Do not give the agent `--schema` at the start: an agent that begins by seeing a verdict and a list of findings sets out to fill them in, and does not stop to ask whether the change should exist. When the message does not match, ask the same session once more, held to `--schema` if the agent can be. When that fails too, leave the first message there; it is published as `undetermined`.
 - Write every event the agent emits to `--events`. They are uploaded with the review for debugging.
 - Write `--sight` as `{"session": "new" | "continued" | "fresh" | "lost", "last_head": ..., "repoql_calls": N}`. `repoql_calls` counts the repoql tool calls that returned without error. A first review with none fails, because a reviewer that never used RepoQL is the failure the gate exists to catch.
 - Exit with the agent's exit code.

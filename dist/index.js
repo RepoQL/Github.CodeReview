@@ -108348,16 +108348,8 @@ function credentialValues(environ) {
 // src/render.ts
 import { readFileSync as readFileSync2, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-var ASKED = ["works", "delivers", "root", "spirit", "simple"];
 var HOW = ["demonstrated", "reasoned", "unchecked"];
 var VERDICTS = ["approve", "needs_decision", "request_changes", "undetermined"];
-var LABELS = {
-  works: "Works",
-  delivers: "Delivers its intent",
-  root: "Fixes the cause, not the symptom",
-  spirit: "In the spirit of the repository",
-  simple: "No more than it needs"
-};
 var PROOF_LABELS = { demonstrated: "Proof", reasoned: "Reasoned, not run", unchecked: "Not checked" };
 var WHITESPACE = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
 var LEADING_SPACE = new RegExp(`^[${WHITESPACE}]+`);
@@ -108397,14 +108389,14 @@ function validRecord(record) {
   return objectMatches(record, {
     verdict: oneOf(VERDICTS),
     headline: string,
-    basis: objects({ asked: oneOf(ASKED), result: oneOf(["pass", "fail", "unknown"]), how: oneOf(HOW), detail: string }),
+    answer: string,
+    basis: objects({ belief: string, how: oneOf(HOW), detail: string }),
     not_checked: strings,
     spidey_sense: strings,
     findings: objects({
       id: string,
       state: oneOf(["open", "fixed", "withdrawn", "declined"]),
       blocks: (value) => typeof value === "boolean",
-      asked: oneOf(ASKED),
       how: oneOf(HOW),
       path: optionalString,
       start_line: optionalInteger,
@@ -108524,17 +108516,13 @@ function withReply(sentence, reply2) {
   return sentence + (present(reply2) ? " " + reply2 : "");
 }
 function findingBody(item, context5, inline, acceptable) {
-  let point = item.point;
-  if (item.blocks && item.asked === "simple" && !point.startsWith("**")) {
-    point = withReply("**Do you really need this?**", point);
-  }
   let suggestion = "";
   if (present(item.suggestion)) {
     suggestion = acceptable ? fence(item.suggestion, "suggestion") : "Suggested change:\n" + fence(item.suggestion);
   }
   const location = !inline && pathOf(item) && item.line !== null ? permalink(item, context5) : "";
   return blocks2(
-    alert(item.blocks ? "WARNING" : "NOTE", point),
+    alert(item.blocks ? "WARNING" : "NOTE", item.point),
     location,
     item.body,
     restsOn(item.rests_on, context5),
@@ -108692,18 +108680,12 @@ function routeItems(record, context5) {
   return { comments, replies, sections, closures, trailer, table, rowCount: rows.length };
 }
 function basisTable(record) {
-  const rows = [];
-  for (const asked of ASKED) {
-    for (const row of record.basis) {
-      if (row.asked === asked) {
-        const icon = { pass: "\u2705", fail: "\u274C", unknown: "\u2754" }[row.result];
-        rows.push(`| ${icon} | ${LABELS[asked]} | ${row.how} | ${cell(row.detail)} |`);
-      }
-    }
-  }
-  rows.push(...record.not_checked.map((detail) => `| \u26AA | Not checked | | ${cell(detail)} |`));
-  rows.push(...record.spidey_sense.map((detail) => `| \u{1F577}\uFE0F | Spidey sense | | ${cell(detail)} |`));
-  return rows.length ? ["| | Asked | Basis | Detail |", "|---|---|---|---|", ...rows].join("\n") : "";
+  const rows = [
+    ...record.basis.map((row) => `| ${cell(row.belief)} | ${row.how} | ${cell(row.detail)} |`),
+    ...record.not_checked.map((detail) => `| \u26AA Not checked | | ${cell(detail)} |`),
+    ...record.spidey_sense.map((detail) => `| \u{1F577}\uFE0F Spidey sense | | ${cell(detail)} |`)
+  ];
+  return rows.length ? ["| | Basis | Detail |", "|---|---|---|", ...rows].join("\n") : "";
 }
 var SESSION_WORDS = {
   continued: "continued",
@@ -108768,7 +108750,7 @@ function render(record, context5, sight2, raw = "") {
     const { sections, closures, trailer, table, rowCount } = routed;
     const basis = basisTable(record);
     if (verdict === "approve") {
-      parts.push(details("LGTM :shipit:", blocks2(basis, table, ...closures, sightText)));
+      parts.push(details("LGTM :shipit:", blocks2(record.answer, basis, table, ...closures, sightText)));
       parts.push(...sections.map((section) => blocks2("---", section)));
     } else {
       const [kind, sentence] = {
@@ -108777,6 +108759,7 @@ function render(record, context5, sight2, raw = "") {
         undetermined: ["CAUTION", "**Could not establish whether this change is correct.**"]
       }[verdict];
       parts.push(alert(kind, withReply(sentence, record.headline)));
+      parts.push(record.answer);
       if (rowCount >= 2) parts.push(table);
       parts.push(...sections.map((section) => blocks2("---", section)));
       parts.push(blocks2(sections.length ? "---" : "", details("What this review stands on", blocks2(basis, ...closures, sightText))));
@@ -108875,6 +108858,10 @@ async function main(argv, io) {
 function fill(template, values) {
   for (const [name, value] of Object.entries(values)) template = template.split(`{{${name}}}`).join(value);
   return template;
+}
+function openingQuestion(kata) {
+  const body3 = readFileSync3(join4(kata, "SKILL.md"), "utf8").replaceAll("\r\n", "\n").replace(/^---\n[\s\S]*?\n---\n/, "");
+  return body3.trim().replace(/^# .*\n+/, "").replace(/\]\((?!\w+:|\/|#)([^)]+)\)/g, (_2, path16) => `](${join4(kata, path16)})`);
 }
 function prompts(templates, out, given) {
   const values = { ...given };
@@ -109714,6 +109701,43 @@ function namesSession(name, id) {
   if (at < 0) return false;
   return !/[A-Za-z0-9]/.test(name[at - 1] ?? "") && !/[A-Za-z0-9_-]/.test(name[at + id.length] ?? "");
 }
+function recordFrom(text2) {
+  const trimmed = text2.trim();
+  const fenced = /```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(trimmed)?.[1];
+  for (const candidate of [trimmed, fenced]) {
+    if (candidate === void 0) continue;
+    try {
+      const value = JSON.parse(candidate);
+      if (isObject2(value)) return value;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+var RECORD_AGAIN = "Your final message has to be the review record that record.md describes: one JSON object that matches its schema, and nothing else. The last one was not. Send the whole record again, saying what you have already said.";
+function said(path16) {
+  try {
+    return readFileSync6(path16, "utf8");
+  } catch {
+    return "";
+  }
+}
+async function withRecord(path16, turn, again) {
+  const [code, completed, calls] = turn;
+  if (code !== 0) return turn;
+  const first = said(path16);
+  if (keepRecord(path16, first)) return turn;
+  const [retried2, , more] = await again();
+  if (retried2 !== 0 || !keepRecord(path16, said(path16))) writeFileSync4(path16, first, "utf8");
+  return [code, completed, calls + more];
+}
+function keepRecord(path16, text2) {
+  const record = recordFrom(text2);
+  if (!validRecord(record)) return false;
+  writeJson(path16, record);
+  return true;
+}
 function unlinkMissingOk(path16) {
   try {
     unlinkSync(path16);
@@ -109937,7 +109961,7 @@ function parse5(args, options) {
 
 // src/harness/claude.ts
 var CREDENTIALS = [...CLAUDE, "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"];
-var COMPACT = "/compact Keep what the next review of this pull request needs: your understanding of the change, each check you ran and how to run it again, and every finding and decision you raised with its id and state. Drop the raw output of tools.";
+var COMPACT = "/compact Keep what the next review of this pull request needs: what you told your colleague about the change, your understanding of it, each check you ran and how to run it again, and every finding and decision you raised with its id and state. Drop the raw output of tools.";
 function claudeHome(environ) {
   return environ.CLAUDE_CONFIG_DIR || join6(homedir(), ".claude");
 }
@@ -110000,12 +110024,11 @@ async function compact(sessionId, rt) {
     return "skipped";
   }
 }
-async function execReview(args, prompt, path16, previous, resume, rt) {
+async function execReview(args, prompt, path16, previous, resume, rt, held = false) {
   const command = ["-p"];
   if (resume) command.push("--resume", previous.session_id);
   else command.push("--session-id", randomUUID4());
-  const schema = readFileSync7(args.schema, "utf8");
-  command.push("--output-format", "stream-json", "--verbose", "--json-schema", schema, ...args.agentArgs);
+  command.push("--output-format", "stream-json", "--verbose", ...held ? ["--json-schema", readFileSync7(args.schema, "utf8")] : [], ...args.agentArgs);
   unlinkMissingOk(args.record);
   const child2 = rt.spawn("claude", command, { cwd: rt.cwd(), stdio: ["pipe", "pipe", "inherit"] });
   await started(child2);
@@ -110073,6 +110096,10 @@ async function execReview(args, prompt, path16, previous, resume, rt) {
     for (const stream5 of [child2.stdin, child2.stdout]) stream5?.destroy();
   }
 }
+async function reviewTurn(args, prompt, path16, previous, resume, rt) {
+  const turn = await execReview(args, prompt, path16, previous, resume, rt);
+  return withRecord(args.record, turn, () => execReview(args, RECORD_AGAIN, path16, readSession(path16), true, rt, true));
+}
 async function run2(args, rt) {
   const path16 = sessionPath(args.repo, args.pr, rt.environ);
   const existed = existsSync6(path16);
@@ -110100,14 +110127,14 @@ async function run2(args, rt) {
       } else {
         const prompt2 = readFileSync7(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
-        [code2, completed, calls] = await execReview(args, prompt2, path16, previous, true, rt);
+        [code2, completed, calls] = await reviewTurn(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
     const prompt = readFileSync7(args.first, "utf8");
     let code;
-    [code, , calls] = await execReview(args, prompt, path16, previous, false, rt);
+    [code, , calls] = await reviewTurn(args, prompt, path16, previous, false, rt);
     return code;
   } catch (error2) {
     if (!isOsError(error2)) throw error2;
@@ -110332,11 +110359,11 @@ async function compact2(sessionId, rt, overrides = []) {
     }
   }
 }
-async function execReview2(args, prompt, path16, previous, resume, rt) {
+async function execReview2(args, prompt, path16, previous, resume, rt, held = false) {
   const command = ["exec"];
   if (resume) command.push("resume", previous.session_id);
   command.push(...args.agentArgs);
-  command.push("--json", "--output-schema", args.schema, "-o", args.record, "-");
+  command.push("--json", ...held ? ["--output-schema", args.schema] : [], "-o", args.record, "-");
   unlinkMissingOk(args.record);
   const child2 = rt.spawn("codex", command, { cwd: rt.cwd(), stdio: ["pipe", "pipe", "inherit"] });
   await started(child2);
@@ -110378,6 +110405,10 @@ async function execReview2(args, prompt, path16, previous, resume, rt) {
     await stop(child2, rt);
   }
 }
+async function reviewTurn2(args, prompt, path16, previous, resume, rt) {
+  const turn = await execReview2(args, prompt, path16, previous, resume, rt);
+  return withRecord(args.record, turn, () => execReview2(args, RECORD_AGAIN, path16, readSession(path16), true, rt, true));
+}
 async function run3(args, rt) {
   const path16 = sessionPath2(args.repo, args.pr, rt.environ);
   const existed = existsSync7(path16);
@@ -110405,14 +110436,14 @@ async function run3(args, rt) {
       } else {
         const prompt2 = readFileSync8(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
-        [code2, completed, calls] = await execReview2(args, prompt2, path16, previous, true, rt);
+        [code2, completed, calls] = await reviewTurn2(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
     const prompt = readFileSync8(args.first, "utf8");
     let code;
-    [code, , calls] = await execReview2(args, prompt, path16, previous, false, rt);
+    [code, , calls] = await reviewTurn2(args, prompt, path16, previous, false, rt);
     return code;
   } catch (error2) {
     if (!isOsError(error2)) throw error2;
@@ -110589,20 +110620,6 @@ function answerInstruction(schema) {
 When you have finished, your final message is the review record and nothing else: one JSON object that matches the JSON Schema in ${schema}. Write no other text and no code fence around it.
 `;
 }
-function recordFrom(text2) {
-  const trimmed = text2.trim();
-  const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(trimmed)?.[1];
-  for (const candidate of [trimmed, fenced]) {
-    if (candidate === void 0) continue;
-    try {
-      const value = JSON.parse(candidate);
-      if (isObject2(value)) return value;
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
 function eventOf2(line) {
   let event;
   try {
@@ -110654,7 +110671,7 @@ async function keepSession(sessionId, transcript, rt, env) {
     rt.emit(`::warning::The opencode session could not be exported: ${errorText(error2)}`);
   }
 }
-async function execReview3(args, prompt, path16, previous, resume, rt) {
+async function execReview3(args, prompt, path16, previous, resume, rt, held = false) {
   const command = ["run", "--standalone", "--format", "json", "--auto"];
   if (resume) command.push("--session", previous.session_id);
   command.push(...args.agentArgs);
@@ -110669,7 +110686,7 @@ async function execReview3(args, prompt, path16, previous, resume, rt) {
   let failed = false;
   let calls = 0;
   let text2 = "";
-  feedPrompt(child2, prompt + answerInstruction(args.schema));
+  feedPrompt(child2, held ? prompt + answerInstruction(args.schema) : prompt);
   try {
     const events2 = openSync3(args.events, "a");
     try {
@@ -110695,11 +110712,7 @@ async function execReview3(args, prompt, path16, previous, resume, rt) {
     }
     const code = await exited(child2);
     const completed = code === 0 && !failed && text2 !== "";
-    if (text2) {
-      const record = recordFrom(text2);
-      if (record) writeJson(args.record, record);
-      else writeFileSync7(args.record, text2, "utf8");
-    }
+    if (text2) writeFileSync7(args.record, text2, "utf8");
     if (completed && current !== null) {
       current.head = args.head;
       writeJson(path16, current);
@@ -110717,6 +110730,10 @@ async function execReview3(args, prompt, path16, previous, resume, rt) {
     }
     for (const stream5 of [child2.stdin, child2.stdout]) stream5?.destroy();
   }
+}
+async function reviewTurn3(args, prompt, path16, previous, resume, rt) {
+  const turn = await execReview3(args, prompt, path16, previous, resume, rt);
+  return withRecord(args.record, turn, () => execReview3(args, RECORD_AGAIN, path16, readSession(path16), true, rt, true));
 }
 async function run4(args, rt) {
   const path16 = sessionPath3(args.repo, args.pr, rt.environ);
@@ -110750,14 +110767,14 @@ async function run4(args, rt) {
         previous = { ...previous, session_id: held };
         const prompt2 = readFileSync9(args.again, "utf8").replaceAll("{last_head}", lastHead || "unknown");
         let code2, completed;
-        [code2, completed, calls] = await execReview3(args, prompt2, path16, previous, true, rt);
+        [code2, completed, calls] = await reviewTurn3(args, prompt2, path16, previous, true, rt);
         if (code2 === 0 || completed) return code2;
         session = "lost";
       }
     }
     const prompt = readFileSync9(args.first, "utf8");
     let code;
-    [code, , calls] = await execReview3(args, prompt, path16, previous, false, rt);
+    [code, , calls] = await reviewTurn3(args, prompt, path16, previous, false, rt);
     return code;
   } catch (error2) {
     if (!isOsError(error2)) throw error2;
@@ -110841,7 +110858,7 @@ function createOpencodeAdapter(deps = {}) {
 // src/actions/review.ts
 var PACK = (() => {
   let directory = import.meta.dirname;
-  while (!existsSync9(join9(directory, "record.schema.json")) && dirname6(directory) !== directory) directory = dirname6(directory);
+  while (!existsSync9(join9(directory, "kata", "SKILL.md")) && dirname6(directory) !== directory) directory = dirname6(directory);
   return directory;
 })();
 function adapterFor(agent, workspace) {
@@ -110971,7 +110988,9 @@ async function review(environ = process.env) {
       base_ref: environ.REVIEW_BASE_REF ?? "",
       head_sha: environ.REVIEW_HEAD_SHA ?? "",
       kata,
+      question: openingQuestion(kata),
       brief: join9(folder, "pull-request.md"),
+      answer: join9(folder, "answer.md"),
       scratch: join9(temp, "scratch"),
       instructions: getInput("instructions")
     });
@@ -110992,7 +111011,7 @@ async function review(environ = process.env) {
       head: environ.REVIEW_HEAD_SHA ?? "",
       first: join9(folder, "first.md"),
       again: join9(folder, "again.md"),
-      schema: join9(PACK, "record.schema.json"),
+      schema: join9(PACK, "kata", "record.schema.json"),
       record: join9(folder, "record.json"),
       events: join9(folder, "events.jsonl"),
       sight: join9(folder, "session.json"),

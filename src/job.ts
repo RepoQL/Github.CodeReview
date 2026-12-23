@@ -19,6 +19,16 @@ export function fill(template: string, values: Record<string, string>): string {
   return template;
 }
 
+/**
+ * What the kata asks first, as a prompt holds it: SKILL.md without its frontmatter and title, its links made whole.
+ * The frontmatter says what the skill is for, so an agent that opens the file learns that it is reviewing, and what
+ * comes after the question, before it has thought about the question.
+ */
+export function openingQuestion(kata: string): string {
+  const body = readFileSync(join(kata, "SKILL.md"), "utf8").replaceAll("\r\n", "\n").replace(/^---\n[\s\S]*?\n---\n/, "");
+  return body.trim().replace(/^# .*\n+/, "").replace(/\]\((?!\w+:|\/|#)([^)]+)\)/g, (_, path: string) => `](${join(kata, path)})`);
+}
+
 /** Write first.md and again.md; `{last_head}` is left for the adapter. */
 export function prompts(templates: string, out: string, given: Record<string, string>): void {
   const values = { ...given };

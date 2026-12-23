@@ -4,26 +4,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Io } from "./io.js";
 
-export const ASKED = ["works", "delivers", "root", "spirit", "simple"] as const;
 export const HOW = ["demonstrated", "reasoned", "unchecked"] as const;
 export const VERDICTS = ["approve", "needs_decision", "request_changes", "undetermined"] as const;
 
-export type Asked = (typeof ASKED)[number];
 export type How = (typeof HOW)[number];
 export type Verdict = (typeof VERDICTS)[number];
 
-const LABELS: Record<Asked, string> = {
-  works: "Works",
-  delivers: "Delivers its intent",
-  root: "Fixes the cause, not the symptom",
-  spirit: "In the spirit of the repository",
-  simple: "No more than it needs",
-};
 const PROOF_LABELS: Record<How, string> = { demonstrated: "Proof", reasoned: "Reasoned, not run", unchecked: "Not checked" };
 
 export interface Basis {
-  asked: Asked;
-  result: "pass" | "fail" | "unknown";
+  belief: string;
   how: How;
   detail: string;
 }
@@ -32,7 +22,6 @@ export interface Finding {
   id: string;
   state: "open" | "fixed" | "withdrawn" | "declined";
   blocks: boolean;
-  asked: Asked;
   how: How;
   path: string | null;
   start_line: number | null;
@@ -70,6 +59,7 @@ export interface Lesson {
 export interface ReviewRecord {
   verdict: Verdict;
   headline: string;
+  answer: string;
   basis: Basis[];
   not_checked: string[];
   spidey_sense: string[];
@@ -221,14 +211,14 @@ export function validRecord(record: unknown): record is ReviewRecord {
   return objectMatches(record, {
     verdict: oneOf(VERDICTS),
     headline: string,
-    basis: objects({ asked: oneOf(ASKED), result: oneOf(["pass", "fail", "unknown"]), how: oneOf(HOW), detail: string }),
+    answer: string,
+    basis: objects({ belief: string, how: oneOf(HOW), detail: string }),
     not_checked: strings,
     spidey_sense: strings,
     findings: objects({
       id: string,
       state: oneOf(["open", "fixed", "withdrawn", "declined"]),
       blocks: (value) => typeof value === "boolean",
-      asked: oneOf(ASKED),
       how: oneOf(HOW),
       path: optionalString,
       start_line: optionalInteger,
@@ -369,18 +359,13 @@ function withReply(sentence: string, reply: string | null): string {
 
 /** acceptable: the comment sits on exactly the lines the suggestion replaces. */
 function findingBody(item: Finding, context: Place, inline: boolean, acceptable: boolean): string {
-  // The alert says whether it blocks. Only the complexity gate has words of its own to add.
-  let point = item.point;
-  if (item.blocks && item.asked === "simple" && !point.startsWith("**")) {
-    point = withReply("**Do you really need this?**", point);
-  }
   let suggestion = "";
   if (present(item.suggestion)) {
     suggestion = acceptable ? fence(item.suggestion, "suggestion") : "Suggested change:\n" + fence(item.suggestion);
   }
   const location = !inline && pathOf(item) && item.line !== null ? permalink(item, context) : "";
   return blocks(
-    alert(item.blocks ? "WARNING" : "NOTE", point),
+    alert(item.blocks ? "WARNING" : "NOTE", item.point),
     location,
     item.body,
     restsOn(item.rests_on, context),
@@ -586,19 +571,14 @@ function routeItems(record: ReviewRecord, context: Context): Routed {
   return { comments, replies, sections, closures, trailer, table, rowCount: rows.length };
 }
 
+/** What the reviewer came to believe and how it knows, then what it did not check and what still does not sit right. */
 function basisTable(record: ReviewRecord): string {
-  const rows: string[] = [];
-  for (const asked of ASKED) {
-    for (const row of record.basis) {
-      if (row.asked === asked) {
-        const icon = { pass: "✅", fail: "❌", unknown: "❔" }[row.result];
-        rows.push(`| ${icon} | ${LABELS[asked]} | ${row.how} | ${cell(row.detail)} |`);
-      }
-    }
-  }
-  rows.push(...record.not_checked.map((detail) => `| ⚪ | Not checked | | ${cell(detail)} |`));
-  rows.push(...record.spidey_sense.map((detail) => `| 🕷️ | Spidey sense | | ${cell(detail)} |`));
-  return rows.length ? ["| | Asked | Basis | Detail |", "|---|---|---|---|", ...rows].join("\n") : "";
+  const rows = [
+    ...record.basis.map((row) => `| ${cell(row.belief)} | ${row.how} | ${cell(row.detail)} |`),
+    ...record.not_checked.map((detail) => `| ⚪ Not checked | | ${cell(detail)} |`),
+    ...record.spidey_sense.map((detail) => `| 🕷️ Spidey sense | | ${cell(detail)} |`),
+  ];
+  return rows.length ? ["| | Basis | Detail |", "|---|---|---|", ...rows].join("\n") : "";
 }
 
 const SESSION_WORDS: Record<string, string> = {
@@ -680,7 +660,7 @@ export function render(record: unknown, context: Context, sight: Sight, raw = ""
     const { sections, closures, trailer, table, rowCount } = routed;
     const basis = basisTable(record);
     if (verdict === "approve") {
-      parts.push(details("LGTM :shipit:", blocks(basis, table, ...closures, sightText)));
+      parts.push(details("LGTM :shipit:", blocks(record.answer, basis, table, ...closures, sightText)));
       parts.push(...sections.map((section) => blocks("---", section)));
     } else {
       const [kind, sentence] = {
@@ -689,6 +669,7 @@ export function render(record: unknown, context: Context, sight: Sight, raw = ""
         undetermined: ["CAUTION", "**Could not establish whether this change is correct.**"],
       }[verdict] as [string, string];
       parts.push(alert(kind, withReply(sentence, record.headline)));
+      parts.push(record.answer);
       if (rowCount >= 2) parts.push(table);
       parts.push(...sections.map((section) => blocks("---", section)));
       parts.push(blocks(sections.length ? "---" : "", details("What this review stands on", blocks(basis, ...closures, sightText))));

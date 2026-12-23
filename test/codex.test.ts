@@ -9,7 +9,7 @@ import { PassThrough } from "node:stream";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type Spawn, adapterMain, writeJson } from "../src/harness/adapter.js";
+import { RECORD_AGAIN, type Spawn, adapterMain, writeJson } from "../src/harness/adapter.js";
 import { compact, configOverrides, createCodexAdapter, sessionPath } from "../src/harness/codex.js";
 import type { Runtime } from "../src/harness/adapter.js";
 
@@ -34,6 +34,8 @@ type Event = string | Record<string, unknown>;
 
 interface Behavior {
   code?: number;
+  /** The final message, when it is not a record. */
+  says?: string;
   events?: Event[];
   afterStarted?: () => void;
   silent?: boolean;
@@ -144,7 +146,7 @@ class FakeProcess extends EventEmitter {
     const code = this.behavior.code ?? 0;
     if (code === 0 && this.command[1] === "exec") {
       const out = this.command[this.command.indexOf("-o") + 1] as string;
-      writeFileSync(out, JSON.stringify(fixture("record.json")) + "\n");
+      writeFileSync(out, this.behavior.says ?? JSON.stringify(fixture("record.json")) + "\n");
     }
     this.stdout.end();
     await consumed(this.stdout);
@@ -228,7 +230,7 @@ describe("codex session", () => {
   const oldEvents: Record<string, unknown>[] = fixture("codex-events.json").continued;
   const oldId = oldEvents[0]!.thread_id as string;
   const newId = newEvents[0]!.thread_id as string;
-  const schema = join(ROOT, "record.schema.json");
+  const schema = join(ROOT, "kata", "record.schema.json");
 
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), "codex-session-"));
@@ -284,9 +286,28 @@ describe("codex session", () => {
     expect(read(record).verdict).toBe("approve");
     expect(runner.processes[0]!.text).toBe("First review.\n");
     expect(runner.processes[0]!.command).toEqual(["codex", "exec", "-m", "gpt-6.1-sol", "-c", "key=value", "--json",
-      "--output-schema", schema, "-o", record, "-"]);
+      "-o", record, "-"]);
     expect((runner.options[0]!.stdio as string[])[2]).toBe("inherit");
     expect(readFileSync(events, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))).toEqual(newEvents);
+  });
+
+  it("a final message that is no record is asked for again in the same session, held to the schema", async () => {
+    const runner = new FakeCodex([{ events: newEvents, says: '{"verdict": "approve"}' }, { events: newEvents }]);
+    expect(await runSession(runner)).toBe(0);
+    expect(read(record).basis).toHaveLength(2);
+    expect(runner.processes).toHaveLength(2);
+    expect(runner.processes[1]!.command.slice(0, 4)).toEqual(["codex", "exec", "resume", newId]);
+    expect(runner.processes[1]!.command.slice(-5)).toEqual(["--output-schema", schema, "-o", record, "-"]);
+    expect(runner.processes[1]!.text).toBe(RECORD_AGAIN);
+    expect(read(sight).session).toBe("new");
+  });
+
+  it("what cannot be made a record is kept as it was first said, and the turn still stands", async () => {
+    for (const second of [{ events: newEvents, says: "Still no." }, { events: newEvents, code: 9 }]) {
+      rmSync(path, { force: true });
+      expect(await runSession(new FakeCodex([{ events: newEvents, says: "I would not merge this." }, second]))).toBe(0);
+      expect(readFileSync(record, "utf8")).toBe("I would not merge this.");
+    }
   });
 
   it("failed new turn still leaves session", async () => {
