@@ -81,6 +81,9 @@ const LESSON = {
   relevance: "file:///src/**", tags: "read, budget", from: "budget",
 };
 
+/** An outage: GitHub did not answer. */
+const down: Answer = { status: 502, ok: false, data: null, text: "Bad Gateway" };
+
 describe("PullRequestTests", () => {
   let context: Context;
   let sight: Sight;
@@ -175,17 +178,28 @@ describe("PullRequestTests", () => {
     );
   });
 
-  it("a thread longer than one page says it was cut short", async () => {
-    const data = fixture("github.json");
-    const node = { ...data.threads[0] };
-    node.comments = { ...node.comments, pageInfo: { hasNextPage: true } };
-    const { github } = fakeGh([{ data: data.pr }, { data: data.files }, graphPage([node]), { data: data.reviews }, { data: data.conversation }]);
-    const gathered = await pullRequest.gather(github, REPO, 712);
-    expect(gathered.threads[0]!.cut_short).toBe(true);
-    expect(pullRequest.brief(gathered)).toContain("only the first 3 are shown");
-    const whole = await pullRequest.gather(gatherGh().github, REPO, 712);
-    expect(whole.threads[0]!.cut_short).toBe(false);
-    expect(pullRequest.brief(whole)).not.toContain("only the first");
+  it("a thread longer than one page is gathered whole, under the same rule for who is heard", async () => {
+    const gatherLong = async (answers: Answer[]) => {
+      const data = fixture("github.json");
+      data.pr.base.repo.private = false;
+      const said = (login: string) => ({ databaseId: 1, author: { login }, authorAssociation: "MEMBER", body: `said by ${login}`, createdAt: "now" });
+      const page = (login: string, endCursor: string | null) => ({ nodes: [said(login)], pageInfo: { hasNextPage: endCursor !== null, endCursor } });
+      const second: Answer = { data: { data: { node: { comments: page("reader", "c2") } } } };
+      const third: Answer = { data: { data: { node: { comments: page("late-writer", null) } } } };
+      const { github } = fakeGh([{ data: data.pr }, { data: [] }, graphPage([{ ...data.threads[0], comments: page("writer", "c1") }]),
+        ...(answers.length ? answers : [second, third]), { data: [] }, { data: [] },
+        { data: { permission: "write" } }, { data: { permission: "read" } }, { data: { permission: "write" } }]);
+      return { github, gathered: await pullRequest.gather(github, REPO, 712) };
+    };
+    const { github, gathered } = await gatherLong([]);
+    expect(gathered.threads[0]!.comments!.map((comment) => comment.body)).toEqual(["said by writer", pullRequest.OUTSIDER, "said by late-writer"]);
+    expect([body(github, 3).variables.cursor, body(github, 4).variables.cursor]).toEqual(["c1", "c2"]);
+    expect(pullRequest.brief(gathered)).not.toContain("goes on after");
+
+    // A page GitHub does not give is disclosed, and the reviewer is not sent to fetch it past the rule.
+    const cut = pullRequest.brief((await gatherLong([down])).gathered);
+    expect(cut).toContain("goes on after these 1 comments, and the rest could not be gathered");
+    expect(cut).not.toContain("gh api");
   });
 
   it("empty brief sections are omitted, except the description", () => {
@@ -313,7 +327,6 @@ describe("PullRequestTests", () => {
     expect(JSON.stringify(await gatherWith(true))).toContain("says stranger");
   });
 
-  const down: Answer = { status: 502, ok: false, data: null, text: "Bad Gateway" };
   const reviewsPosted = (github: FakeGitHub) => github.calls.filter((call) => call.method === "POST" && call.path.endsWith("/reviews"));
 
   it("an outage is not a refusal: the approval is posted again as an approval", async () => {

@@ -109068,9 +109068,21 @@ query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
           id isResolved resolvedBy { login } path line originalLine
           comments(first: 100) {
             nodes { databaseId author { login } authorAssociation body createdAt }
-            pageInfo { hasNextPage }
+            pageInfo { hasNextPage endCursor }
           }
         }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+`;
+var COMMENTS_QUERY = `
+query($id: ID!, $cursor: String) {
+  node(id: $id) {
+    ... on PullRequestReviewThread {
+      comments(first: 100, after: $cursor) {
+        nodes { databaseId author { login } authorAssociation body createdAt }
         pageInfo { hasNextPage endCursor }
       }
     }
@@ -109130,8 +109142,7 @@ function threadContext(node, reviewerLogin) {
     kind,
     id: name,
     states,
-    // Only the first hundred comments of a thread are gathered. A longer one says so,
-    // so the reviewer reads the rest itself.
+    // Comments GitHub did not give when they were gathered.
     cut_short: Boolean(field(node.comments.pageInfo, "hasNextPage", null)),
     root_comment_id: comments.length ? node.comments.nodes[0].databaseId : null,
     comments
@@ -109158,6 +109169,20 @@ async function writersAmong(github, repo, logins) {
   return writers;
 }
 var OUTSIDER = "_(Not shown to the reviewer: written by someone without write access to this public repository.)_";
+async function wholeThread(github, node) {
+  const nodes = [...node.comments.nodes];
+  let pageInfo = node.comments.pageInfo;
+  while (pageInfo?.hasNextPage && pageInfo.endCursor) {
+    try {
+      const data = await read(github, "graphql", { query: COMMENTS_QUERY, variables: { id: node.id, cursor: pageInfo.endCursor } });
+      nodes.push(...data.data.node.comments.nodes);
+      pageInfo = data.data.node.comments.pageInfo;
+    } catch {
+      break;
+    }
+  }
+  return { ...node, comments: { nodes, ...pageInfo ? { pageInfo } : {} } };
+}
 async function gather2(github, repo, number, reviewerLogin = "github-actions[bot]") {
   const pr = await read(github, `repos/${repo}/pulls/${number}`);
   const files = await github.paginate(`repos/${repo}/pulls/${number}/files?per_page=100`);
@@ -109172,7 +109197,7 @@ async function gather2(github, repo, number, reviewerLogin = "github-actions[bot
       variables: { owner, name, number, cursor }
     });
     const page = data.data.repository.pullRequest.reviewThreads;
-    threads.push(...page.nodes.map((node) => threadContext(node, reviewerLogin)));
+    for (const node of page.nodes) threads.push(threadContext(await wholeThread(github, node), reviewerLogin));
     if (!page.pageInfo.hasNextPage) break;
     cursor = page.pageInfo.endCursor;
   }
@@ -109237,7 +109262,7 @@ function brief(context5) {
       if (thread.cut_short) {
         const count = (thread.comments ?? []).length;
         parts.push(
-          `_This thread has more than ${count} comments and only the first ${count} are shown. Read the rest with \`gh api graphql\` before you judge it._`
+          `_This thread goes on after these ${count} comments, and the rest could not be gathered. List it under what you did not check._`
         );
       }
     }
