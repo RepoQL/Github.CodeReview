@@ -7,7 +7,7 @@ tags: [north-star, code-review, review-agent, pull-request, attention, verdict, 
 
 > The reviewer spends machine effort freely, so that a person's attention goes only where a person is needed.
 
-An agent finishes a change it built against a plan and asks for it to be merged. The reviewer builds the change and runs it. It weighs it against the plan it was meant to deliver and against what the team has learned about this code. It comes back to the author with two things. The first is a defect, shown with the code, the proof, and a fix the author can accept as written. The second is a question. This is the fourth retry helper in the folder and each is a little different, so why not fold them into one now? The author accepts the fix and folds the helpers together, and the change gets smaller. The same reviewer, still holding what it learned the first time, confirms both. One thing is left that no agent can settle, because the plan says one thing, the change does another, and both are defensible. The maintainer gets that one question and the line it concerns, and answers it. The verdict that follows is a single quiet line with the whole proof one click beneath it. The maintainer signs off without needing to open it.
+An agent finishes a change it built against a plan and asks for it to be merged. The reviewer builds the change and runs it. It weighs it against the plan it was meant to deliver and against what the team has learned about this code. It comes back with two things. The first is for the author: a defect, shown with the code, the proof, and a fix the author can accept as written. The second is for the maintainer, because no agent can settle it. This is the fourth retry helper in the folder and each is a little different, so should they be folded into one now? The maintainer gets that one question and the lines it concerns, and says yes. The author accepts the fix and folds the helpers together, and the change gets smaller. The same reviewer, still holding what it learned the first time, confirms both. The verdict that follows is a single quiet line with the whole proof one click beneath it. The maintainer signs off without needing to open it.
 
 ---
 
@@ -53,14 +53,15 @@ Make `ParseHeader` refuse an empty header, or say why it cannot.
 
 ## The Last Gate Against Complexity
 
-- A team should be able to have a correct change held because it is more complicated than its purpose needs
-- An author should be able to learn which parts of the change its purpose does not need, with the simpler change shown
-- An author should be able to learn that the change adds one more of several nearly identical things, see the others, and be asked to fold them together now
+- A team should be able to have a correct change stopped for a person's answer because it is more complicated than its purpose needs
+- A maintainer should be able to settle whether to have a change, or only part of it, with the simpler change shown beside it
+- A maintainer should be able to learn that the change adds one more of several nearly identical things, and see the others
+- An author should be able to trust that no agent's taste holds the change: what is asked of it is a fault someone can see, or a person's decision
 - An author should be able to keep what the change needs by saying why, and have the reason remembered
 
 ````markdown
-> [!WARNING]
-> **Do you really need a fourth?** This change adds the fourth retry helper in this folder. Each differs from the others by a line or two. Fold them into one before this merges.
+> [!IMPORTANT]
+> **A decision for a person.** Do you really need a fourth? This change adds the fourth retry helper in this folder, and each differs from the others by a line or two.
 
 | Helper | What differs |
 |---|---|
@@ -68,6 +69,11 @@ Make `ParseHeader` refuse an empty header, or say why it cannot.
 | [`RetryOnConflict`](…) | no delay, three attempts |
 | [`RetryOnThrottle`](…) | takes the delay from the response |
 | `RetryWithBackoff` (this change) | doubles the delay each attempt |
+
+| Answer | Leads to |
+|---|---|
+| **Fold them now** | one helper that takes its delay as an argument, and three files fewer |
+| **Keep the fourth** | the change merges as it is, and the next retry has four to choose from |
 ````
 
 ---

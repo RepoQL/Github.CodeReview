@@ -22,7 +22,7 @@ inputs:
     description: Text added to the reviewer's instructions, such as how to build and test this repository.
     default: ''
   kata:
-    description: A directory holding SKILL.md and record.md, to review under a kata of your own.
+    description: A directory holding SKILL.md, does-it-work.md and record.md, to review under a kata of your own.
     default: ''
   prompts:
     description: A directory holding first.md, again.md and environment.md, to replace the shipped prompts.
