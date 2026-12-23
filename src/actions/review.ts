@@ -176,7 +176,7 @@ export async function review(environ: NodeJS.ProcessEnv = process.env): Promise<
 
   const kata = realpathSync(core.getInput("kata") ? resolve(workspace, core.getInput("kata")) : join(PACK, "kata"));
   const templates = core.getInput("prompts") ? resolve(workspace, core.getInput("prompts")) : join(PACK, "prompts");
-  for (const file of [join(kata, "SKILL.md"), join(kata, "record.md"), ...["first.md", "again.md", "environment.md"].map((f) => join(templates, f))]) {
+  for (const file of [...["SKILL.md", "does-it-work.md", "record.md"].map((f) => join(kata, f)), ...["first.md", "again.md", "environment.md"].map((f) => join(templates, f))]) {
     if (!existsSync(file)) throw new Error(`${file} is missing.`);
   }
 

@@ -108905,17 +108905,17 @@ function gate(sessionSight) {
 var DIAGNOSIS_LIMIT = 1500;
 function hostFailedPrompt(failed, logs, workspace, report) {
   return [
-    `rql did not start for this review. The setup step reported: ${failed}`,
+    `rql did not start. The setup step reported: ${failed}`,
     `The host's output is in ${logs.join(" and ")}.`,
     "",
-    "Before you review, find out why from those logs and the rql CLI, and repair it if you can. For example, remove an",
+    "Before anything else, find out why from those logs and the rql CLI, and repair it if you can. For example, remove an",
     "import whose directory is gone with `rql import remove <uri>`, then start the host for this checkout in the",
     `background with \`rql serve --path ${workspace}\` and wait until \`rql host status\` answers there. While no host`,
-    "serves this checkout, the rule against stopping or restarting it does not apply. If you cannot repair it, review",
-    "with plain file reads: this review is published without a RepoQL call, and says so.",
+    "serves this checkout, the rule against stopping or restarting it does not apply. If you cannot repair it, go on",
+    "with plain file reads: what you say is then published without a RepoQL call, and says so.",
     "",
-    `Then write to ${report} a few sentences: why rql did not start, what you did, and whether it served your review.`,
-    "The published review carries them."
+    `Then write to ${report} a few sentences: why rql did not start, what you did, and whether it served you.`,
+    "They are published with what you say."
   ].join("\n");
 }
 function hostFailedImpaired(failed, diagnosis) {
@@ -110964,7 +110964,7 @@ async function review(environ = process.env) {
   for (const secret of extra.split(/\r?\n/).map((line) => line.trim())) if (secret) setSecret(secret);
   const kata = realpathSync(getInput("kata") ? resolve3(workspace, getInput("kata")) : join9(PACK, "kata"));
   const templates = getInput("prompts") ? resolve3(workspace, getInput("prompts")) : join9(PACK, "prompts");
-  for (const file of [join9(kata, "SKILL.md"), join9(kata, "record.md"), ...["first.md", "again.md", "environment.md"].map((f) => join9(templates, f))]) {
+  for (const file of [...["SKILL.md", "does-it-work.md", "record.md"].map((f) => join9(kata, f)), ...["first.md", "again.md", "environment.md"].map((f) => join9(templates, f))]) {
     if (!existsSync9(file)) throw new Error(`${file} is missing.`);
   }
   const adapter = adapterFor(agent, workspace);

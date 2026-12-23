@@ -88,17 +88,17 @@ const DIAGNOSIS_LIMIT = 1500;
  */
 export function hostFailedPrompt(failed: string, logs: string[], workspace: string, report: string): string {
   return [
-    `rql did not start for this review. The setup step reported: ${failed}`,
+    `rql did not start. The setup step reported: ${failed}`,
     `The host's output is in ${logs.join(" and ")}.`,
     "",
-    "Before you review, find out why from those logs and the rql CLI, and repair it if you can. For example, remove an",
+    "Before anything else, find out why from those logs and the rql CLI, and repair it if you can. For example, remove an",
     "import whose directory is gone with `rql import remove <uri>`, then start the host for this checkout in the",
     `background with \`rql serve --path ${workspace}\` and wait until \`rql host status\` answers there. While no host`,
-    "serves this checkout, the rule against stopping or restarting it does not apply. If you cannot repair it, review",
-    "with plain file reads: this review is published without a RepoQL call, and says so.",
+    "serves this checkout, the rule against stopping or restarting it does not apply. If you cannot repair it, go on",
+    "with plain file reads: what you say is then published without a RepoQL call, and says so.",
     "",
-    `Then write to ${report} a few sentences: why rql did not start, what you did, and whether it served your review.`,
-    "The published review carries them.",
+    `Then write to ${report} a few sentences: why rql did not start, what you did, and whether it served you.`,
+    "They are published with what you say.",
   ].join("\n");
 }
 

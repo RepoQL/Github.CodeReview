@@ -67,7 +67,7 @@ describe("the review action's own steps", () => {
     job.prompts(join(PACK, "prompts"), out, { kata: "/k" });
     const first = readFileSync(join(out, "first.md"), "utf8");
     expect(first).not.toContain("The setup step reported");
-    expect(first).toContain("\n\nThe pull request's description, every review thread");
+    expect(first).toContain("\n\nThe pull request's description and everything said on it");
   });
 
   it("marks a review whose host did not start, with the reviewer's account or its absence", () => {

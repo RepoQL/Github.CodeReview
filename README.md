@@ -59,11 +59,11 @@ Most teams only change the first row.
 
 | To change | Edit |
 |-----------|------|
-| What the reviewer knows about your codebase | Your repository's own agent instructions (CLAUDE.md, AGENTS.md) and RepoQL concepts. The reviewer reads them. The `instructions` input adds text to the reviewer's prompt. |
+| What the reviewer knows about your codebase | Your repository's own agent instructions (CLAUDE.md, AGENTS.md) and RepoQL concepts. The reviewer reads them. The `instructions` input adds text to the reviewer's prompt: say how to build and test here, not what to look for, because the reviewer reads it before it has judged the change. |
 | The agent, the model, the runner, the triggers | The workflow: `agent`, `model` and `agent-args` on the `review` action. |
 | How the change is checked out, or which rql serves it | `setup`'s `checkout: false` with a checkout of your own, and its `rql` input. Steps between them run before the host starts. |
 | The words the reviewer is given | `prompts`: a directory with your own `first.md`, `again.md` and `environment.md`, starting from [the shipped ones](prompts/). |
-| How the reviewer thinks | `kata`: a directory with your own `SKILL.md` and `record.md`, starting from [the shipped kata](kata/). `SKILL.md` asks whether you should have the change at all, and leads to the rest only once the reviewer has answered. Keep that order: a reviewer that already knows it is looking for faults looks for faults. |
+| How the reviewer thinks | `kata`: a directory with your own `SKILL.md`, `does-it-work.md` and `record.md`, starting from [the shipped kata](kata/). `SKILL.md` asks whether you should have the change at all, and leads to the rest only once the reviewer has answered. Keep that order: a reviewer that already knows it is looking for faults looks for faults. |
 
 ### Inputs of the review action
 

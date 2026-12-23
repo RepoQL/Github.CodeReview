@@ -1,23 +1,43 @@
 /** The kata's order is what makes it work: the question first, and how to find faults only behind it. */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { expect, it } from "vitest";
 
-import { openingQuestion } from "../src/job.js";
+import { hostFailedPrompt, openingQuestion, prompts } from "../src/job.js";
 import { validRecord } from "../src/render.js";
 
 const ROOT = join(import.meta.dirname, "..");
 const text = (...path: string[]) => readFileSync(join(ROOT, ...path), "utf8");
 const links = (page: string) => [...page.matchAll(/\]\(([a-z-]+\.md)\)/g)].map((match) => match[1]!);
 
-it("a first look names no review, record or fault before the question is answered", () => {
+/** The whole first message, as the agent receives it. */
+function firstMessage(host = ""): string {
+  const out = mkdtempSync(join(tmpdir(), "kata-"));
+  try {
+    const kata = join(ROOT, "kata");
+    prompts(join(ROOT, "prompts"), out, {
+      host, pr: "7", repo: "o/r", title: "Name a budget that works", base_ref: "main", head_sha: "a".repeat(40),
+      kata, question: openingQuestion(kata), brief: "/t/pull-request.md", answer: "/t/answer.md", scratch: "/t/scratch", instructions: "",
+    });
+    return readFileSync(join(out, "first.md"), "utf8");
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+}
+
+it("the first message names no review, record or fault before the question is answered", () => {
   const question = openingQuestion(join(ROOT, "kata"));
   expect(question.startsWith("A colleague is about to merge a change.")).toBe(true);
   expect(question).toContain(`](${join(ROOT, "kata", "does-it-work.md")})`);
-  for (const page of [question, text("prompts", "first.md")]) expect(page.replaceAll(ROOT, "")).not.toMatch(/\breview|\brecord|\bfinding|\bfault|\bverdict/i);
-  expect(text("prompts", "first.md")).not.toContain("does-it-work");
+  const failed = hostFailedPrompt("The host exited.", ["/t/rql-host.log"], "/w/pr", "/t/host-diagnosis.md");
+  for (const message of [firstMessage(), firstMessage(failed)]) {
+    expect(message).toContain(question.trim());
+    expect(message).not.toContain("{{");
+    expect(message.replaceAll(ROOT, "")).not.toMatch(/review|\brecord|\bfinding|\bfault|\bverdict/i);
+  }
 });
 
 it("each page leads to the next and no further", () => {
